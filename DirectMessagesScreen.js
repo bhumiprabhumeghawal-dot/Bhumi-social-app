@@ -551,7 +551,7 @@ export default function DirectMessagesScreen({
             <Text style={{ color: C.text, fontWeight: "800", fontSize: size * 0.38 }}>{letter}</Text>
           </View>
         )}
-        {online ? <View style={{ position: "absolute", right: 0, bottom: 0, width: Math.max(9, size * 0.22), height: Math.max(9, size * 0.22), borderRadius: size, backgroundColor: "#22C55E", borderWidth: 2, borderColor: C.bg }} /> : null}
+        {online ? <View style={{ position: "absolute", right: 1, bottom: 1, width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E", borderWidth: 1.5, borderColor: C.bg }} /> : null}
       </View>
     );
   };
