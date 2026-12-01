@@ -48,7 +48,7 @@ function mergePolledMessages(previous, incoming) {
       // the current URL while it is still safely valid, otherwise the native
       // Image source changes every 3 seconds and the photo visibly blinks.
       const resourceKey = (value) => String(value).split("#")[0].split("?")[0];
-      const oldExpiry = Number((String(oldMediaUrl).match(/[?&]e=(\\d+)/) || [])[1] || 0);
+      const oldExpiry = Number((String(oldMediaUrl).match(/[?&]e=(\d+)/) || [])[1] || 0);
       const stillValid = !oldExpiry || oldExpiry > Math.floor(Date.now() / 1000) + 60;
       if (resourceKey(oldMediaUrl) === resourceKey(newMediaUrl) && stillValid) {
         if (old.attachmentUrl || old.attachment_url) {
