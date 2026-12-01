@@ -1,6 +1,12 @@
 name: Publish In-App OTA Update
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - "DirectMessagesScreen.js"
+      - ".github/workflows/ota-update.yml"
 permissions:
   contents: read
 jobs:
