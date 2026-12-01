@@ -112,6 +112,20 @@ function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
 }
 
 
+const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, onPreview, onLoadError }) {
+  return (
+    <TouchableOpacity activeOpacity={0.9} onPress={() => onPreview(uri)} style={{ marginBottom: 0 }}>
+      <Image
+        source={{ uri }}
+        style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
+        resizeMode="contain"
+        fadeDuration={0}
+        onError={onLoadError}
+      />
+    </TouchableOpacity>
+  );
+}, (previous, next) => previous.uri === next.uri);
+
 function ChatVideoAttachment({ uri, onError }) {
   const player = useVideoPlayer(uri, (instance) => {
     instance.loop = false;
@@ -856,14 +870,11 @@ export default function DirectMessagesScreen({
                       <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? bubbleColor : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9, borderWidth: body && !attachmentUrl ? 0.5 : 0, borderColor: body && !attachmentUrl && !mine ? (lightAppearance ? "#E5D7EB" : "#65445D") : "transparent" }}>
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
-                          <TouchableOpacity activeOpacity={0.9}
-                            onPress={() => setPhotoPreviewUri(avatarUri(attachmentUrl))}
-                            style={{ marginBottom: body ? 7 : 0 }}>
-                            <Image source={{ uri: avatarUri(attachmentUrl) }}
-                              style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
-                              resizeMode="contain"
-                              onError={() => setError("Photo load nahi hui. Internet connection check karein.")} />
-                          </TouchableOpacity>
+                          <ChatImageAttachment
+                            uri={avatarUri(attachmentUrl)}
+                            onPreview={setPhotoPreviewUri}
+                            onLoadError={() => setError("Photo load nahi hui. Internet connection check karein.")}
+                          />
                         ) : String(attachmentType).toLowerCase() === "video" ? (
                           <ChatVideoAttachment uri={avatarUri(attachmentUrl)} onError={(message) => setError(message)} />
                         ) : String(attachmentType).toLowerCase() === "audio" ? (
