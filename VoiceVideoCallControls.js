@@ -265,21 +265,28 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
     }
   };
 
-  // Caller hears a ringback tone until the recipient answers.
+  // Start the outgoing ringback only after the call audio session is active.
+  // Without an active Android audio session, playback can be silent or routed incorrectly.
   useEffect(() => {
     stopRingbackTone();
     if (!call || incoming || connection || roomConnected) return undefined;
-    let player;
-    try {
-      player = createAudioPlayer({ uri: "https://sfxmint.com/dl/phone-ring-10.mp3" });
-      player.loop = true;
-      player.volume = 0.7;
-      ringbackPlayerRef.current = player;
-      player.play();
-    } catch (error) {
-      console.warn("Call ringback tone could not start:", error?.message || error);
-    }
+    let active = true;
+    let player = null;
+    (async () => {
+      try {
+        await startCallAudioSession();
+        if (!active) return;
+        player = createAudioPlayer({ uri: "https://sfxmint.com/dl/phone-ring-10.mp3" });
+        player.loop = true;
+        player.volume = 0.7;
+        ringbackPlayerRef.current = player;
+        player.play();
+      } catch (error) {
+        console.warn("Call ringback tone could not start:", error?.message || error);
+      }
+    })();
     return () => {
+      active = false;
       if (ringbackPlayerRef.current === player) stopRingbackTone();
     };
   }, [call?.id, incoming, connection, roomConnected]);
