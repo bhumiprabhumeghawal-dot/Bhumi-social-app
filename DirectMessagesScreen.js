@@ -807,7 +807,11 @@ export default function DirectMessagesScreen({
                 ) : null}
                 {attachment ? (
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.panel, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 7 }}>
-                    <Ionicons name={String(attachment.mimeType || attachment.type || "").startsWith("video") ? "videocam-outline" : String(attachment.mimeType || attachment.type || "").startsWith("image") ? "image-outline" : "document-attach-outline"} size={20} color={C.blue} />
+                    {String(attachment.mimeType || attachment.type || "").startsWith("image") && attachment.uri ? (
+                      <Image source={{ uri: attachment.uri }} style={{ width: 44, height: 44, borderRadius: 7, backgroundColor: C.field }} resizeMode="cover" />
+                    ) : (
+                      <Ionicons name={String(attachment.mimeType || attachment.type || "").startsWith("video") ? "videocam-outline" : String(attachment.mimeType || attachment.type || "").startsWith("audio") ? "musical-notes-outline" : "document-attach-outline"} size={25} color={C.blue} />
+                    )}
                     <View style={{ flex: 1, marginLeft: 7 }}>
                       <Text numberOfLines={1} style={{ color: C.text }}>{attachment.name || attachment.fileName || "Attachment selected"}</Text>
                       <Text style={{ color: C.muted, fontSize: 10 }}>Ready to send · uploads when you tap Send</Text>
