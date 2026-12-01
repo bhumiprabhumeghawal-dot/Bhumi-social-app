@@ -2667,10 +2667,10 @@ export default function App() {
       if (!active || checking || AppState.currentState !== "active") return;
       checking = true;
       try {
-        // Keep APK and OTA checks independent: a sleeping Render server must not
-        // prevent Expo Updates from checking the production channel.
-        const apkAvailable = await checkForApkUpdate();
-        if (!apkAvailable) await checkForOtaUpdate();
+        // Always check Expo OTA first so JavaScript/UI updates are offered
+        // inside the app even when a newer native APK is also available.
+        await checkForOtaUpdate();
+        if (active && !updatePromptVisible) await checkForApkUpdate();
       } finally {
         checking = false;
       }
@@ -2708,13 +2708,11 @@ export default function App() {
       const result = await Updates.fetchUpdateAsync();
       if (result.isNew) {
         setUpdatePromptVisible(false);
-        // Avoid reloadAsync here: some Android launches have no relaunchable
-        // update yet, which rejects with "Cannot relaunch without a launched update".
-        // The downloaded update is applied by expo-updates on the next cold launch.
         Alert.alert(
           appText("alertUpdate"),
-          "Update downloaded successfully. Please close Bhumi Social completely and open it again to apply the update.",
+          "Update downloaded. Bhumi Social AI is restarting to apply the latest changes.",
         );
+        await Updates.reloadAsync();
       } else {
         setUpdatePromptVisible(false);
         Alert.alert(appText("alertUpdate"), appText("alertSaved"));
