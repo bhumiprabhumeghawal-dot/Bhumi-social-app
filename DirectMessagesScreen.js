@@ -92,11 +92,11 @@ export default function DirectMessagesScreen({
 }) {
   const C = lightAppearance ? {
     bg: "#FFFFFF", panel: "#FFFFFF", field: "#F2F2F2", line: "#DBDBDB",
-    text: "#111111", muted: "#737373", blue: "#737373", mine: "#C13584",
+    text: "#111111", muted: "#737373", blue: "#C13584", mine: "#C13584",
     other: "#F0E8F2", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
-    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#8A2BE2",
+    text: "#F5F5F5", muted: "#A8A8A8", blue: "#D66BAA", mine: "#8A2BE2",
     other: "#25202A", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
