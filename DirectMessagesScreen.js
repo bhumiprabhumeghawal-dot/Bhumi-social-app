@@ -25,6 +25,33 @@ const getUsername = (item) => String(item?.username || item?.peerUsername || ite
 const getMessageText = (item) => String(item?.text || item?.message || "");
 const getSender = (item) => String(item?.sender || item?.senderUsername || item?.fromUsername || item?.username || "").toLowerCase();
 
+function mergePolledMessages(previous, incoming) {
+  if (!Array.isArray(incoming) || incoming.length === 0) return previous;
+  const keyOf = (item) => String(item?.id || item?.messageId || item?.message_id || "");
+  const oldById = new Map((previous || []).map((item) => [keyOf(item), item]).filter(([key]) => key));
+  const seen = new Set();
+  const merged = incoming.map((item) => {
+    const key = keyOf(item);
+    if (key) seen.add(key);
+    const old = key ? oldById.get(key) : null;
+    if (!old) return item;
+    const next = { ...old, ...item };
+    if (!(item.attachmentUrl || item.attachment_url || item.imageUrl || item.image_url)) {
+      next.attachmentUrl = old.attachmentUrl || old.attachment_url || old.imageUrl || old.image_url;
+      next.attachmentType = item.attachmentType || item.attachment_type || old.attachmentType || old.attachment_type;
+      next.attachmentName = item.attachmentName || item.attachment_name || old.attachmentName || old.attachment_name;
+    }
+    return next;
+  });
+  for (const old of previous || []) {
+    const key = keyOf(old);
+    if (key && !seen.has(key)) merged.push(old);
+  }
+  if (merged.length === (previous || []).length &&
+      merged.every((item, index) => JSON.stringify(item) === JSON.stringify(previous[index]))) return previous;
+  return merged;
+}
+
 function formatMessageAge(value) {
   const stamp = new Date(value || 0).getTime();
   if (!Number.isFinite(stamp) || stamp <= 0) return "";
@@ -266,7 +293,7 @@ export default function DirectMessagesScreen({
       try {
         const rows = await loadDirectMessages(target);
         if (live && peerRef.current.toLowerCase() === target.toLowerCase()) {
-          setMessages(Array.isArray(rows) ? rows : []);
+          setMessages((previous) => mergePolledMessages(previous, Array.isArray(rows) ? rows : []));
         }
       } catch (_) {
         // Keep the current conversation visible during a temporary network failure.
@@ -801,7 +828,7 @@ export default function DirectMessagesScreen({
                 ref={listRef}
                 style={{ flex: 1 }}
                 data={messages}
-                keyExtractor={(m, i) => String(m.id || m.messageId || i)}
+                keyExtractor={(m) => String(m.id || m.messageId || m.message_id)}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 18, flexGrow: 1, justifyContent: "flex-end" }}
                 onContentSizeChange={() => listRef.current?.scrollToEnd?.({ animated: false })}
