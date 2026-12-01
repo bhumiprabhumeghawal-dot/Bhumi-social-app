@@ -1324,13 +1324,20 @@ export async function uploadChatAttachment(asset) {
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
     'application/rtf': 'rtf',
   };
-  const suppliedMime = String(asset.mimeType || '').toLowerCase();
-  const extension = nameExtension || uriExtension || mimeToExtension[suppliedMime] || '';
+  const suppliedMime = String(asset.mimeType || asset.mime || '').toLowerCase().split(';')[0].trim();
+  const assetKind = String(asset.type || '').toLowerCase();
+  // Image/video/audio pickers often return content:// URIs with no filename
+  // extension and omit mimeType. Infer a safe extension from the picker type.
+  const inferredExtension = mimeToExtension[suppliedMime] ||
+    (assetKind === 'image' ? 'jpg' :
+      assetKind === 'video' ? 'mp4' :
+        assetKind === 'audio' ? 'm4a' : '');
+  const extension = nameExtension || uriExtension || inferredExtension || '';
   if (!extension || !mimeByExtension[extension]) {
     throw new Error('File ka format pehchana nahi gaya. Gallery ya Files se dobara select karein.');
   }
   const mimeType = mimeByExtension[extension];
-  const originalName = suppliedName || uriFileName || `chat-attachment.${extension}`;
+  const originalName = suppliedName || (uriExtension ? uriFileName : `chat-attachment.${extension}`);
   const safeName = originalName.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '') || `chat-attachment.${extension}`;
   const fileName = safeName.toLowerCase().endsWith(`.${extension}`) ? safeName : `${safeName}.${extension}`;
 
