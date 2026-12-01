@@ -176,7 +176,7 @@ function CallVideoStage({ callType, remoteName, isConnected, callDuration, appLa
       <View pointerEvents="none" style={{ position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.55)", flexDirection: "row", alignItems: "center", gap: 6 }}>
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isConnected ? "#45D483" : "#0095F6" }} />
-          <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>{isConnected ? labels.connected : labels.connecting}</Text>
+          <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>{liveStatus}</Text>
         </View>
         <View style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.55)" }}>
           <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{remoteName || callText(appLanguage, "video")}</Text>
@@ -430,7 +430,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       }
       setConnection(result);
       setConnectionFailed(false);
-      setCallMessage("Ringing…");
+      setCallMessage("Starting call…");
     } catch (error) {
       if (mountedRef.current) {
         setConnectionFailed(true);
@@ -475,7 +475,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       setCallMinimized(false);
       onCallStarted?.({ id: created?.id, type, direction: "outgoing", peer: username });
       setIncoming(false);
-      setCallMessage(callText(appLanguage, "connecting"));
+      setCallMessage("Ringing…");
     } catch (error) {
       if (audioSessionActiveRef.current && !callRef.current) {
         audioSessionActiveRef.current = false;
