@@ -6,7 +6,6 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import * as DocumentPicker from "expo-document-picker";
 import { VideoView, useVideoPlayer } from "expo-video";
 import * as FileSystem from "expo-file-system/legacy";
 import { useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from "expo-audio";
@@ -388,17 +387,20 @@ export default function DirectMessagesScreen({
     }
   };
 
-  const pickAudio = async () => {
+  const pickAttachment = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: "audio/*",
-        copyToCacheDirectory: true,
-        multiple: false,
+        copyToCacheDirectory: true, multiple: false,
       });
       if (result.canceled || !result.assets?.[0]) return;
-      await uploadPickedAsset(result.assets[0]);
+      setSending(true);
+      setError("");
+      const uploaded = await uploadChatAttachment(result.assets[0]);
+      setAttachment(uploaded);
     } catch (e) {
-      setError(e?.message || "Audio select nahi hua.");
+      setError(e?.message || "Attachment upload nahi hua.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -841,8 +843,8 @@ export default function DirectMessagesScreen({
                         <TouchableOpacity onPress={pickPhoto} disabled={sending} accessibilityRole="button" accessibilityLabel="Choose photo or video from gallery" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
                           <Ionicons name="image-outline" size={composerIconSize} color={C.text} />
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={pickAudio} disabled={sending} accessibilityRole="button" accessibilityLabel="Choose audio" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
-                          <Ionicons name="musical-notes-outline" size={composerIconSize} color={C.text} />
+                        <TouchableOpacity onPress={pickAttachment} disabled={sending} accessibilityRole="button" accessibilityLabel="Add attachment" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
+                          <Ionicons name="add-circle-outline" size={25} color={C.text} />
                         </TouchableOpacity>
                       </>
                     )}
