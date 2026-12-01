@@ -92,11 +92,11 @@ export default function DirectMessagesScreen({
 }) {
   const C = lightAppearance ? {
     bg: "#FFFFFF", panel: "#FFFFFF", field: "#F2F2F2", line: "#DBDBDB",
-    text: "#111111", muted: "#737373", blue: "#C13584", mine: "#C13584",
+    text: "#111111", muted: "#737373", blue: "#0095F6", mine: "#0095F6",
     other: "#F0E8F2", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
-    text: "#F5F5F5", muted: "#A8A8A8", blue: "#D66BAA", mine: "#8A2BE2",
+    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#8A2BE2",
     other: "#25202A", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
@@ -740,10 +740,10 @@ export default function DirectMessagesScreen({
                   const body = getMessageText(item);
                   // Cycle through a stable Instagram-inspired palette so every
                   // text bubble gets its own color without changing attachments.
-                  const sentPalette = ["#C13584", "#8A2BE2", "#E1306C", "#6C4AB6", "#D946A6", "#7B2CBF", "#B83280"];
+                  const sentPalette = ["#2878E5", "#7546D8", "#E1306C", "#F77737", "#149B83", "#D49A16", "#D94F8A"];
                   const receivedPalette = lightAppearance
-                    ? ["#FCE4EC", "#EDE7F6", "#E3F2FD", "#FFF3E0", "#E0F2F1", "#F3E5F5", "#FBE9E7"]
-                    : ["#49243D", "#332653", "#243B55", "#4A3425", "#21413D", "#3D294A", "#4A2B32"];
+                    ? ["#E3F0FF", "#EEE7FF", "#FCE4EC", "#FFF0E3", "#DDF4EF", "#FFF4D6", "#F9E3EF"]
+                    : ["#203B5C", "#382B59", "#51263D", "#59351F", "#1D4940", "#51401E", "#542B43"];
                   const bubbleColor = (mine ? sentPalette : receivedPalette)[index % 7];
                   const bubbleTextColor = mine || !lightAppearance ? "#FFFFFF" : "#28212B";
                   const bubbleTimeColor = mine || !lightAppearance ? "rgba(255,255,255,0.78)" : "rgba(40,33,43,0.58)";
