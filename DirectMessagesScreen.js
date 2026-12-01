@@ -11,7 +11,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from "expo-audio";
 import VoiceVideoCallControls from "./VoiceVideoCallControls";
 import {
-  loadMessageConversations, loadDirectMessages, loadUserNotes, saveUserNote, sendDirectMessage, searchUsers, uploadChatAttachment,
+  loadMessageConversations, loadDirectMessages, loadUserNotes, saveUserNote, sendDirectMessage, searchUsers, uploadChatAttachment, getChatPresence,
   blockAccount, loadBlockedAccounts, loadFeedUserLists, addFeedUserList, removeFeedUserList,
 } from "./api";
 
@@ -125,6 +125,7 @@ export default function DirectMessagesScreen({
   const composerIconSize = narrowScreen ? 20 : compactScreen ? 21 : 23;
   const textScale = Math.min(Math.max(fontScale || 1, 0.9), 1.25);
   const [conversations, setConversations] = React.useState([]);
+  const [presenceByUser, setPresenceByUser] = React.useState({});
   const [friendsNotes, setFriendsNotes] = React.useState([]);
   const [ownNote, setOwnNote] = React.useState(null);
   const [noteComposerOpen, setNoteComposerOpen] = React.useState(false);
@@ -226,6 +227,35 @@ export default function DirectMessagesScreen({
       refreshInbox();
     }
   }, [visible, initialUsername, openChat, refreshInbox]);
+
+  // Poll online state for visible inbox/search users and the open conversation.
+  React.useEffect(() => {
+    if (!visible) return;
+    let live = true;
+    const refreshPresence = async () => {
+      const names = [...new Set([
+        ...conversations.map(getUsername),
+        ...people.map(getUsername),
+        ...friendsNotes.map((item) => String(item?.username || "").trim()),
+        peer,
+      ].filter((name) => name && name.toLowerCase() !== String(authSession?.username || "").toLowerCase()))];
+      const results = await Promise.all(names.map(async (name) => {
+        try { return [name.toLowerCase(), await getChatPresence(name)]; }
+        catch (_) { return [name.toLowerCase(), null]; }
+      }));
+      if (!live) return;
+      setPresenceByUser((previous) => {
+        const next = { ...previous };
+        for (const [name, status] of results) {
+          if (status) next[name] = status;
+        }
+        return next;
+      });
+    };
+    refreshPresence();
+    const timer = setInterval(refreshPresence, 15000);
+    return () => { live = false; clearInterval(timer); };
+  }, [visible, conversations, people, friendsNotes, peer, authSession?.username]);
 
   // Refresh the open thread so remote read receipts become visible without reopening the chat.
   React.useEffect(() => {
@@ -509,12 +539,19 @@ export default function DirectMessagesScreen({
 
   const avatar = (item, size = 50) => {
     const uri = avatarUri(item?.avatarUrl || item?.profilePicture || item?.avatar);
+    const username = String(item?.username || item?.peerUsername || item?.otherUsername || "").toLowerCase();
     const letter = String(item?.displayName || item?.username || peer || "?").slice(0, 1).toUpperCase();
-    return uri ? (
-      <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.field }} />
-    ) : (
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: "#E5E5E5", alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: C.text, fontWeight: "800", fontSize: size * 0.38 }}>{letter}</Text>
+    const online = Boolean(presenceByUser[username]?.isOnline);
+    return (
+      <View style={{ width: size, height: size, position: "relative" }}>
+        {uri ? (
+          <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.field }} />
+        ) : (
+          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: "#E5E5E5", alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ color: C.text, fontWeight: "800", fontSize: size * 0.38 }}>{letter}</Text>
+          </View>
+        )}
+        {online ? <View style={{ position: "absolute", right: 0, bottom: 0, width: Math.max(9, size * 0.22), height: Math.max(9, size * 0.22), borderRadius: size, backgroundColor: "#22C55E", borderWidth: 2, borderColor: C.bg }} /> : null}
       </View>
     );
   };
