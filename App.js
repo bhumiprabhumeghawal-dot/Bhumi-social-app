@@ -1448,7 +1448,7 @@ function PostCard({
                       },
                     ]}
                     resizeMethod="resize"
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View
@@ -1492,7 +1492,7 @@ function PostCard({
                   { height: mediaHeight, aspectRatio: undefined },
                 ]}
                 resizeMethod="resize"
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View
