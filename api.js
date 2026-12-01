@@ -1292,22 +1292,17 @@ export async function loadChatTyping(username) {
 export async function uploadChatAttachment(asset) {
   if (!asset?.uri) throw new Error('Please select a file first.');
 
-  const cleanUri = asset.uri.split('?')[0];
   const suppliedName = String(asset.name || asset.fileName || '').trim();
-  const uriFileName = cleanUri.split('/').pop() || '';
+  const uriFileName = String(asset.uri).split('?')[0].split('/').pop() || '';
   const nameExtension = suppliedName.includes('.') ? suppliedName.split('.').pop().toLowerCase() : '';
   const uriExtension = uriFileName.includes('.') ? uriFileName.split('.').pop().toLowerCase() : '';
-
   const mimeByExtension = {
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
     webp: 'image/webp', gif: 'image/gif',
-    mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
-    m4v: 'video/x-m4v',
-    mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac',
-    wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/opus',
-    amr: 'audio/amr',
-    pdf: 'application/pdf', txt: 'text/plain',
-    doc: 'application/msword',
+    mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v',
+    mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav',
+    ogg: 'audio/ogg', opus: 'audio/opus', amr: 'audio/amr',
+    pdf: 'application/pdf', txt: 'text/plain', doc: 'application/msword',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     xls: 'application/vnd.ms-excel',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -1315,13 +1310,11 @@ export async function uploadChatAttachment(asset) {
     pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     csv: 'text/csv', rtf: 'application/rtf',
   };
-
   const mimeToExtension = {
-    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
-    'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov',
-    'video/webm': 'webm', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a',
-    'audio/aac': 'aac', 'audio/wav': 'wav', 'audio/ogg': 'ogg',
-    'audio/opus': 'opus', 'audio/amr': 'amr',
+    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
+    'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v',
+    'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav',
+    'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/amr': 'amr',
     'application/pdf': 'pdf', 'text/plain': 'txt', 'text/csv': 'csv',
     'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
@@ -1331,47 +1324,54 @@ export async function uploadChatAttachment(asset) {
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
     'application/rtf': 'rtf',
   };
-
   const suppliedMime = String(asset.mimeType || '').toLowerCase();
-  const extension = nameExtension || uriExtension || mimeToExtension[suppliedMime] || 'bin';
-  const mimeType = mimeByExtension[extension] ||
-    (suppliedMime && suppliedMime !== 'application/octet-stream'
-      ? suppliedMime
-      : 'application/octet-stream');
-  const name = suppliedName && suppliedName.includes('.')
-    ? suppliedName
-    : `${suppliedName || 'chat-attachment'}.${extension}`;
+  const extension = nameExtension || uriExtension || mimeToExtension[suppliedMime] || '';
+  if (!extension || !mimeByExtension[extension]) {
+    throw new Error('File ka format pehchana nahi gaya. Gallery ya Files se dobara select karein.');
+  }
+  const mimeType = mimeByExtension[extension];
+  const originalName = suppliedName || uriFileName || `chat-attachment.${extension}`;
+  const safeName = originalName.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '') || `chat-attachment.${extension}`;
+  const fileName = safeName.toLowerCase().endsWith(`.${extension}`) ? safeName : `${safeName}.${extension}`;
 
   const authSession = await getAuthSession();
-  if (!authSession?.token) {
-    throw new Error('Please log in first.');
-  }
+  if (!authSession?.token) throw new Error('Please log in first.');
 
-  // Use Expo FileSystem's native multipart uploader. React Native 0.88's
-  // fetch/FormData rejects the legacy { uri, name, type } file-part shape.
-  const result = await FileSystem.uploadAsync(
-    `${API_BASE_URL}/api/messages/upload-attachment`,
-    asset.uri,
-    {
-      httpMethod: 'POST',
-      headers: { Authorization: `Bearer ${authSession.token}` },
-      uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-      fieldName: 'file',
-      mimeType,
-    }
-  );
-
-  let data;
+  // Normalize content:// and extensionless picker URIs to a real cache filename.
+  // The server validates the extension from multipart's filename; passing the
+  // original picker URI can otherwise arrive as "blob" and be rejected.
+  const uploadUri = `${FileSystem.cacheDirectory}chat-upload-${Date.now()}-${fileName}`;
+  let uploadedCopy = false;
   try {
-    data = JSON.parse(result.body);
-  } catch {
-    throw new Error(`Could not read the attachment upload response (HTTP ${result.status})`);
+    await FileSystem.copyAsync({ from: asset.uri, to: uploadUri });
+    uploadedCopy = true;
+    const result = await FileSystem.uploadAsync(
+      `${API_BASE_URL}/api/messages/upload-attachment`,
+      uploadUri,
+      {
+        httpMethod: 'POST',
+        headers: { Authorization: `Bearer ${authSession.token}` },
+        uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+        fieldName: 'file',
+        mimeType,
+      }
+    );
+    let data;
+    try {
+      data = JSON.parse(result.body);
+    } catch {
+      throw new Error(`Could not read the attachment upload response (HTTP ${result.status})`);
+    }
+    if (result.status < 200 || result.status >= 300) {
+      throw new Error(data.error || `Could not upload chat attachment (HTTP ${result.status}).`);
+    }
+    if (!data.attachmentUrl || !data.attachmentType) {
+      throw new Error('Server did not return valid attachment details.');
+    }
+    return data;
+  } finally {
+    if (uploadedCopy) await FileSystem.deleteAsync(uploadUri, { idempotent: true }).catch(() => {});
   }
-  if (result.status < 200 || result.status >= 300) {
-    throw new Error(data.error || `Could not upload chat attachment (HTTP ${result.status}).`);
-  }
-  if (!data.attachmentUrl) throw new Error('Server did not return an attachment URL.');
-  return data;
 }
 
 export async function uploadChatPhoto(asset) {
