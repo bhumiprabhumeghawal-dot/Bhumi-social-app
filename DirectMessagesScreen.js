@@ -92,12 +92,12 @@ export default function DirectMessagesScreen({
 }) {
   const C = lightAppearance ? {
     bg: "#FFFFFF", panel: "#FFFFFF", field: "#F2F2F2", line: "#DBDBDB",
-    text: "#111111", muted: "#737373", blue: "#737373", mine: "#F1F1F1",
-    other: "#E9E9E9", danger: "#D93025",
+    text: "#111111", muted: "#737373", blue: "#737373", mine: "#C13584",
+    other: "#F0E8F2", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
-    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#242424",
-    other: "#191919", danger: "#FF6B6B",
+    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#8A2BE2",
+    other: "#25202A", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
   // Logical dp dimensions adapt to rotation, split-screen and different phones.
@@ -746,7 +746,7 @@ export default function DirectMessagesScreen({
                   return (
                     <View style={{ width: "100%", flexDirection: mine ? "row-reverse" : "row", alignItems: "flex-end", justifyContent: mine ? "flex-start" : "flex-start", gap: 7, marginVertical: 3 }}>
                       {avatar(messageAvatar, 27)}
-                      <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: mine ? C.mine : C.other, borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9 }}>
+                      <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? (mine ? C.mine : C.other) : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9 }}>
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
                           <TouchableOpacity activeOpacity={0.9}
@@ -773,8 +773,8 @@ export default function DirectMessagesScreen({
                           </TouchableOpacity>
                         )
                       ) : null}
-                      {!!body && <Text style={{ color: C.text, fontSize: 15 * textScale, lineHeight: 21 * textScale }}>{body}</Text>}
-                      <Text style={{ color: "#737373", fontSize: 9, textAlign: "right", marginTop: 4 }}>
+                      {!!body && <Text style={{ color: mine ? "#FFFFFF" : C.text, fontSize: 15 * textScale, lineHeight: 21 * textScale }}>{body}</Text>}
+                      <Text style={{ color: mine && body && !attachmentUrl ? "rgba(255,255,255,0.82)" : "#737373", fontSize: 9, textAlign: "right", marginTop: 4 }}>
                         {item.createdAt || item.created_at ? new Date(item.createdAt || item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
                       </Text>
                       </View>
