@@ -36,10 +36,28 @@ function mergePolledMessages(previous, incoming) {
     const old = key ? oldById.get(key) : null;
     if (!old) return item;
     const next = { ...old, ...item };
-    if (!(item.attachmentUrl || item.attachment_url || item.imageUrl || item.image_url)) {
-      next.attachmentUrl = old.attachmentUrl || old.attachment_url || old.imageUrl || old.image_url;
+    const oldMediaUrl = old.attachmentUrl || old.attachment_url || old.imageUrl || old.image_url;
+    const newMediaUrl = item.attachmentUrl || item.attachment_url || item.imageUrl || item.image_url;
+    if (!newMediaUrl) {
+      next.attachmentUrl = oldMediaUrl;
       next.attachmentType = item.attachmentType || item.attachment_type || old.attachmentType || old.attachment_type;
       next.attachmentName = item.attachmentName || item.attachment_name || old.attachmentName || old.attachment_name;
+    } else if (oldMediaUrl && newMediaUrl) {
+      // The API signs private chat-media URLs with a fresh 15-minute expiry
+      // on every poll. Treat URLs for the same file as identical and retain
+      // the current URL while it is still safely valid, otherwise the native
+      // Image source changes every 3 seconds and the photo visibly blinks.
+      const resourceKey = (value) => String(value).split("#")[0].split("?")[0];
+      const oldExpiry = Number((String(oldMediaUrl).match(/[?&]e=(\\d+)/) || [])[1] || 0);
+      const stillValid = !oldExpiry || oldExpiry > Math.floor(Date.now() / 1000) + 60;
+      if (resourceKey(oldMediaUrl) === resourceKey(newMediaUrl) && stillValid) {
+        if (old.attachmentUrl || old.attachment_url) {
+          next.attachmentUrl = old.attachmentUrl || old.attachment_url;
+        }
+        if (old.imageUrl || old.image_url) {
+          next.imageUrl = old.imageUrl || old.image_url;
+        }
+      }
     }
     return next;
   });
