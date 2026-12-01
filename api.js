@@ -1337,14 +1337,6 @@ export async function uploadChatAttachment(asset) {
     throw new Error('File ka format pehchana nahi gaya. Gallery ya Files se dobara select karein.');
   }
   const mimeType = mimeByExtension[extension];
-  const allowedMediaExtensions = new Set([
-    'jpg', 'jpeg', 'png', 'webp', 'gif',
-    'mp4', 'mov', 'webm', 'm4v',
-    'mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus', 'amr',
-  ]);
-  if (!allowedMediaExtensions.has(extension)) {
-    throw new Error('Chat mein sirf photo, video aur audio bhej sakte hain.');
-  }
   const originalName = suppliedName || (uriExtension ? uriFileName : `chat-attachment.${extension}`);
   const safeName = originalName.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '') || `chat-attachment.${extension}`;
   const fileName = safeName.toLowerCase().endsWith(`.${extension}`) ? safeName : `${safeName}.${extension}`;
