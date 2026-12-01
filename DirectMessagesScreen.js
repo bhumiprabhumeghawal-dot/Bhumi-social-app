@@ -735,9 +735,18 @@ export default function DirectMessagesScreen({
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 18, flexGrow: 1, justifyContent: "flex-end" }}
                 onContentSizeChange={() => listRef.current?.scrollToEnd?.({ animated: false })}
-                renderItem={({ item }) => {
+                renderItem={({ item, index }) => {
                   const mine = getSender(item) === String(authSession?.username || "").toLowerCase();
                   const body = getMessageText(item);
+                  // Cycle through a stable Instagram-inspired palette so every
+                  // text bubble gets its own color without changing attachments.
+                  const sentPalette = ["#C13584", "#8A2BE2", "#E1306C", "#6C4AB6", "#D946A6", "#7B2CBF", "#B83280"];
+                  const receivedPalette = lightAppearance
+                    ? ["#FCE4EC", "#EDE7F6", "#E3F2FD", "#FFF3E0", "#E0F2F1", "#F3E5F5", "#FBE9E7"]
+                    : ["#49243D", "#332653", "#243B55", "#4A3425", "#21413D", "#3D294A", "#4A2B32"];
+                  const bubbleColor = (mine ? sentPalette : receivedPalette)[index % 7];
+                  const bubbleTextColor = mine || !lightAppearance ? "#FFFFFF" : "#28212B";
+                  const bubbleTimeColor = mine || !lightAppearance ? "rgba(255,255,255,0.78)" : "rgba(40,33,43,0.58)";
                   const attachmentUrl = item.attachmentUrl || item.attachment_url || item.imageUrl || item.image_url;
                   const attachmentName = item.attachmentName || item.attachment_name || "Open attachment";
                   const attachmentType = item.attachmentType || item.attachment_type;
@@ -747,7 +756,7 @@ export default function DirectMessagesScreen({
                   return (
                     <View style={{ width: "100%", flexDirection: mine ? "row-reverse" : "row", alignItems: "flex-end", justifyContent: mine ? "flex-start" : "flex-start", gap: 7, marginVertical: 3 }}>
                       {avatar(messageAvatar, 27)}
-                      <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? (mine ? C.mine : C.other) : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9 }}>
+                      <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? bubbleColor : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9, borderWidth: body && !attachmentUrl ? 0.5 : 0, borderColor: body && !attachmentUrl && !mine ? (lightAppearance ? "#E5D7EB" : "#65445D") : "transparent" }}>
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
                           <TouchableOpacity activeOpacity={0.9}
@@ -774,8 +783,8 @@ export default function DirectMessagesScreen({
                           </TouchableOpacity>
                         )
                       ) : null}
-                      {!!body && <Text style={{ color: mine ? "#FFFFFF" : C.text, fontSize: 15 * textScale, lineHeight: 21 * textScale }}>{body}</Text>}
-                      <Text style={{ color: mine && body && !attachmentUrl ? "rgba(255,255,255,0.82)" : "#737373", fontSize: 9, textAlign: "right", marginTop: 4 }}>
+                      {!!body && <Text style={{ color: body && !attachmentUrl ? bubbleTextColor : C.text, fontSize: 15 * textScale, lineHeight: 21 * textScale }}>{body}</Text>}
+                      <Text style={{ color: body && !attachmentUrl ? bubbleTimeColor : "#737373", fontSize: 9, textAlign: "right", marginTop: 4 }}>
                         {item.createdAt || item.created_at ? new Date(item.createdAt || item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
                       </Text>
                       </View>
