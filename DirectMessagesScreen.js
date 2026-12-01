@@ -5,7 +5,6 @@ import {
   Keyboard, useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { VideoView, useVideoPlayer } from "expo-video";
 import * as FileSystem from "expo-file-system/legacy";
@@ -388,20 +387,16 @@ export default function DirectMessagesScreen({
     }
   };
 
-  const pickAttachment = async () => {
+  const pickAudio = async () => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({
-        copyToCacheDirectory: true, multiple: false,
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["audio"],
+        allowsEditing: false,
       });
       if (result.canceled || !result.assets?.[0]) return;
-      setSending(true);
-      setError("");
-      const uploaded = await uploadChatAttachment(result.assets[0]);
-      setAttachment(uploaded);
+      await uploadPickedAsset(result.assets[0]);
     } catch (e) {
-      setError(e?.message || "Attachment upload nahi hua.");
-    } finally {
-      setSending(false);
+      setError(e?.message || "Audio select nahi hua.");
     }
   };
 
@@ -844,8 +839,8 @@ export default function DirectMessagesScreen({
                         <TouchableOpacity onPress={pickPhoto} disabled={sending} accessibilityRole="button" accessibilityLabel="Choose photo or video from gallery" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
                           <Ionicons name="image-outline" size={composerIconSize} color={C.text} />
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={pickAttachment} disabled={sending} accessibilityRole="button" accessibilityLabel="Add attachment" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
-                          <Ionicons name="add-circle-outline" size={25} color={C.text} />
+                        <TouchableOpacity onPress={pickAudio} disabled={sending} accessibilityRole="button" accessibilityLabel="Choose audio" style={{ paddingHorizontal: 4, paddingVertical: 8 }}>
+                          <Ionicons name="musical-notes-outline" size={composerIconSize} color={C.text} />
                         </TouchableOpacity>
                       </>
                     )}
