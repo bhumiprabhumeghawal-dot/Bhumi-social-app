@@ -11,7 +11,7 @@ import {
   createBusinessCatalogItem, deleteBusinessCatalogItem, createMonetizationOrder, loadMonetizationOrders
 } from "./api";
 
-const GOLD = "#C13584";
+const GOLD = "#0095F6";
 const BG = "#000000";
 const PANEL = "#121212";
 const BORDER = "#262626";
