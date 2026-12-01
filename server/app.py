@@ -5397,7 +5397,13 @@ def send_direct_message(username):
         ))
         _people_notification(db, target, current, "message", message_id, now)
 
-    _send_direct_message_push(target, current, body, attachment_type)
+    # Push delivery is best-effort and must not hold the sender's chat request open.
+    # Some devices/tokens can take several seconds to respond to Expo Push API.
+    threading.Thread(
+        target=_send_direct_message_push,
+        args=(target, current, body, attachment_type),
+        daemon=True,
+    ).start()
 
     return jsonify({
         "ok": True,
