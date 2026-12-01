@@ -238,7 +238,14 @@ export default function DirectMessagesScreen({
     setSending(true);
     setError("");
     try {
-      const sent = await sendDirectMessage(peer, text, attachment);
+      // Keep the picked file local until the user presses Send. Upload and
+      // create the DM in one send flow so a selected attachment cannot be
+      // mistaken for a message that has already been delivered.
+      const uploaded = attachment?.uri
+        ? await uploadChatAttachment(attachment)
+        : attachment;
+      const sent = await sendDirectMessage(peer, text, uploaded);
+      if (!sent?.id && !sent?.messageId) throw new Error("Server ne message confirm nahi kiya. Dobara try karein.");
       if (sent) setMessages((old) => [...old, sent]);
       setDraft("");
       setAttachment(null);
@@ -343,16 +350,10 @@ export default function DirectMessagesScreen({
 
   const uploadPickedAsset = async (asset) => {
     if (!asset) return;
-    setSending(true);
+    // Instagram-style composer: selecting media only attaches a local draft.
+    // The actual upload starts when Send is pressed.
     setError("");
-    try {
-      const uploaded = await uploadChatAttachment(asset);
-      setAttachment(uploaded);
-    } catch (e) {
-      setError(e?.message || "Photo upload nahi hua.");
-    } finally {
-      setSending(false);
-    }
+    setAttachment(asset);
   };
 
   const pickPhoto = async () => {
@@ -393,14 +394,9 @@ export default function DirectMessagesScreen({
         copyToCacheDirectory: true, multiple: false,
       });
       if (result.canceled || !result.assets?.[0]) return;
-      setSending(true);
-      setError("");
-      const uploaded = await uploadChatAttachment(result.assets[0]);
-      setAttachment(uploaded);
+      uploadPickedAsset(result.assets[0]);
     } catch (e) {
-      setError(e?.message || "Attachment upload nahi hua.");
-    } finally {
-      setSending(false);
+      setError(e?.message || "Attachment select nahi hua.");
     }
   };
 
@@ -811,8 +807,11 @@ export default function DirectMessagesScreen({
                 ) : null}
                 {attachment ? (
                   <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.panel, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 7 }}>
-                    <Ionicons name="document-attach-outline" size={18} color={C.blue} />
-                    <Text numberOfLines={1} style={{ flex: 1, color: "#1877F2", marginLeft: 7 }}>{attachment.attachmentName || attachment.name || "File attached"}</Text>
+                    <Ionicons name={String(attachment.mimeType || attachment.type || "").startsWith("video") ? "videocam-outline" : String(attachment.mimeType || attachment.type || "").startsWith("image") ? "image-outline" : "document-attach-outline"} size={20} color={C.blue} />
+                    <View style={{ flex: 1, marginLeft: 7 }}>
+                      <Text numberOfLines={1} style={{ color: C.text }}>{attachment.name || attachment.fileName || "Attachment selected"}</Text>
+                      <Text style={{ color: C.muted, fontSize: 10 }}>Ready to send · uploads when you tap Send</Text>
+                    </View>
                     <TouchableOpacity onPress={() => setAttachment(null)}><Ionicons name="close-circle" size={20} color={C.muted} /></TouchableOpacity>
                   </View>
                 ) : null}
