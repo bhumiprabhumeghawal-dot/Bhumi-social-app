@@ -4124,12 +4124,14 @@ def upload_chat_attachment():
     extension = filename.rsplit(".", 1)[1].lower()
     allowed = {
         "jpg": "image", "jpeg": "image", "png": "image", "webp": "image", "gif": "image",
+        "heic": "image", "heif": "image", "bmp": "image", "tif": "image", "tiff": "image",
         "mp4": "video", "mov": "video", "webm": "video", "m4v": "video",
+        "3gp": "video", "3g2": "video", "avi": "video", "mkv": "video",
         "mp3": "audio", "m4a": "audio", "aac": "audio", "wav": "audio",
-        "ogg": "audio", "opus": "audio", "amr": "audio",
+        "ogg": "audio", "opus": "audio", "amr": "audio", "flac": "audio",
         "pdf": "file", "txt": "file", "doc": "file", "docx": "file",
         "xls": "file", "xlsx": "file", "ppt": "file", "pptx": "file",
-        "csv": "file", "rtf": "file",
+        "csv": "file", "rtf": "file", "zip": "file", "rar": "file", "7z": "file",
     }
     attachment_type = allowed.get(extension)
     if not attachment_type:
