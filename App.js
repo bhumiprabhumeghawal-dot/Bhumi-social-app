@@ -7,6 +7,7 @@ import { translateAppText, translateAppTextValue } from "./localization";
 import ChatPersonalization from "./ChatPersonalization";
 import DirectMessagesScreen from "./DirectMessagesScreen";
 import VoiceVideoCallControls from "./VoiceVideoCallControls";
+import "./incomingCallBackgroundTask";
 import { registerCallPushToken, respondToCall } from "./api";
 import * as SecureStore from "expo-secure-store";
 import * as LocalAuthentication from "expo-local-authentication";
