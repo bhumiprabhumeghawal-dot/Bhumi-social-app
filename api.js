@@ -638,7 +638,7 @@ export async function uploadProfileAvatar(asset, username = 'you') {
   const ext = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
   const mime = {
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-    webp: 'image/webp', gif: 'image/gif',
+    webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff',
   }[ext] || 'image/jpeg';
 
   const authSession = await getAuthSession();
@@ -1299,22 +1299,22 @@ export async function uploadChatAttachment(asset) {
   const mimeByExtension = {
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
     webp: 'image/webp', gif: 'image/gif',
-    mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v',
+    mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v', '3gp': 'video/3gpp', '3g2': 'video/3gpp2', avi: 'video/x-msvideo', mkv: 'video/x-matroska',
     mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav',
-    ogg: 'audio/ogg', opus: 'audio/opus', amr: 'audio/amr',
+    ogg: 'audio/ogg', opus: 'audio/opus', amr: 'audio/amr', flac: 'audio/flac',
     pdf: 'application/pdf', txt: 'text/plain', doc: 'application/msword',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     xls: 'application/vnd.ms-excel',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ppt: 'application/vnd.ms-powerpoint',
     pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    csv: 'text/csv', rtf: 'application/rtf',
+    csv: 'text/csv', rtf: 'application/rtf', zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed',
   };
   const mimeToExtension = {
-    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
-    'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v',
+    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif', 'image/bmp': 'bmp', 'image/tiff': 'tif',
+    'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v', 'video/3gpp': '3gp', 'video/3gpp2': '3g2', 'video/x-msvideo': 'avi', 'video/x-matroska': 'mkv',
     'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav',
-    'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/amr': 'amr',
+    'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/amr': 'amr', 'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/x-m4a': 'm4a',
     'application/pdf': 'pdf', 'text/plain': 'txt', 'text/csv': 'csv',
     'application/msword': 'doc',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
@@ -1322,16 +1322,17 @@ export async function uploadChatAttachment(asset) {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
     'application/vnd.ms-powerpoint': 'ppt',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
-    'application/rtf': 'rtf',
+    'application/rtf': 'rtf', 'application/zip': 'zip', 'application/x-zip-compressed': 'zip', 'application/vnd.rar': 'rar', 'application/x-rar-compressed': 'rar', 'application/x-7z-compressed': '7z',
   };
   const suppliedMime = String(asset.mimeType || asset.mime || '').toLowerCase().split(';')[0].trim();
   const assetKind = String(asset.type || '').toLowerCase();
   // Image/video/audio pickers often return content:// URIs with no filename
   // extension and omit mimeType. Infer a safe extension from the picker type.
-  const inferredExtension = mimeToExtension[suppliedMime] ||
-    (assetKind === 'image' ? 'jpg' :
-      assetKind === 'video' ? 'mp4' :
-        assetKind === 'audio' ? 'm4a' : '');
+  const normalizedMime = suppliedMime.endsWith('/*') ? suppliedMime : suppliedMime;
+  const inferredExtension = mimeToExtension[normalizedMime] ||
+    (assetKind === 'image' || normalizedMime.startsWith('image/') ? 'jpg' :
+      assetKind === 'video' || normalizedMime.startsWith('video/') ? 'mp4' :
+        assetKind === 'audio' || normalizedMime.startsWith('audio/') ? 'm4a' : '');
   const extension = nameExtension || uriExtension || inferredExtension || '';
   if (!extension || !mimeByExtension[extension]) {
     throw new Error('File ka format pehchana nahi gaya. Gallery ya Files se dobara select karein.');
