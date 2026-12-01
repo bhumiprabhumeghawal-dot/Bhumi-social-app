@@ -276,7 +276,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       try {
         await startCallAudioSession();
         if (!active) return;
-        player = createAudioPlayer({ uri: "https://sfxmint.com/dl/phone-ring-10.mp3" });
+        player = createAudioPlayer(require("./assets/sounds/bhumi-ringback.wav"));
         player.loop = true;
         player.volume = 0.7;
         ringbackPlayerRef.current = player;
