@@ -117,11 +117,12 @@ function CallAvatarStage({ name, status, connected = false }) {
   );
 }
 
-function CallVideoStage({ callType, remoteName, isConnected, appLanguage = "en" }) {
+function CallVideoStage({ callType, remoteName, isConnected, callDuration, appLanguage = "en" }) {
   const { width: videoStageWidth, height: videoStageHeight } = useWindowDimensions();
   const previewWidth = Math.max(76, Math.min(112, videoStageWidth * 0.28));
   const previewHeight = Math.min(previewWidth * 1.41, Math.max(110, videoStageHeight * 0.34));
-  const labels = { connected: callText(appLanguage, "connected"), connecting: callText(appLanguage, "connecting") };
+  const labels = { connected: callText(appLanguage, "connected"), connecting: "Starting call…" };
+  const liveStatus = isConnected ? (callDuration || "00:00") : labels.connecting;
   // The React Native LiveKit hook returns local and remote camera references.
   // Keep its documented one-argument form so the local self-preview is included.
   const tracks = useTracks([Track.Source.Camera]);
@@ -151,7 +152,7 @@ function CallVideoStage({ callType, remoteName, isConnected, appLanguage = "en" 
     return (
       <CallAvatarStage
         name={remoteName}
-        status={isConnected ? labels.connected : labels.connecting}
+        status={liveStatus}
         connected={isConnected}
       />
     );
@@ -169,7 +170,7 @@ function CallVideoStage({ callType, remoteName, isConnected, appLanguage = "en" 
             <Ionicons name="videocam" size={42} color="#FFFFFF" />
           </View>
           <ActivityIndicator color="#0095F6" size="large" style={{ marginTop: 22 }} />
-          <Text style={{ color: "#FFFFFF", marginTop: 12, fontSize: 13 }}>{isConnected ? labels.connected : labels.connecting}</Text>
+          <Text style={{ color: "#FFFFFF", marginTop: 12, fontSize: 13 }}>{liveStatus}</Text>
         </View>
       )}
       <View pointerEvents="none" style={{ position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -236,6 +237,9 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
   const [busy, setBusy] = useState(false);
   const [connectionFailed, setConnectionFailed] = useState(false);
   const [roomConnected, setRoomConnected] = useState(false);
+  const [callConnectedAt, setCallConnectedAt] = useState(null);
+  const [callDuration, setCallDuration] = useState("00:00");
+  const [speakerEnabled, setSpeakerEnabled] = useState(false);
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
@@ -369,6 +373,9 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
     setBusy(false);
     setConnectionFailed(false);
     setRoomConnected(false);
+    setCallConnectedAt(null);
+    setCallDuration("00:00");
+    setSpeakerEnabled(false);
     callRef.current = null;
     connectionRef.current = null;
     tokenAttemptedRef.current = false;
@@ -388,7 +395,8 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
     setBusy(true);
     setConnectionFailed(false);
     setRoomConnected(false);
-    setCallMessage(callText(appLanguage, "connecting"));
+    setCallConnectedAt(null);
+    setCallMessage("Starting call…");
     try {
       // Fetch the short-lived room token while native audio routing starts.
       // These independent setup steps run together to reduce answer-to-audio delay.
@@ -422,7 +430,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       }
       setConnection(result);
       setConnectionFailed(false);
-      setCallMessage(callText(appLanguage, "connecting"));
+      setCallMessage("Ringing…");
     } catch (error) {
       if (mountedRef.current) {
         setConnectionFailed(true);
@@ -538,7 +546,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       } catch (error) {
         if (active) setCallMessage(translateAppText(appLanguage, "alertCheckConnection"));
       } finally {
-        if (active && !finished && !tokenAttemptedRef.current) timer = setTimeout(checkStatus, 900 + Math.floor(Math.random() * 200));
+        if (active && !finished && !tokenAttemptedRef.current) timer = setTimeout(checkStatus, 300);
       }
     };
     void checkStatus();
@@ -601,6 +609,32 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       if (timer) clearTimeout(timer);
     };
   }, [call?.id, incoming, connection?.token]);
+
+  useEffect(() => {
+    if (!roomConnected || !callConnectedAt) return undefined;
+    const updateDuration = () => {
+      const total = Math.max(0, Math.floor((Date.now() - callConnectedAt) / 1000));
+      const minutes = String(Math.floor(total / 60)).padStart(2, "0");
+      const seconds = String(total % 60).padStart(2, "0");
+      setCallDuration(`${minutes}:${seconds}`);
+    };
+    updateDuration();
+    const interval = setInterval(updateDuration, 1000);
+    return () => clearInterval(interval);
+  }, [roomConnected, callConnectedAt]);
+
+  const toggleSpeaker = async () => {
+    const next = !speakerEnabled;
+    try {
+      const outputs = await AudioSession.getAudioOutputs();
+      const target = Platform.OS === "ios" ? (next ? "force_speaker" : "default") : (next ? "speaker" : "earpiece");
+      if (!outputs.includes(target)) throw new Error("Selected audio output is unavailable.");
+      await AudioSession.selectAudioOutput(target);
+      setSpeakerEnabled(next);
+    } catch (error) {
+      console.warn("Could not change call audio output:", error?.message || error);
+    }
+  };
 
   const answerCall = async () => {
     if (!call || busy) return;
@@ -734,7 +768,9 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
               onConnected={() => {
                 if (mountedRef.current) {
                   setRoomConnected(true);
-                  setCallMessage(callText(appLanguage, "connected"));
+                  setCallConnectedAt(Date.now());
+                  setCallDuration("00:00");
+                  setCallMessage("");
                 }
               }}
               onError={(error) => {
@@ -795,14 +831,14 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
               }}
               style={{ flex: 1, marginTop: 18 }}
             >
-              <CallVideoStage callType={call?.type} remoteName={incoming ? call?.caller : username} isConnected={roomConnected} appLanguage={appLanguage} />
+              <CallVideoStage callType={call?.type} remoteName={incoming ? call?.caller : username} isConnected={roomConnected} callDuration={callDuration} appLanguage={appLanguage} />
             </LiveKitRoom>
           ) : (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 }}>
               <CallAvatarStage
                 name={incoming ? call?.caller : (call?.callee || username)}
-                status={callMessage || (incoming ? label("incoming") : label("connecting"))}
-                connected={false}
+                status={roomConnected ? callDuration : (callMessage || (incoming ? label("incoming") : "Starting call…"))}
+                connected={roomConnected}
               />
               {busy ? <ActivityIndicator color="#0095F6" size="small" style={{ marginTop: 22 }} /> : null}
               {incoming ? (
@@ -845,6 +881,12 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
 
           {connection?.token ? (
             <View style={{ marginTop: 10, marginHorizontal: callInset, paddingHorizontal: callCompact ? 10 : 18, paddingTop: 14, paddingBottom: 12, borderRadius: 28, backgroundColor: "#171717", borderWidth: 1, borderColor: "#363636", flexDirection: "row", justifyContent: "space-around", alignItems: "center" }}>
+              <TouchableOpacity onPress={toggleSpeaker} accessibilityLabel={speakerEnabled ? "Turn speaker off" : "Turn speaker on"} style={{ alignItems: "center", justifyContent: "center", gap: 6 }}>
+                <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: speakerEnabled ? "#145C3B" : "#333333", borderWidth: 1, borderColor: "#555555", alignItems: "center", justifyContent: "center" }}>
+                  <Ionicons name={speakerEnabled ? "volume-high" : "volume-low"} size={22} color="#FFFFFF" />
+                </View>
+                <Text style={{ color: "#E5E5E5", fontSize: 10, fontWeight: "600" }}>{speakerEnabled ? "Speaker on" : "Speaker"}</Text>
+              </TouchableOpacity>
               <TouchableOpacity onPress={() => setMicEnabled((value) => !value)} accessibilityLabel={micEnabled ? label("mute") : label("unmute")} style={{ alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: micEnabled ? "#333333" : "#B83D50", borderWidth: 1, borderColor: "#555555", alignItems: "center", justifyContent: "center" }}>
                   <Ionicons name={micEnabled ? "mic" : "mic-off"} size={22} color="#FFFFFF" />
