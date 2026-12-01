@@ -25,6 +25,20 @@ const getUsername = (item) => String(item?.username || item?.peerUsername || ite
 const getMessageText = (item) => String(item?.text || item?.message || "");
 const getSender = (item) => String(item?.sender || item?.senderUsername || item?.fromUsername || item?.username || "").toLowerCase();
 
+function formatMessageAge(value) {
+  const stamp = new Date(value || 0).getTime();
+  if (!Number.isFinite(stamp) || stamp <= 0) return "";
+  const seconds = Math.max(0, Math.floor((Date.now() - stamp) / 1000));
+  if (seconds < 60) return "Just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + " min ago";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + " hr ago";
+  const days = Math.floor(hours / 24);
+  if (days < 7) return days + " days ago";
+  return new Date(stamp).toLocaleDateString();
+}
+
 
 function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
   const player = useAudioPlayer(uri);
@@ -212,6 +226,25 @@ export default function DirectMessagesScreen({
       refreshInbox();
     }
   }, [visible, initialUsername, openChat, refreshInbox]);
+
+  // Refresh the open thread so remote read receipts become visible without reopening the chat.
+  React.useEffect(() => {
+    if (!visible || !peer) return;
+    let live = true;
+    const target = peer;
+    const refreshMessages = async () => {
+      try {
+        const rows = await loadDirectMessages(target);
+        if (live && peerRef.current.toLowerCase() === target.toLowerCase()) {
+          setMessages(Array.isArray(rows) ? rows : []);
+        }
+      } catch (_) {
+        // Keep the current conversation visible during a temporary network failure.
+      }
+    };
+    const timer = setInterval(refreshMessages, 3000);
+    return () => { live = false; clearInterval(timer); };
+  }, [visible, peer]);
 
   React.useEffect(() => {
     if (!visible || peer || query.trim().length < 2) {
@@ -784,9 +817,14 @@ export default function DirectMessagesScreen({
                         )
                       ) : null}
                       {!!body && <Text style={{ color: body && !attachmentUrl ? bubbleTextColor : C.text, fontSize: 15 * textScale, lineHeight: 21 * textScale }}>{body}</Text>}
-                      <Text style={{ color: body && !attachmentUrl ? bubbleTimeColor : "#737373", fontSize: 9, textAlign: "right", marginTop: 4 }}>
-                        {item.createdAt || item.created_at ? new Date(item.createdAt || item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
-                      </Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 7, marginTop: 4 }}>
+                        <Text style={{ color: body && !attachmentUrl ? bubbleTimeColor : "#737373", fontSize: 9 }}>
+                          {formatMessageAge(item.createdAt || item.created_at)}
+                        </Text>
+                        {mine && (item.readAt || item.read_at) ? (
+                          <Text style={{ color: body && !attachmentUrl ? bubbleTimeColor : C.blue, fontSize: 9, fontWeight: "800" }}>Seen</Text>
+                        ) : null}
+                      </View>
                       </View>
                     </View>
                   );
