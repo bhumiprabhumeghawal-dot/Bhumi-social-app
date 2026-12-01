@@ -92,12 +92,12 @@ export default function DirectMessagesScreen({
 }) {
   const C = lightAppearance ? {
     bg: "#FFFFFF", panel: "#FFFFFF", field: "#F2F2F2", line: "#DBDBDB",
-    text: "#111111", muted: "#737373", blue: "#0095F6", mine: "#3797F0",
-    other: "#EFEFEF", danger: "#D93025",
+    text: "#111111", muted: "#737373", blue: "#737373", mine: "#F1F1F1",
+    other: "#E9E9E9", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
-    text: "#F5F5F5", muted: "#A8A8A8", blue: "#0095F6", mine: "#245A91",
-    other: "#222222", danger: "#FF6B6B",
+    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#242424",
+    other: "#191919", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
   // Logical dp dimensions adapt to rotation, split-screen and different phones.
