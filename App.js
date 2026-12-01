@@ -2657,10 +2657,12 @@ export default function App() {
             message: "A new Bhumi Social AI update is ready. Update safely inside the app.",
           });
           setUpdatePromptVisible(true);
+          return true;
         }
       } catch (error) {
         console.warn("OTA update check failed:", error?.message || error);
       }
+      return false;
     };
 
     const checkForAppUpdate = async () => {
@@ -2669,8 +2671,8 @@ export default function App() {
       try {
         // Always check Expo OTA first so JavaScript/UI updates are offered
         // inside the app even when a newer native APK is also available.
-        await checkForOtaUpdate();
-        if (active && !updatePromptVisible) await checkForApkUpdate();
+        const otaAvailable = await checkForOtaUpdate();
+        if (active && !otaAvailable) await checkForApkUpdate();
       } finally {
         checking = false;
       }
