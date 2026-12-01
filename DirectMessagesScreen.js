@@ -753,8 +753,8 @@ export default function DirectMessagesScreen({
                             onPress={() => Linking.openURL(avatarUri(attachmentUrl)).catch(() => setError("Photo open nahi hui."))}
                             style={{ marginBottom: body ? 7 : 0 }}>
                             <Image source={{ uri: avatarUri(attachmentUrl) }}
-                              style={{ width: 228, maxWidth: "100%", height: 230, borderRadius: 10, backgroundColor: C.field }}
-                              resizeMode="cover"
+                              style={{ width: 176, maxWidth: "100%", height: 176 }}
+                              resizeMode="contain"
                               onError={() => setError("Photo load nahi hui. Internet connection check karein.")} />
                           </TouchableOpacity>
                         ) : String(attachmentType).toLowerCase() === "video" ? (
