@@ -3027,6 +3027,18 @@ export default function App() {
 
   const [authReady, setAuthReady] = React.useState(false);
   const [authSession, setAuthSession] = React.useState(null);
+
+  // Keep signed-in users' online presence fresh across the app, not only while DM is open.
+  React.useEffect(() => {
+    if (!authSession?.token || !authSession?.username) return undefined;
+    let active = true;
+    const heartbeat = () => {
+      if (active) sendPresenceHeartbeat().catch(() => {});
+    };
+    heartbeat();
+    const timer = setInterval(heartbeat, 30000);
+    return () => { active = false; clearInterval(timer); };
+  }, [authSession?.token, authSession?.username]);
   React.useEffect(() => {
     if (authReady && authSession && appLockPinRef.current) {
       setAppPinLocked(true);
