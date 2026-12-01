@@ -5,7 +5,13 @@ on:
     branches:
       - master
     paths:
-      - "DirectMessagesScreen.js"
+      - "**/*.js"
+      - "**/*.jsx"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "assets/**"
+      - "locales/**"
+      - "translations/**"
       - ".github/workflows/ota-update.yml"
 permissions:
   contents: read
