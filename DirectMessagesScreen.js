@@ -76,7 +76,7 @@ function ChatVideoAttachment({ uri, onError }) {
     instance.loop = false;
   });
   return (
-    <View style={{ width: 236, maxWidth: "100%", height: 300, borderRadius: 12, overflow: "hidden", backgroundColor: "#000000", marginBottom: 5 }}>
+    <View style={{ width: 176, maxWidth: "100%", height: 176, overflow: "hidden", backgroundColor: "transparent", marginBottom: 5 }}>
       <VideoView
         player={player}
         style={{ width: "100%", height: "100%" }}
@@ -753,7 +753,7 @@ export default function DirectMessagesScreen({
                             onPress={() => Linking.openURL(avatarUri(attachmentUrl)).catch(() => setError("Photo open nahi hui."))}
                             style={{ marginBottom: body ? 7 : 0 }}>
                             <Image source={{ uri: avatarUri(attachmentUrl) }}
-                              style={{ width: 176, maxWidth: "100%", height: 176 }}
+                              style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
                               resizeMode="contain"
                               onError={() => setError("Photo load nahi hui. Internet connection check karein.")} />
                           </TouchableOpacity>
