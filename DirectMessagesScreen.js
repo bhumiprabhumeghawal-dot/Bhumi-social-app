@@ -133,6 +133,7 @@ export default function DirectMessagesScreen({
   const voiceRecordingRef = React.useRef(false);
   const voiceRecordingPeerRef = React.useRef("");
   const [error, setError] = React.useState("");
+  const [photoPreviewUri, setPhotoPreviewUri] = React.useState("");
   const [profileInfoOpen, setProfileInfoOpen] = React.useState(false);
   const [peerMuted, setPeerMuted] = React.useState(false);
   const [peerBlocked, setPeerBlocked] = React.useState(false);
@@ -750,7 +751,7 @@ export default function DirectMessagesScreen({
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
                           <TouchableOpacity activeOpacity={0.9}
-                            onPress={() => Linking.openURL(avatarUri(attachmentUrl)).catch(() => setError("Photo open nahi hui."))}
+                            onPress={() => setPhotoPreviewUri(avatarUri(attachmentUrl))}
                             style={{ marginBottom: body ? 7 : 0 }}>
                             <Image source={{ uri: avatarUri(attachmentUrl) }}
                               style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
@@ -949,6 +950,16 @@ export default function DirectMessagesScreen({
                 </TouchableOpacity>
               </TouchableOpacity>
             </TouchableOpacity>
+          </Modal>
+          <Modal visible={!!photoPreviewUri} transparent={false} animationType="fade" statusBarTranslucent onRequestClose={() => setPhotoPreviewUri("")}>
+            <View style={{ flex: 1, backgroundColor: "#000000" }}>
+              <View style={{ height: 58, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
+                <TouchableOpacity onPress={() => setPhotoPreviewUri("")} accessibilityRole="button" accessibilityLabel="Close photo" style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "#222222" }}>
+                  <Ionicons name="close" size={25} color="#FFFFFF" />
+                </TouchableOpacity>
+              </View>
+              {photoPreviewUri ? <Image source={{ uri: photoPreviewUri }} style={{ flex: 1, width: "100%" }} resizeMode="contain" onError={() => { setPhotoPreviewUri(""); setError("Photo load nahi hui. Internet connection check karein."); }} /> : null}
+            </View>
           </Modal>
           {!!error && (
             <View style={{ paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "#FFF1F0", borderTopWidth: 1, borderTopColor: "#F4C7C3" }}>
