@@ -756,7 +756,7 @@ export default function DirectMessagesScreen({
                         return Number.isFinite(stamp) ? Math.max(value, stamp) : value;
                       }, 0);
                       return latest > 0 && Date.now() - latest >= 0 && Date.now() - latest < 24 * 60 * 60 * 1000;
-                    }).map((group) => (
+                    }).sort((a, b) => Number(!!b.own) - Number(!!a.own)).map((group) => (
                       <TouchableOpacity key={"status-" + String(group.key || group.name)} onPress={() => onOpenStoryGroup?.(group.items)} activeOpacity={0.8} style={{ width: storyAvatarSize + 24, alignItems: "center" }}>
                         <View style={{ width: storyAvatarSize + 6, height: storyAvatarSize + 6, borderRadius: (storyAvatarSize + 6) / 2, borderWidth: 2.5, borderColor: "#E1306C", alignItems: "center", justifyContent: "center" }}>
                           <View style={{ width: storyAvatarSize - 1, height: storyAvatarSize - 1, borderRadius: (storyAvatarSize - 1) / 2, overflow: "hidden", backgroundColor: C.field }}>
