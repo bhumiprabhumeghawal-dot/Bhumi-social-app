@@ -242,18 +242,25 @@ export default function DirectMessagesScreen({
     const target = String(username || "").trim().replace(/^@/, "");
     if (!target) return;
     const requestId = ++requestRef.current;
+    const sameConversation = peerRef.current.toLowerCase() === target.toLowerCase();
     peerRef.current = target;
     setPeer(target);
     onSelectedChatUserChange?.(target);
-    setMessages([]);
+    // Keep the current thread visible while it refreshes. A transient empty
+    // response must not make previously loaded/sent messages disappear.
+    if (!sameConversation) setMessages([]);
     setDraft("");
     setAttachment(null);
     setError("");
     setBusy(true);
     try {
       const rows = await loadDirectMessages(target);
-      if (requestRef.current === requestId && peerRef.current === target) {
-        setMessages(Array.isArray(rows) ? rows : []);
+      if (requestRef.current === requestId && peerRef.current.toLowerCase() === target.toLowerCase()) {
+        setMessages((previous) => {
+          const incoming = Array.isArray(rows) ? rows : [];
+          if (incoming.length === 0 && previous.length > 0) return previous;
+          return mergePolledMessages(previous, incoming);
+        });
       }
     } catch (e) {
       if (requestRef.current === requestId) setError(e?.message || "Messages load nahi hue.");
