@@ -9707,16 +9707,25 @@ export default function App() {
                   alignItems: "center",
                   justifyContent: "center",
                   marginRight: 9,
+                  overflow: "hidden",
                 }}
               >
-                <Text
-                  style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}
-                >
-                  {String(selectedStory?.name || selectedStory?.user || "U")
-                    .replace(/^@/, "")
-                    .charAt(0)
-                    .toUpperCase()}
-                </Text>
+                {selectedStory?.avatarUrl ? (
+                  <Image
+                    source={{ uri: selectedStory.avatarUrl }}
+                    style={{ width: 38, height: 38, borderRadius: 19 }}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text
+                    style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}
+                  >
+                    {String(selectedStory?.name || selectedStory?.user || "U")
+                      .replace(/^@/, "")
+                      .charAt(0)
+                      .toUpperCase()}
+                  </Text>
+                )}
               </View>
 
               <View style={{ flex: 1 }}>
