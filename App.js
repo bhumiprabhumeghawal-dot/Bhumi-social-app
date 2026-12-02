@@ -8684,7 +8684,7 @@ export default function App() {
                           (appSettingsPreferences["feed.reelsAutoPlay"] !== false || manualReelPlay)
                         }
                         muted={mutedReels}
-                        contentFit="contain"
+                        contentFit="cover"
                         zoomEnabled={false}
                       />
                     ) : null}
