@@ -1689,3 +1689,15 @@ export async function getVoiceVideoCallStatus(callId) {
   const data = await callApi(`/api/calls/${encodeURIComponent(id)}`);
   return data.call || null;
 }
+
+
+export async function toggleDirectMessageLike(username, messageId) {
+  const response = await fetch(`${API_BASE_URL}/api/messages/${encodeURIComponent(username)}/${encodeURIComponent(messageId)}/like`, {
+    method: "POST",
+    headers: await authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({}),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Could not like message.");
+  return data;
+}
