@@ -22,8 +22,8 @@ const avatarUri = (value) => {
   return uri.startsWith("http") ? uri : API_ORIGIN + (uri.startsWith("/") ? "" : "/") + uri;
 };
 const getUsername = (item) => String(item?.username || item?.peerUsername || item?.otherUsername || "").trim();
-const getMessageText = (item) => String(item?.text || item?.message || "");
-const getSender = (item) => String(item?.sender || item?.senderUsername || item?.fromUsername || item?.username || "").toLowerCase();
+const getMessageText = (item) => String(item?.text ?? item?.message ?? item?.body ?? "");
+const getSender = (item) => String(item?.sender || item?.senderUsername || item?.sender_username || item?.fromUsername || item?.from_username || item?.username || "").trim().replace(/^@/, "").toLowerCase();
 
 function mergePolledMessages(previous, incoming) {
   if (!Array.isArray(incoming) || incoming.length === 0) return previous;
