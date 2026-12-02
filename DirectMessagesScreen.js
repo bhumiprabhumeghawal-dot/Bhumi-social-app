@@ -279,11 +279,13 @@ export default function DirectMessagesScreen({
       setError("");
       return;
     }
+    // Always hydrate the inbox, even when this screen opens directly
+    // into a chat from a notification/profile deep link. Returning from that
+    // chat must never leave the conversation list empty.
+    refreshInbox();
     const requested = String(initialUsername || "").trim();
     if (requested && requested.toLowerCase() !== peerRef.current.toLowerCase()) {
       openChat(requested);
-    } else if (!requested && !peerRef.current) {
-      refreshInbox();
     }
   }, [visible, initialUsername, openChat, refreshInbox]);
   
