@@ -11,7 +11,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from "expo-audio";
 import VoiceVideoCallControls from "./VoiceVideoCallControls";
 import {
-  loadMessageConversations, loadDirectMessages, loadUserNotes, saveUserNote, sendDirectMessage, searchUsers, uploadChatAttachment, getChatPresence,
+  loadMessageConversations, loadDirectMessages, loadUserNotes, saveUserNote, sendDirectMessage, toggleDirectMessageLike, searchUsers, uploadChatAttachment, getChatPresence,
   blockAccount, loadBlockedAccounts, loadFeedUserLists, addFeedUserList, removeFeedUserList,
 } from "./api";
 
@@ -376,6 +376,21 @@ export default function DirectMessagesScreen({
       clearTimeout(timer);
     };
   }, [visible, peer, query]);
+
+  const toggleMessageLike = async (item) => {
+    const messageId = item?.id || item?.messageId || item?.message_id;
+    if (!messageId || !peer) return;
+    try {
+      const result = await toggleDirectMessageLike(peer, messageId);
+      setMessages((previous) => previous.map((message) =>
+        String(message.id || message.messageId || message.message_id) === String(messageId)
+          ? { ...message, likedByMe: !!result.liked, likeCount: Number(result.likeCount) || 0 }
+          : message
+      ));
+    } catch (e) {
+      setError(e?.message || "Message like nahi hua.");
+    }
+  };
 
   const send = async () => {
     const text = draft.trim();
@@ -957,6 +972,15 @@ export default function DirectMessagesScreen({
                         ) : null}
                       </View>
                       </View>
+                      <TouchableOpacity
+                        onPress={() => toggleMessageLike(item)}
+                        accessibilityRole="button"
+                        accessibilityLabel={item.likedByMe ? "Unlike message" : "Like message"}
+                        style={{ alignSelf: mine ? "flex-end" : "flex-start", flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 5, paddingVertical: 3 }}
+                      >
+                        <Ionicons name={item.likedByMe ? "heart" : "heart-outline"} size={16} color={item.likedByMe ? "#E1306C" : C.muted} />
+                        {Number(item.likeCount) > 0 ? <Text style={{ color: C.muted, fontSize: 10 }}>{item.likeCount}</Text> : null}
+                      </TouchableOpacity>
                     </View>
                   );
                 }}
