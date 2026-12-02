@@ -127,7 +127,21 @@ function CallVideoStage({ callType, remoteName, isConnected, callDuration, appLa
   // Keep its documented one-argument form so the local self-preview is included.
   const tracks = useTracks([Track.Source.Camera]);
   const trackReferences = tracks.filter(isTrackReference);
-  const { localParticipant } = useLocalParticipant();
+  const {
+    localParticipant,
+    isCameraEnabled,
+    setCameraEnabled: ensureLocalCameraEnabled,
+  } = useLocalParticipant();
+
+  // LiveKitRoom's video prop can be enabled before the native camera
+  // publication is ready. Explicitly enable it once the room is connected so
+  // the caller's own camera is published and the self-preview can render.
+  useEffect(() => {
+    if (callType !== "video" || !isConnected || isCameraEnabled) return;
+    Promise.resolve(ensureLocalCameraEnabled(true)).catch((error) => {
+      console.warn("LiveKit local camera enable failed:", error?.message || error);
+    });
+  }, [callType, isConnected, isCameraEnabled, ensureLocalCameraEnabled]);
   const remoteTracks = trackReferences.filter(
     (item) => item.participant && !item.participant.isLocal &&
       item.participant.sid !== localParticipant?.sid
