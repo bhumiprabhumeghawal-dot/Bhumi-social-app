@@ -4275,6 +4275,23 @@ def init_chat_tables():
                 PRIMARY KEY(username, peer_username)
             )
         """)
+        # DM IDs are UUID/text values. Keep likes keyed by the same type.
+        # PostgreSQL cannot compare an INTEGER likes key with a TEXT message ID.
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS direct_message_likes (
+                message_id TEXT NOT NULL,
+                username TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (message_id, username)
+            )
+        """)
+        from server.db_compat import postgres_enabled
+        if postgres_enabled():
+            db.execute("""
+                ALTER TABLE direct_message_likes
+                ALTER COLUMN message_id TYPE TEXT
+                USING message_id::text
+            """)
 
 def _chat_preferences(db, username):
     """Read persisted privacy preferences for an authenticated account."""
@@ -5149,7 +5166,7 @@ def toggle_direct_message_like(username, message_id):
     with get_db() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS direct_message_likes (
-                message_id INTEGER NOT NULL,
+                message_id TEXT NOT NULL,
                 username TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 PRIMARY KEY (message_id, username)
@@ -5200,7 +5217,7 @@ def get_direct_messages(username):
     with get_db() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS direct_message_likes (
-                message_id INTEGER NOT NULL,
+                message_id TEXT NOT NULL,
                 username TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 PRIMARY KEY (message_id, username)
