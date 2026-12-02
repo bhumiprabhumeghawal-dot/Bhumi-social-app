@@ -2761,6 +2761,11 @@ export default function App() {
   const [feedViewportHeight, setFeedViewportHeight] = React.useState(0);
   const [feedHeaderHeight, setFeedHeaderHeight] = React.useState(0);
   const [activeFeedIndex, setActiveFeedIndex] = React.useState(0);
+  const feedViewabilityConfig = React.useRef({ itemVisiblePercentThreshold: 50 }).current;
+  const feedViewabilityCallback = React.useRef(({ viewableItems }) => {
+    const visibleItem = viewableItems.find((item) => item.isViewable && item.index != null);
+    if (visibleItem) setActiveFeedIndex(visibleItem.index);
+  }).current;
   const [serverStories, setServerStories] = React.useState([]);
   const [selectedStory, setSelectedStory] = React.useState(null);
   const [storyViewers, setStoryViewers] = React.useState([]);
@@ -9116,45 +9121,9 @@ export default function App() {
               // Keep the Home feed window minimal for memory, but do not detach native
               // video surfaces during scroll: Android may otherwise render black frames.
               removeClippedSubviews={false}
-              getItemLayout={
-                feedViewportHeight > 0
-                  ? (_, index) => ({
-                      length: feedViewportHeight,
-                      offset: feedHeaderHeight + feedViewportHeight * index,
-                      index,
-                    })
-                  : undefined
-              }
               scrollEventThrottle={16}
-              onScroll={(event) => {
-                if (feedViewportHeight > 0) {
-                  const count = groupPostItems(feedPosts).length;
-                  const nextIndex = Math.max(
-                    0,
-                    Math.min(
-                      Math.round(
-                        (event.nativeEvent.contentOffset.y - feedHeaderHeight) / feedViewportHeight,
-                      ),
-                      Math.max(0, count - 1),
-                    ),
-                  );
-                  setActiveFeedIndex((current) =>
-                    current === nextIndex ? current : nextIndex,
-                  );
-                }
-              }}
-              onMomentumScrollEnd={(event) => {
-                if (feedViewportHeight > 0) {
-                  const count = groupPostItems(feedPosts).length;
-                  const nextIndex = Math.round(
-                    (event.nativeEvent.contentOffset.y - feedHeaderHeight) /
-                      feedViewportHeight,
-                  );
-                  setActiveFeedIndex(
-                    Math.max(0, Math.min(nextIndex, Math.max(0, count - 1))),
-                  );
-                }
-              }}
+              viewabilityConfig={feedViewabilityConfig}
+              onViewableItemsChanged={feedViewabilityCallback}
               renderItem={({ item: post, index }) => (
                 <PostCard
                   key={post.groupId || post.id || `${post.user}-${index}`}
