@@ -250,10 +250,11 @@ function Story({ item, onPress, lightAppearance = false }) {
             { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, backgroundColor: item.color || "#DDE7F5" },
           ]}
         >
-          {item.uri ? (
+          {(item.avatarUrl || (item.own ? item.uri : null)) ? (
             <Image
-              source={{ uri: item.uri }}
+              source={{ uri: item.avatarUrl || item.uri }}
               style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }}
+              resizeMode="cover"
             />
           ) : item.own ? (
             <Text style={{ fontSize: avatarSize * 0.55 }}>😊</Text>
@@ -8981,7 +8982,7 @@ export default function App() {
                               color: "#DDE7F5",
                               own: true,
                               hasStatus: Boolean(ownGroup?.items?.length),
-                              uri: profile?.avatarUrl,
+                              avatarUrl: profile?.avatarUrl || authSession?.avatarUrl,
                             }}
                             lightAppearance={lightAppearance}
                             onPress={() => {
@@ -9021,6 +9022,7 @@ export default function App() {
                             name: group.name,
                             own: false,
                             hasStatus: group.items.length > 0,
+                            avatarUrl: group.items[0]?.avatarUrl,
                           }}
                           lightAppearance={lightAppearance}
                           onPress={() => openStoryGroup(group.items)}
