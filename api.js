@@ -381,7 +381,7 @@ export async function loadContent(type, options = {}) {
   return request;
 }
 
-async function uploadContentOnce(type, asset, caption = '', groupId = '') {
+async function uploadContentOnce(type, asset, caption = '', groupId = '', audioUrl = '') {
   const extension = (
     asset.fileName || asset.uri || ''
   ).split('.').pop().split('?')[0].toLowerCase();
@@ -421,6 +421,7 @@ async function uploadContentOnce(type, asset, caption = '', groupId = '') {
         caption,
         username: authSession?.username || 'you',
         group_id: groupId,
+        audio_url: audioUrl || '',
       },
     }
   );
@@ -475,13 +476,13 @@ export async function deleteContent(type, contentId) {
   return data;
 }
 
-export function uploadContent(type, asset, caption = '', groupId = '') {
+export function uploadContent(type, asset, caption = '', groupId = '', audioUrl = '') {
   const uri = String(asset?.uri || '');
-  const key = [type, uri, caption].join('|');
+  const key = [type, uri, caption, audioUrl].join('|');
   const pending = UPLOAD_REQUESTS_IN_FLIGHT.get(key);
   if (pending) return pending;
 
-  const request = uploadContentOnce(type, asset, caption, groupId).finally(() => {
+  const request = uploadContentOnce(type, asset, caption, groupId, audioUrl).finally(() => {
     if (UPLOAD_REQUESTS_IN_FLIGHT.get(key) === request) {
       UPLOAD_REQUESTS_IN_FLIGHT.delete(key);
     }
