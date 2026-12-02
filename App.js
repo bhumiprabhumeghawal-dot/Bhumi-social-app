@@ -8681,6 +8681,28 @@ export default function App() {
                         zoomEnabled={false}
                       />
                     ) : null}
+                    <TouchableOpacity
+                      activeOpacity={1}
+                      accessibilityRole="button"
+                      accessibilityLabel="Next reel"
+                      onPress={() => {
+                        if (index < reels.length - 1) {
+                          reelListRef.current?.scrollToOffset({
+                            offset: rowHeight * (index + 1),
+                            animated: true,
+                          });
+                          setActiveReelIndex(index + 1);
+                        }
+                      }}
+                      style={{
+                        position: "absolute",
+                        top: 110,
+                        bottom: 0,
+                        left: "28%",
+                        width: "42%",
+                        zIndex: 2,
+                      }}
+                    />
                     {appSettingsPreferences["feed.reelsAutoPlay"] === false && !manualReelPlay && index === activeReelIndex ? (
                       <TouchableOpacity
                         onPress={() => setManualReelPlay(true)}
