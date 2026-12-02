@@ -406,11 +406,7 @@ def list_content(kind):
     now = datetime.now(timezone.utc).isoformat()
 
     with get_db() as db:
-        if kind == "stories":
-            db.execute(
-                "DELETE FROM content WHERE kind='stories' AND expires_at <= ?",
-                (now,),
-            )
+        # Stories are persistent until their owner explicitly deletes them.
 
         rows = db.execute(
             "SELECT * FROM content WHERE kind=? ORDER BY id DESC LIMIT 100",
@@ -652,10 +648,8 @@ def create_content(kind):
 
         now = datetime.now(timezone.utc)
         created_at = now.isoformat()
-        expires_at = (
-            (now + timedelta(hours=24)).isoformat()
-            if kind == "stories" else None
-        )
+        # Do not auto-expire stories; they remain until manually deleted.
+        expires_at = None
         media_type = (
             "video" if extension in {"mp4", "mov", "webm"} else "image"
         )
@@ -777,8 +771,6 @@ def uploaded_file(kind, filename):
                 (kind, media_url),
             ).fetchone()
             if row is None:
-                return jsonify({"error": "Media not found"}), 404
-            if kind == "stories" and row["expires_at"] and row["expires_at"] <= datetime.now(timezone.utc).isoformat():
                 return jsonify({"error": "Media not found"}), 404
             if not can_view_content(db, row["username"], viewer):
                 return jsonify({"error": "Media not found"}), 404
