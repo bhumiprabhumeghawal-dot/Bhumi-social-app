@@ -712,7 +712,7 @@ export default function DirectMessagesScreen({
               {!query.trim() ? (
                 <>
 
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ minHeight: storyAvatarSize + 34, maxHeight: storyAvatarSize + 42, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: horizontalInset, paddingTop: 5, paddingBottom: 5, gap: storyRowGap, alignItems: "flex-start" }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ minHeight: storyAvatarSize + 48, maxHeight: storyAvatarSize + 62, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: horizontalInset, paddingTop: 3, paddingBottom: 5, gap: storyRowGap, alignItems: "flex-end" }}>
                     {storyGroups.filter((group) => {
                       const latest = (group.items || []).reduce((value, item) => {
                         const stamp = new Date(item.createdAt || 0).getTime();
@@ -720,7 +720,7 @@ export default function DirectMessagesScreen({
                       }, 0);
                       return latest > 0 && Date.now() - latest >= 0 && Date.now() - latest < 24 * 60 * 60 * 1000;
                     }).map((group) => (
-                      <TouchableOpacity key={String(group.key || group.name)} onPress={() => onOpenStoryGroup?.(group.items)} activeOpacity={0.8} style={{ width: storyAvatarSize + 24, alignItems: "center" }}>
+                      <TouchableOpacity key={"status-" + String(group.key || group.name)} onPress={() => onOpenStoryGroup?.(group.items)} activeOpacity={0.8} style={{ width: storyAvatarSize + 24, alignItems: "center" }}>
                         <View style={{ width: storyAvatarSize + 6, height: storyAvatarSize + 6, borderRadius: (storyAvatarSize + 6) / 2, borderWidth: 2.5, borderColor: "#E1306C", alignItems: "center", justifyContent: "center" }}>
                           <View style={{ width: storyAvatarSize - 1, height: storyAvatarSize - 1, borderRadius: (storyAvatarSize - 1) / 2, overflow: "hidden", backgroundColor: C.field }}>
                             {group.items?.[0]?.avatarUrl ? <Image source={{ uri: avatarUri(group.items[0].avatarUrl) }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Text style={{ color: C.text, fontWeight: "800" }}>{String(group.name || "U").replace(/^@/, "").charAt(0).toUpperCase()}</Text></View>}
@@ -729,8 +729,6 @@ export default function DirectMessagesScreen({
                         <Text numberOfLines={1} style={{ color: C.text, fontSize: 10, marginTop: 3, maxWidth: storyAvatarSize + 24 }}>{group.own ? "Your story" : group.name}</Text>
                       </TouchableOpacity>
                     ))}
-                  </ScrollView>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ minHeight: storyAvatarSize + 48, maxHeight: storyAvatarSize + 62, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: horizontalInset, paddingTop: 3, paddingBottom: 5, gap: storyRowGap, alignItems: "flex-end" }}>
                     <TouchableOpacity onPress={() => { setNoteText(ownNote?.text || ""); setSongUrl(ownNote?.audioUrl || ""); setSongTitle(ownNote?.audioTitle || ""); setNoteComposerOpen(true); }} activeOpacity={0.8} style={{ width: storyAvatarSize + 24, alignItems: "center" }}>
                       {(ownNote?.text || ownNote?.audioTitle) ? (
                         <View style={{ maxWidth: storyAvatarSize + 30, minHeight: 27, borderRadius: 13, backgroundColor: C.field, paddingHorizontal: 8, paddingVertical: 5, marginBottom: 5, borderWidth: 0.5, borderColor: C.line }}>
