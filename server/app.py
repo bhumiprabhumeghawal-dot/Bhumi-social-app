@@ -5198,6 +5198,14 @@ def get_direct_messages(username):
         return jsonify({"error": "Choose another valid username."}), 400
 
     with get_db() as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS direct_message_likes (
+                message_id INTEGER NOT NULL,
+                username TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (message_id, username)
+            )
+        """)
         user = db.execute(
             "SELECT username FROM users WHERE username=? COLLATE NOCASE",
             (target,),
