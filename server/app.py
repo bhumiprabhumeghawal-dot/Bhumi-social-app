@@ -5467,15 +5467,18 @@ def send_direct_message(username):
             attachment_mime, str(attachment_size) if attachment_size is not None else None,
             expires_at,
         ))
-        _people_notification(db, target, current, "message", message_id, now)
+        if not is_self_chat:
+            _people_notification(db, target, current, "message", message_id, now)
 
-    # Push delivery is best-effort and must not hold the sender's chat request open.
-    # Some devices/tokens can take several seconds to respond to Expo Push API.
-    threading.Thread(
-        target=_send_direct_message_push,
-        args=(target, current, body, attachment_type),
-        daemon=True,
-    ).start()
+    # Self-chat is stored normally but should not generate a push notification.
+    if not is_self_chat:
+        # Push delivery is best-effort and must not hold the sender's chat request open.
+        # Some devices/tokens can take several seconds to respond to Expo Push API.
+        threading.Thread(
+            target=_send_direct_message_push,
+            args=(target, current, body, attachment_type),
+            daemon=True,
+        ).start()
 
     return jsonify({
         "ok": True,
