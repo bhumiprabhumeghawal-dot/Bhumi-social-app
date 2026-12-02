@@ -286,6 +286,28 @@ export default function DirectMessagesScreen({
       refreshInbox();
     }
   }, [visible, initialUsername, openChat, refreshInbox]);
+  
+  // Keep every followed user's active note fresh while the inbox is open.
+  React.useEffect(() => {
+    if (!visible || peer) return;
+    let live = true;
+    const refreshNotes = async () => {
+      try {
+        const notes = await loadUserNotes();
+        if (!live) return;
+        setFriendsNotes(Array.isArray(notes?.friendsNotes) ? notes.friendsNotes : []);
+        setOwnNote(notes?.ownNote || null);
+      } catch (_) {
+        // Preserve the last loaded notes during temporary network failures.
+      }
+    };
+    const timer = setInterval(refreshNotes, 15000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [visible, peer]);
+
 
   // Poll online state for visible inbox/search users and the open conversation.
   React.useEffect(() => {
