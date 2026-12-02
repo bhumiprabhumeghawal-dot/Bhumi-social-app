@@ -11298,7 +11298,7 @@ export default function App() {
         }}
       />
 
-      <DirectMessagesScreen visible={messagesOpen} onClose={closeMessages} lightAppearance={lightAppearance} authSession={authSession} ownAvatarUrl={profile?.avatarUrl || authSession?.avatarUrl} initialUsername={selectedChatUser} onSelectedChatUserChange={setSelectedChatUser} onOpenProfile={openUserProfile} onNavigateTab={(tab) => { closeMessages(); handleTab(tab); }} />
+      <DirectMessagesScreen visible={messagesOpen} onClose={closeMessages} lightAppearance={lightAppearance} authSession={authSession} ownAvatarUrl={profile?.avatarUrl || authSession?.avatarUrl} storyGroups={groupedStories} onOpenStoryGroup={openStoryGroup} initialUsername={selectedChatUser} onSelectedChatUserChange={setSelectedChatUser} onOpenProfile={openUserProfile} onNavigateTab={(tab) => { closeMessages(); handleTab(tab); }} />
 
       
 
