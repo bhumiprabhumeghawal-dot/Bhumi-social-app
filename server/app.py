@@ -5140,6 +5140,53 @@ def update_message_conversation_folder(username):
     return jsonify({"ok": True, "username": peer, "folder": folder})
 
 
+@app.post("/api/messages/<username>/<message_id>/like")
+def toggle_direct_message_like(username, message_id):
+    current = _chat_current_user()
+    if not current:
+        return jsonify({"error": "Please log in to like messages."}), 401
+    target = username.strip().lstrip("@")
+    with get_db() as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS direct_message_likes (
+                message_id INTEGER NOT NULL,
+                username TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (message_id, username)
+            )
+        """)
+        message = db.execute("""
+            SELECT id, sender_username, recipient_username
+            FROM direct_messages
+            WHERE id=?
+              AND ((LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
+                OR (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?)))
+        """, (message_id, current, target, target, current)).fetchone()
+        if not message:
+            return jsonify({"error": "Message not found."}), 404
+        existing = db.execute(
+            "SELECT 1 FROM direct_message_likes WHERE message_id=? AND LOWER(username)=LOWER(?)",
+            (message_id, current),
+        ).fetchone()
+        if existing:
+            db.execute(
+                "DELETE FROM direct_message_likes WHERE message_id=? AND LOWER(username)=LOWER(?)",
+                (message_id, current),
+            )
+            liked = False
+        else:
+            db.execute(
+                "INSERT INTO direct_message_likes (message_id, username, created_at) VALUES (?, ?, ?)",
+                (message_id, current, datetime.now(timezone.utc).isoformat()),
+            )
+            liked = True
+        count = db.execute(
+            "SELECT COUNT(*) AS total FROM direct_message_likes WHERE message_id=?",
+            (message_id,),
+        ).fetchone()["total"]
+    return jsonify({"ok": True, "liked": liked, "likeCount": count})
+
+
 @app.get("/api/messages/<username>")
 def get_direct_messages(username):
     current = _chat_current_user()
@@ -5202,6 +5249,8 @@ def get_direct_messages(username):
                 dm.attachment_name, dm.attachment_mime, dm.attachment_size,
                 dm.created_at, dm.delivered_at, dm.read_at, dm.reply_to_id,
                 dm.expires_at,
+                (SELECT COUNT(*) FROM direct_message_likes ml WHERE ml.message_id=dm.id) AS like_count,
+                EXISTS(SELECT 1 FROM direct_message_likes ml WHERE ml.message_id=dm.id AND LOWER(ml.username)=LOWER(?)) AS liked_by_me,
                 parent.body AS reply_text,
                 parent.sender_username AS reply_sender,
                 sender_profile.avatar_url AS sender_avatar_url,
@@ -5215,7 +5264,7 @@ def get_direct_messages(username):
               AND (dm.expires_at IS NULL OR dm.expires_at > ?)
             ORDER BY dm.created_at ASC, dm.id ASC
             LIMIT 500
-        """, (current, target, target, current, now)).fetchall()
+        """, (current, target, target, current, current, now)).fetchall()
 
     return jsonify({
         "username": target,
@@ -5239,6 +5288,8 @@ def get_direct_messages(username):
             "replyToId": row["reply_to_id"],
             "replyText": row["reply_text"],
             "replySender": row["reply_sender"],
+            "likeCount": row["like_count"] or 0,
+            "likedByMe": bool(row["liked_by_me"]),
         } for row in rows]
     })
 
