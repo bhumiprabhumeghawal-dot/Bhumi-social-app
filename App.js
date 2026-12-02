@@ -5995,6 +5995,7 @@ export default function App() {
       musicPlayer.pause();
       setMediaDraftIndex(0);
       setMediaDraftCaption("");
+      setPostSongUrl("");
       setZoomEffectEnabled(false);
       setZoomEffectLevel(1.5);
       setZoomEffectDuration(3);
