@@ -9008,8 +9008,7 @@ export default function App() {
         </View>
       ) : activeTab === "Home" ? (
         <View style={[styles.content, { flex: 1, backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }]}>
-          {/* Keep the top status/network strip empty and fixed. Brand controls scroll with Stories. */}
-          {renderAppHeader()}
+          {/* Keep the complete Home header and Stories inside the feed so the whole screen scrolls together. */}
             <FlatList
               ListHeaderComponent={
                 <View
@@ -9020,6 +9019,7 @@ export default function App() {
                     }
                   }}
                 >
+                  {renderAppHeader()}
                   <View style={{ height: 58, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }}>
                     <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel={appText("createPhotoPost")} style={{ width: 42, alignItems: "flex-start", justifyContent: "center" }}>
                       <Ionicons name="add" size={34} color={lightAppearance ? "#111111" : "#F5F5F5"} />
