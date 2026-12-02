@@ -553,7 +553,8 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
       } catch (error) {
         if (active) setCallMessage(translateAppText(appLanguage, "alertCheckConnection"));
       } finally {
-        if (active && !finished && !tokenAttemptedRef.current) timer = setTimeout(checkStatus, 300);
+        // Poll call acceptance promptly so connection setup can begin sooner.
+        if (active && !finished && !tokenAttemptedRef.current) timer = setTimeout(checkStatus, 150);
       }
     };
     void checkStatus();
