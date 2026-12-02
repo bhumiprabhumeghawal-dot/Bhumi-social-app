@@ -225,6 +225,18 @@ function isVersionNewer(latest, current) {
 
 function Story({ item, onPress, lightAppearance = false }) {
   const { width: screenWidth } = useWindowDimensions();
+  const [storyClock, setStoryClock] = React.useState(Date.now());
+  React.useEffect(() => {
+    const timer = setInterval(() => setStoryClock(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const storyCreatedAt = item?.createdAt ? Date.parse(item.createdAt) : NaN;
+  const hasActiveStatus = Boolean(
+    item?.hasStatus &&
+    Number.isFinite(storyCreatedAt) &&
+    storyClock - storyCreatedAt >= 0 &&
+    storyClock - storyCreatedAt < 24 * 60 * 60 * 1000
+  );
   const compact = screenWidth < 360;
   const avatarSize = compact ? 68 : Math.min(84, Math.max(72, screenWidth * 0.205));
   const ringSize = avatarSize + 16;
@@ -236,12 +248,12 @@ function Story({ item, onPress, lightAppearance = false }) {
     >
       <View style={[
         styles.storyRing,
-        { width: ringSize, height: ringSize, borderRadius: ringSize / 2, borderWidth: item.hasStatus ? 2 : 0, padding: item.hasStatus ? 0 : 2 },
+        { width: ringSize, height: ringSize, borderRadius: ringSize / 2, borderWidth: hasActiveStatus ? 2 : 0, padding: hasActiveStatus ? 0 : 2 },
         item.own && styles.ownRing,
       ]}>
         <View style={[
           styles.storyInnerRing,
-          { width: ringSize - 8, height: ringSize - 8, borderRadius: (ringSize - 8) / 2, borderWidth: item.hasStatus ? 2 : 0 },
+          { width: ringSize - 8, height: ringSize - 8, borderRadius: (ringSize - 8) / 2, borderWidth: hasActiveStatus ? 2 : 0 },
           item.own && styles.ownStoryInnerRing,
         ]}>
         <View
@@ -8982,6 +8994,7 @@ export default function App() {
                               color: "#DDE7F5",
                               own: true,
                               hasStatus: Boolean(ownGroup?.items?.length),
+                              createdAt: ownGroup?.items?.[0]?.createdAt,
                               avatarUrl: profile?.avatarUrl || authSession?.avatarUrl,
                             }}
                             lightAppearance={lightAppearance}
