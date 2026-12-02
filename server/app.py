@@ -5211,8 +5211,8 @@ def get_direct_messages(username):
         return jsonify({"error": "Please log in to view messages."}), 401
 
     target = username.strip().lstrip("@")
-    if not target or target.lower() == current.lower():
-        return jsonify({"error": "Choose another valid username."}), 400
+    if not target:
+        return jsonify({"error": "Choose a valid username."}), 400
 
     with get_db() as db:
         db.execute("""
@@ -5336,8 +5336,9 @@ def send_direct_message(username):
     attachment_mime = str(data.get("mimeType") or "").strip() or None
     attachment_size = data.get("sizeBytes")
 
-    if not target or target.lower() == current.lower():
-        return jsonify({"error": "Choose another valid username."}), 400
+    if not target:
+        return jsonify({"error": "Choose a valid username."}), 400
+    is_self_chat = target.lower() == current.lower()
     if not body and not attachment_url:
         return jsonify({"error": "Write a message or attach a file."}), 400
     if len(body) > 5000:
@@ -5377,60 +5378,63 @@ def send_direct_message(username):
         if not user:
             return jsonify({"error": "User not found."}), 404
         target = user["username"]
-        blocked_pair = db.execute("""
-            SELECT 1 FROM people_blocks
-            WHERE
-                (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
-                OR
-                (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
-            LIMIT 1
-        """, (current, target, target, current)).fetchone()
-        if blocked_pair:
-            return jsonify({"error": "Messages are unavailable between these users."}), 403
+        # Self-chat is a private notes-to-self thread; other-account DM
+        # privacy, follow, block and message-request restrictions do not apply.
+        if not is_self_chat:
+            blocked_pair = db.execute("""
+                SELECT 1 FROM people_blocks
+                WHERE
+                    (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
+                    OR
+                    (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
+                LIMIT 1
+            """, (current, target, target, current)).fetchone()
+            if blocked_pair:
+                return jsonify({"error": "Messages are unavailable between these users."}), 403
 
-        target_preferences = _chat_preferences(db, target)
-        contact_audience = target_preferences.get("privacy.contactAudience", "everyone")
-        follows_target = bool(db.execute("""
-            SELECT 1 FROM follows
-            WHERE LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?)
-            LIMIT 1
-        """, (current, target)).fetchone())
-        target_follows_current = bool(db.execute("""
-            SELECT 1 FROM follows
-            WHERE LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?)
-            LIMIT 1
-        """, (target, current)).fetchone())
-        if contact_audience == "friends" and not (follows_target and target_follows_current):
-            return jsonify({"error": "This user only accepts messages from friends."}), 403
-        if contact_audience == "followers" and not follows_target:
-            return jsonify({"error": "This user only accepts messages from followers."}), 403
+            target_preferences = _chat_preferences(db, target)
+            contact_audience = target_preferences.get("privacy.contactAudience", "everyone")
+            follows_target = bool(db.execute("""
+                SELECT 1 FROM follows
+                WHERE LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?)
+                LIMIT 1
+            """, (current, target)).fetchone())
+            target_follows_current = bool(db.execute("""
+                SELECT 1 FROM follows
+                WHERE LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?)
+                LIMIT 1
+            """, (target, current)).fetchone())
+            if contact_audience == "friends" and not (follows_target and target_follows_current):
+                return jsonify({"error": "This user only accepts messages from friends."}), 403
+            if contact_audience == "followers" and not follows_target:
+                return jsonify({"error": "This user only accepts messages from followers."}), 403
 
-        settings = db.execute(
-            "SELECT allow_messages FROM user_settings WHERE username=?",
-            (target,),
-        ).fetchone()
-        if settings and not bool(settings["allow_messages"]):
-            return jsonify({"error": "This user does not accept messages."}), 403
-        if not _chat_preference(db, target, "messages.allowMessages", True):
-            return jsonify({"error": "This user has turned off direct messages."}), 403
+            settings = db.execute(
+                "SELECT allow_messages FROM user_settings WHERE username=?",
+                (target,),
+            ).fetchone()
+            if settings and not bool(settings["allow_messages"]):
+                return jsonify({"error": "This user does not accept messages."}), 403
+            if not _chat_preference(db, target, "messages.allowMessages", True):
+                return jsonify({"error": "This user has turned off direct messages."}), 403
 
-        existing_thread = db.execute("""
-            SELECT 1 FROM direct_messages
-            WHERE (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
-               OR (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
-            LIMIT 1
-        """, (current, target, target, current)).fetchone()
-        relationship = db.execute("""
-            SELECT 1 FROM follows
-            WHERE (LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?))
-               OR (LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?))
-            LIMIT 1
-        """, (current, target, target, current)).fetchone()
-        if not existing_thread and not relationship:
-            if not _chat_preference(db, target, "messages.messageRequests", True):
-                return jsonify({"error": "This user is not accepting message requests."}), 403
-            if not _chat_preference(db, target, "messages.allowUnknown", True):
-                return jsonify({"error": "This user only accepts messages from people they follow."}), 403
+            existing_thread = db.execute("""
+                SELECT 1 FROM direct_messages
+                WHERE (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
+                   OR (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
+                LIMIT 1
+            """, (current, target, target, current)).fetchone()
+            relationship = db.execute("""
+                SELECT 1 FROM follows
+                WHERE (LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?))
+                   OR (LOWER(follower)=LOWER(?) AND LOWER(following)=LOWER(?))
+                LIMIT 1
+            """, (current, target, target, current)).fetchone()
+            if not existing_thread and not relationship:
+                if not _chat_preference(db, target, "messages.messageRequests", True):
+                    return jsonify({"error": "This user is not accepting message requests."}), 403
+                if not _chat_preference(db, target, "messages.allowUnknown", True):
+                    return jsonify({"error": "This user only accepts messages from people they follow."}), 403
 
         reply_to_id = str(data.get("replyToId") or "").strip() or None
         if reply_to_id:
