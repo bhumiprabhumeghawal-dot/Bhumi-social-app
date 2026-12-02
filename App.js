@@ -2952,6 +2952,7 @@ export default function App() {
   const [reelFollowState, setReelFollowState] = React.useState({});
 
   const [serverOnline, setServerOnline] = React.useState(false);
+  const [serverStatusChecked, setServerStatusChecked] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [mediaDraft, setMediaDraft] = React.useState(null);
   const [mediaDraftIndex, setMediaDraftIndex] = React.useState(0);
@@ -5464,6 +5465,7 @@ export default function App() {
     await cachePromise;
     const successfulRequests = requests.filter((item) => item.status === "fulfilled").length;
     setServerOnline(successfulRequests > 0);
+    setServerStatusChecked(true);
     if (successfulRequests === 0) {
       console.error(
         "Server content load failed:",
@@ -8564,7 +8566,7 @@ export default function App() {
 
       {activeTab !== "Reels" && activeTab !== "Home" && activeTab !== "Search" && activeTab !== "Profile" && renderAppHeader()}
 
-      {activeTab !== "Reels" && !serverOnline && (
+      {activeTab !== "Reels" && serverStatusChecked && !serverOnline && (
         <Text
           style={{
             paddingHorizontal: 12,
