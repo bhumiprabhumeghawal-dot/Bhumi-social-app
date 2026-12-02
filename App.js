@@ -2948,6 +2948,7 @@ export default function App() {
   const [zoomEffectLevel, setZoomEffectLevel] = React.useState(1.5);
   const [zoomEffectDuration, setZoomEffectDuration] = React.useState(3);
   const [musicAsset, setMusicAsset] = React.useState(null);
+  const [postSongUrl, setPostSongUrl] = React.useState("");
   const [musicSearchOpen, setMusicSearchOpen] = React.useState(false);
   const [musicSearchQuery, setMusicSearchQuery] = React.useState("");
   const [musicSearchLoading, setMusicSearchLoading] = React.useState(false);
@@ -5747,6 +5748,8 @@ export default function App() {
       if (noteComposerOpen) {
         setNoteSong({ url: track.previewUrl, title: track.title, artist: track.artist });
         setNoteDraft((current) => (current && !current.startsWith("🎵 ") ? current : `🎵 ${track.title}`).slice(0, 60));
+      } else {
+        setPostSongUrl(track.previewUrl);
       }
       setMusicSearchOpen(false);
     } catch (error) {
@@ -5840,6 +5843,7 @@ export default function App() {
       setMediaDraftIndex(0);
       setMediaDraftCaption("");
       setMusicAsset(null);
+      setPostSongUrl("");
       setMusicStart(0);
     } catch (e) {
       console.error("Photo video creation failed:", e);
@@ -5982,6 +5986,7 @@ export default function App() {
             uploadAsset,
             mediaDraftCaption.trim(),
             groupId,
+            kind === "posts" ? postSongUrl : "",
           ),
         );
       }
