@@ -2773,6 +2773,7 @@ export default function App() {
   const [storyViewersOpen, setStoryViewersOpen] = React.useState(false);
   const [storyQueue, setStoryQueue] = React.useState([]);
   const [storyIndex, setStoryIndex] = React.useState(0);
+  const [storyGroupIndex, setStoryGroupIndex] = React.useState(0);
   const [storyImageZoomed, setStoryImageZoomed] = React.useState(false);
   const [storyPaused, setStoryPaused] = React.useState(false);
   const storyLongPressRef = React.useRef(false);
@@ -3907,6 +3908,8 @@ export default function App() {
 
   const openStoryGroup = (items) => {
     if (!items || items.length === 0) return;
+    const groupIndex = groupedStories.findIndex((group) => group.items === items);
+    setStoryGroupIndex(groupIndex >= 0 ? groupIndex : 0);
     setStoryImageZoomed(false);
     setStoryPaused(false);
     setStoryProgress(0);
@@ -3915,35 +3918,57 @@ export default function App() {
     setSelectedStory(items[0]);
   };
 
+  const moveStoryGroup = React.useCallback((direction) => {
+    const nextGroupIndex = storyGroupIndex + direction;
+    if (nextGroupIndex < 0 || nextGroupIndex >= groupedStories.length) {
+      if (direction > 0) {
+        setSelectedStory(null);
+        setStoryQueue([]);
+        setStoryIndex(0);
+        setStoryProgress(0);
+      }
+      return;
+    }
+    const nextItems = groupedStories[nextGroupIndex]?.items || [];
+    if (!nextItems.length) return;
+    setStoryGroupIndex(nextGroupIndex);
+    setStoryQueue(nextItems);
+    setStoryIndex(0);
+    setSelectedStory(nextItems[0]);
+    setStoryImageZoomed(false);
+    setStoryPaused(false);
+    setStoryProgress(0);
+  }, [storyGroupIndex, groupedStories]);
+
   const moveStory = React.useCallback(
     (direction) => {
       setStoryImageZoomed(false);
       setStoryPaused(false);
       const nextIndex = storyIndex + direction;
-
-      if (nextIndex < 0) return;
-
-      if (nextIndex >= storyQueue.length) {
-        setSelectedStory(null);
-        setStoryQueue([]);
-        setStoryIndex(0);
-        setStoryProgress(0);
+      if (nextIndex < 0) {
+        if (storyIndex === 0) moveStoryGroup(-1);
         return;
       }
-
+      if (nextIndex >= storyQueue.length) {
+        moveStoryGroup(1);
+        return;
+      }
       setStoryIndex(nextIndex);
       setSelectedStory(storyQueue[nextIndex]);
       setStoryProgress(0);
     },
-    [storyIndex, storyQueue],
+    [storyIndex, storyQueue, moveStoryGroup],
   );
 
   const storySwipeGesture = usePanGesture({
     runOnJS: true,
+    activeOffsetX: [-12, 12],
     activeOffsetY: [-12, 12],
     onDeactivate: (event) => {
       if (storyImageZoomed || event.canceled) return;
-      if (event.translationY < -60) moveStory(1);
+      if (Math.abs(event.translationX) > Math.abs(event.translationY) && Math.abs(event.translationX) > 60) {
+        moveStoryGroup(event.translationX < 0 ? 1 : -1);
+      } else if (event.translationY < -60) moveStory(1);
       else if (event.translationY > 60) moveStory(-1);
     },
   });
@@ -9632,6 +9657,11 @@ export default function App() {
                 </Text>
               </View>
             )}
+
+            <View pointerEvents="box-none" style={{ position: "absolute", top: 112, bottom: 0, left: 0, right: 0, flexDirection: "row", zIndex: 3 }}>
+              <TouchableOpacity activeOpacity={1} onPress={() => moveStory(-1)} style={{ width: "35%" }} accessibilityLabel="Previous story" />
+              <TouchableOpacity activeOpacity={1} onPress={() => moveStory(1)} style={{ flex: 1 }} accessibilityLabel="Next story" />
+            </View>
 
             <View
               pointerEvents="none"
