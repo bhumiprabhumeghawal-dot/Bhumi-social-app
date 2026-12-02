@@ -8980,6 +8980,7 @@ export default function App() {
                               name: appText("yourStory"),
                               color: "#DDE7F5",
                               own: true,
+                              hasStatus: Boolean(ownGroup?.items?.length),
                               uri: profile?.avatarUrl,
                             }}
                             lightAppearance={lightAppearance}
@@ -9019,6 +9020,7 @@ export default function App() {
                             ...group.items[0],
                             name: group.name,
                             own: false,
+                            hasStatus: group.items.length > 0,
                           }}
                           lightAppearance={lightAppearance}
                           onPress={() => openStoryGroup(group.items)}
