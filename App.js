@@ -9109,10 +9109,10 @@ export default function App() {
               decelerationRate="normal"
               nestedScrollEnabled
               showsVerticalScrollIndicator={false}
-              initialNumToRender={1}
-              maxToRenderPerBatch={1}
-              windowSize={2}
-              updateCellsBatchingPeriod={100}
+              initialNumToRender={2}
+              maxToRenderPerBatch={2}
+              windowSize={3}
+              updateCellsBatchingPeriod={50}
               // Keep the Home feed window minimal for memory, but do not detach native
               // video surfaces during scroll: Android may otherwise render black frames.
               removeClippedSubviews={false}
