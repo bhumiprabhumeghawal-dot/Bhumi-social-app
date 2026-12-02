@@ -274,7 +274,13 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
     let player = null;
     (async () => {
       try {
-        await startCallAudioSession();
+        // Reuse the active call audio session; starting it twice can interrupt
+        // ringback playback on Android and leave the caller hearing silence.
+        if (!audioSessionActiveRef.current) {
+          await startCallAudioSession();
+          if (!active) return;
+          audioSessionActiveRef.current = true;
+        }
         if (!active) return;
         player = createAudioPlayer(require("./assets/sounds/bhumi-ringback.wav"));
         player.loop = true;
