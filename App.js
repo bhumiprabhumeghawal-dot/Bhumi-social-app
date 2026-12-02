@@ -1446,7 +1446,7 @@ function PostCard({
                     height={mediaHeight}
                     active={active && mediaIndex === index && autoPlay}
                     muted={postVideoMuted}
-                    contentFit="cover"
+                    contentFit="contain"
                     zoomEnabled={false}
                   />
                 ) : media.uri ? (
@@ -1494,7 +1494,7 @@ function PostCard({
                 height={mediaHeight}
                 active={active}
                 muted={postVideoMuted}
-                contentFit="cover"
+                contentFit="contain"
                 zoomEnabled={false}
               />
             ) : post.uri ? (
@@ -8684,7 +8684,7 @@ export default function App() {
                           (appSettingsPreferences["feed.reelsAutoPlay"] !== false || manualReelPlay)
                         }
                         muted={mutedReels}
-                        contentFit="cover"
+                        contentFit="contain"
                         zoomEnabled={false}
                       />
                     ) : null}
@@ -9100,17 +9100,17 @@ export default function App() {
                   <View style={[styles.feedDivider, { backgroundColor: lightAppearance ? "#E5E5E5" : "#262626" }]} />
                 </View>
               }
-              onLayout={(event) => {
-                const height = event.nativeEvent.layout.height;
-                if (height > 0 && height !== feedViewportHeight)
-                  setFeedViewportHeight(height);
-              }}
               data={groupPostItems(feedPosts)}
               extraData={`${activeFeedIndex}:${activeTab}:${appSettingsPreferences["feed.autoPlay"] !== false}`}
               keyExtractor={(item, index) =>
                 String(item.groupId || item.id || `${item.user}-${index}`)
               }
               style={{ flex: 1 }}
+              onLayout={(event) => {
+                const height = event.nativeEvent.layout.height;
+                if (height > 0 && height !== feedViewportHeight)
+                  setFeedViewportHeight(height);
+              }}
               decelerationRate="normal"
               nestedScrollEnabled
               showsVerticalScrollIndicator={false}
