@@ -642,7 +642,7 @@ function ReelVideo(props) {
         style={{
           width: "100%",
           height: props.height || 420,
-          backgroundColor: "#000000",
+          backgroundColor: props.lightAppearance ? "#FFFFFF" : "#000000",
         }}
       />
     );
@@ -658,6 +658,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
   muted = false,
   contentFit = "contain",
   appLanguage = "en",
+  lightAppearance = false,
   loop = true,
   onPlayToEnd,
   onTimeUpdate,
@@ -717,7 +718,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
         style={{
           width: "100%",
           height,
-          backgroundColor: "#000",
+          backgroundColor: lightAppearance ? "#FFFFFF" : "#000000",
           overflow: "hidden",
           alignItems: "center",
           justifyContent: "center",
@@ -1442,6 +1443,7 @@ function PostCard({
                 {media.uri && media.mediaType === "video" ? (
                   <ReelVideo
                     appLanguage={appLanguage}
+                    lightAppearance={lightAppearance}
                     uri={media.uri}
                     audioUrl={media.audioUrl || post.audioUrl}
                     height={mediaHeight}
@@ -1490,6 +1492,7 @@ function PostCard({
             {post.uri && post.mediaType === "video" ? (
               <ReelVideo
                     appLanguage={appLanguage}
+                lightAppearance={lightAppearance}
                 uri={post.uri}
                 audioUrl={post.audioUrl}
                 height={mediaHeight}
