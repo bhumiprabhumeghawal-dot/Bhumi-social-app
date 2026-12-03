@@ -1314,15 +1314,43 @@ export async function updateMessageConversationFolder(username, folder) {
 }
 
 export async function loadDirectMessages(username) {
-  const peer = String(username || '').trim().toLowerCase();
-  return coalesceChatRead(`messages:${peer}`, async () => {
+  const target = String(username || '').trim().replace(/^@/, '');
+  if (!target) return [];
+  const session = await getAuthSession();
+  const accountKey = String(session?.username || '').trim().toLowerCase();
+  const peerKey = target.toLowerCase();
+  return coalesceChatRead(`messages:${accountKey}:${peerKey}`, async () => {
     const response = await fetch(
-      `${API_BASE_URL}/api/messages/${encodeURIComponent(username)}`,
-      { headers: await authHeaders() }
+      `${API_BASE_URL}/api/messages/${encodeURIComponent(target)}?refresh=${Date.now()}`,
+      {
+        headers: await authHeaders({
+          'Cache-Control': 'no-cache, no-store, max-age=0',
+          'Pragma': 'no-cache',
+        }),
+        cache: 'no-store',
+      }
     );
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not load messages.');
-    return (data.messages || []).map(withAbsoluteAvatar);
+    const rows = Array.isArray(data)
+      ? data
+      : Array.isArray(data.messages) ? data.messages
+      : Array.isArray(data.items) ? data.items
+      : Array.isArray(data.data?.messages) ? data.data.messages
+      : [];
+    return rows
+      .filter((message) => message && typeof message === 'object')
+      .map((message) => withAbsoluteAvatar({
+        ...message,
+        id: message.id ?? message.messageId ?? message.message_id,
+        sender: message.sender ?? message.senderUsername ?? message.sender_username ?? message.fromUsername ?? message.from_username,
+        recipient: message.recipient ?? message.recipientUsername ?? message.recipient_username,
+        text: message.text ?? message.message ?? message.body ?? '',
+        createdAt: message.createdAt ?? message.created_at,
+        attachmentUrl: message.attachmentUrl ?? message.attachment_url,
+        attachmentType: message.attachmentType ?? message.attachment_type,
+        imageUrl: message.imageUrl ?? message.image_url,
+      }));
   });
 }
 
