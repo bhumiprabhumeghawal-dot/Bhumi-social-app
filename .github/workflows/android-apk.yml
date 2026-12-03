@@ -10,6 +10,7 @@ on:
     paths:
       - 'FINAL_APK_BUILD'
       - 'App.js'
+      - 'api.js'
       - 'app.json'
       - '.github/workflows/android-apk.yml'
 
