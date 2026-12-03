@@ -9154,7 +9154,7 @@ export default function App() {
                   pageHeight={feedViewportHeight}
                   active={activeTab === "Home" && index === activeFeedIndex}
                   autoPlay={appSettingsPreferences["feed.autoPlay"] !== false}
-                  homeLightAppearance={homeLightAppearance}
+                  lightAppearance={homeLightAppearance}
                   onOpen={() => {
                     setSelectedPostMediaIndex(0);
                     setSelectedPost(post);
