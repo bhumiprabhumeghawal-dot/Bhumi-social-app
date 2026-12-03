@@ -710,11 +710,31 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
     };
   }, [active, player, status]);
 
+  // Warm the adjacent feed video silently so its first visible frame is ready
+  // when the user scrolls to it. Keep the player muted until it becomes active.
+  React.useEffect(() => {
+    if (!preload || active || status !== "readyToPlay") return undefined;
+    let warmupTimer;
+    try {
+      player.muted = true;
+      player.play();
+      warmupTimer = setTimeout(() => {
+        try { player.pause(); } catch (error) {}
+      }, 650);
+    } catch (error) {
+      console.log("PLAIN_REEL_PRELOAD_ERROR:", error?.message);
+    }
+    return () => {
+      if (warmupTimer) clearTimeout(warmupTimer);
+      try { player.pause(); } catch (error) {}
+    };
+  }, [active, player, preload, status]);
+
   React.useEffect(() => {
     try {
-      player.muted = muted;
+      player.muted = muted || (preload && !active);
     } catch (error) {}
-  }, [muted, player]);
+  }, [active, muted, player, preload]);
 
   return (
     <View style={{ width: "100%", alignItems: "center" }}>
