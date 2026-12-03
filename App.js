@@ -1077,6 +1077,44 @@ function formatPostTime(createdAt) {
   })}`;
 }
 
+function normalizeFeedPostMedia(post) {
+  if (!post || typeof post !== "object") return post;
+  const firstDefined = (...values) => values.find((value) => typeof value === "string" && value.trim());
+  const rawMedia = Array.isArray(post.mediaItems) && post.mediaItems.length
+    ? post.mediaItems
+    : Array.isArray(post.media) && post.media.length
+      ? post.media
+      : Array.isArray(post.images) && post.images.length
+        ? post.images
+        : null;
+  const normalizeMedia = (item) => {
+    const media = typeof item === "string" ? { uri: item } : (item || {});
+    const uri = firstDefined(
+      media.uri, media.url, media.mediaUrl, media.media_url,
+      media.imageUrl, media.image_url, media.fileUrl, media.file_url,
+      media.downloadUrl, media.download_url,
+      post.uri, post.url, post.mediaUrl, post.media_url,
+      post.imageUrl, post.image_url, post.fileUrl, post.file_url,
+      post.downloadUrl, post.download_url
+    );
+    const rawType = String(media.mediaType || media.media_type || media.type ||
+      post.mediaType || post.media_type || post.type || "").toLowerCase();
+    const mediaType = /video/.test(rawType) || /\\.(mp4|mov|m4v|webm)(\\?|#|$)/i.test(uri || "")
+      ? "video" : "image";
+    return { ...media, uri: uri || undefined, mediaType };
+  };
+  const mediaItems = rawMedia
+    ? rawMedia.map(normalizeMedia).filter((item) => item.uri)
+    : [normalizeMedia(post)].filter((item) => item.uri);
+  const primary = mediaItems[0];
+  return {
+    ...post,
+    ...(primary?.uri ? { uri: primary.uri } : {}),
+    ...(primary?.mediaType ? { mediaType: primary.mediaType } : {}),
+    mediaItems,
+  };
+}
+
 function groupPostItems(items) {
   const result = [];
   const groups = new Map();
@@ -2800,7 +2838,7 @@ export default function App() {
   };
 
   const [feedPosts, setFeedPosts] = React.useState([]);
-  const groupedFeedPosts = React.useMemo(() => groupPostItems(feedPosts), [feedPosts]);
+  const groupedFeedPosts = React.useMemo(() => groupPostItems(feedPosts.map(normalizeFeedPostMedia)), [feedPosts]);
   const [appSettingsPreferences, setAppSettingsPreferences] = React.useState({});
   React.useEffect(() => {
     let active = true;
@@ -5513,7 +5551,7 @@ export default function App() {
       getCachedContent("reels"),
     ]).then(([cachedPosts, cachedStories, cachedReels]) => {
       if (!freshLoaded.posts && Array.isArray(cachedPosts) && cachedPosts.length) {
-        setFeedPosts(cachedPosts);
+        setFeedPosts(cachedPosts.map(normalizeFeedPostMedia));
       }
       if (!freshLoaded.stories && Array.isArray(cachedStories)) {
         setServerStories(
@@ -5534,7 +5572,7 @@ export default function App() {
         Promise.allSettled([
           loadContent("posts", { force: forceRefresh }).then((items) => {
             freshLoaded.posts = true;
-            setFeedPosts(Array.isArray(items) ? items : []);
+            setFeedPosts(Array.isArray(items) ? items.map(normalizeFeedPostMedia) : []);
           }),
           loadContent("stories", { force: forceRefresh }).then((items) => {
             freshLoaded.stories = true;
