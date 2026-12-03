@@ -369,11 +369,11 @@ const SECTIONS = [
 ];
 
 export default function SettingsDashboard({ visible, username, onClose, onLogout, onAbout, onLegacyOpen, onPreferencesChange, appLanguage = "en", onLanguageChange, lightAppearance = false }) {
-  const BG = lightAppearance ? "#FFFFFF" : "#000000";
-  const PANEL = lightAppearance ? "#F5F5F5" : "#121212";
-  const BORDER = lightAppearance ? "#E2E2E2" : "#262626";
-  const TEXT = lightAppearance ? "#111111" : "#F5F5F5";
-  const MUTED = lightAppearance ? "#737373" : "#A8A8A8";
+  const BG = lightAppearance ? "#FFFFFF" : BG;
+  const PANEL = lightAppearance ? TEXT : PANEL;
+  const BORDER = lightAppearance ? "#E2E2E2" : BORDER;
+  const TEXT = lightAppearance ? "#111111" : TEXT;
+  const MUTED = lightAppearance ? "#737373" : MUTED;
   const { width: settingsWidth, height: settingsHeight, fontScale: settingsFontScale } = useWindowDimensions();
   const settingsCompact = settingsWidth < 360;
   const settingsShort = settingsHeight < 680;
@@ -1273,7 +1273,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
       {renderSection()}
 <CreatorBusinessHub visible={hubVisible && visible} username={username} appLanguage={appLanguage} lightAppearance={lightAppearance} onClose={() => setHubVisible(false)} />
       <Modal visible={securityVisible && visible} transparent animationType="slide" onRequestClose={() => setSecurityVisible(false)}>
-        <View style={{ flex:1,backgroundColor:"#000000",paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
+        <View style={{ flex:1,backgroundColor:BG,paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
           <View style={{ flexDirection:"row",alignItems:"center",marginBottom:16 }}>
             <TouchableOpacity onPress={()=>setSecurityVisible(false)} style={{ width:38 }}><Ionicons name="arrow-back" size={24} color={TEXT}/></TouchableOpacity>
             <Text style={{ color:TEXT,fontSize:20,fontWeight:"900",flex:1 }}>{t("section_security")}</Text>
@@ -1312,7 +1312,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
         </View>
       </Modal>
       <Modal visible={locationVisible && visible} transparent animationType="slide" onRequestClose={() => setLocationVisible(false)}>
-        <View style={{ flex:1,backgroundColor:"#000000",paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
+        <View style={{ flex:1,backgroundColor:BG,paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
           <View style={{ flexDirection:"row",alignItems:"center",marginBottom:15 }}>
             <TouchableOpacity onPress={()=>setLocationVisible(false)} style={{ width:38 }}><Ionicons name="arrow-back" size={24} color={TEXT}/></TouchableOpacity>
             <Text style={{ color:TEXT,fontSize:20,fontWeight:"900",flex:1 }}>{t("liveLocationTitle")}</Text>
@@ -1383,7 +1383,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
         </View>
       </Modal>
       <Modal visible={feedListsVisible && visible} transparent animationType="slide" onRequestClose={() => setFeedListsVisible(false)}>
-        <View style={{ flex:1,backgroundColor:"#000000",paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
+        <View style={{ flex:1,backgroundColor:BG,paddingTop:Platform.OS==="android"?35:55,paddingHorizontal:18,paddingBottom:20 }}>
           <View style={{ flexDirection:"row",alignItems:"center",marginBottom:15 }}>
             <TouchableOpacity onPress={()=>setFeedListsVisible(false)} style={{ width:38 }}><Ionicons name="arrow-back" size={24} color={TEXT}/></TouchableOpacity>
             <Text style={{ color:TEXT,fontSize:20,fontWeight:"900",flex:1 }}>{t("section_feed")}</Text>
@@ -1437,7 +1437,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
       </Modal>
       <Modal visible={pinSetupVisible && visible} transparent animationType="fade" onRequestClose={() => setPinSetupVisible(false)}>
         <View style={{ flex:1,backgroundColor:"rgba(0,0,0,0.82)",justifyContent:"center",padding:24 }}>
-          <View style={{ backgroundColor:"#121212",borderRadius:20,borderWidth:1,borderColor:"#303030",padding:20 }}>
+          <View style={{ backgroundColor:PANEL,borderRadius:20,borderWidth:1,borderColor:"#303030",padding:20 }}>
             <Text style={{ color:TEXT,fontSize:19,fontWeight:"900" }}>{pinAlreadySet ? t("changeAppPinTitle") : t("setAppPinTitle")}</Text>
             <Text style={{ color:MUTED,fontSize:12,lineHeight:18,marginTop:7 }}>{t("pinInstruction")}</Text>
             <TextInput value={pinValue} onChangeText={(v)=>setPinValue(v.replace(/\D/g,"").slice(0,6))} placeholder={t("newPinPlaceholder")} placeholderTextColor="#777777" keyboardType="number-pad" secureTextEntry maxLength={6} style={{ color:TEXT,borderWidth:1,borderColor:BORDER,borderRadius:12,padding:13,marginTop:16,fontSize:18,letterSpacing:5 }} />
@@ -1521,7 +1521,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
         onRequestClose={() => setNotice(null)}
       >
         <View style={{ flex:1, backgroundColor:"rgba(0,0,0,0.76)", justifyContent:"center", paddingHorizontal:28 }}>
-          <View style={{ backgroundColor:"#121212", borderWidth:1, borderColor:"#363636", borderRadius:20, padding:20 }}>
+          <View style={{ backgroundColor:PANEL, borderWidth:1, borderColor:"#363636", borderRadius:20, padding:20 }}>
             <View style={{ width:42, height:42, borderRadius:21, backgroundColor:"#1C1C1E", alignItems:"center", justifyContent:"center", marginBottom:13 }}>
               <Ionicons name="information-circle-outline" size={23} color={GOLD}/>
             </View>
