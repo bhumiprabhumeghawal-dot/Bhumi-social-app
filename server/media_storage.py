@@ -159,3 +159,38 @@ def delete_remote_media(kind: str, filename: str) -> bool:
         Key=f"{kind}/{object_filename}",
     )
     return True
+
+@lru_cache(maxsize=4096)
+def _find_existing_provider(kind: str, filename: str) -> str | None:
+    """Find older media objects uploaded before provider IDs were added to URLs."""
+    object_key = f"{kind}/{filename}"
+    for provider in configured_providers():
+        try:
+            _client(provider["id"]).head_object(
+                Bucket=provider["bucket"],
+                Key=object_key,
+            )
+            return provider["id"]
+        except Exception:
+            # A missing object or unavailable provider should not break other
+            # providers or the normal local-file serving path.
+            continue
+    return None
+
+
+def find_presigned_media_url(kind: str, filename: str, expires_in: int = 3600) -> str | None:
+    """Resolve legacy local-style URLs to an existing remote object, if present."""
+    if not filename or "/" in filename or "\\\\" in filename:
+        return None
+    provider_id = _find_existing_provider(kind, filename)
+    if not provider_id:
+        return None
+    provider = next((item for item in configured_providers() if item["id"] == provider_id), None)
+    if provider is None:
+        return None
+    return _client(provider_id).generate_presigned_url(
+        "get_object",
+        Params={"Bucket": provider["bucket"], "Key": f"{kind}/{filename}"},
+        ExpiresIn=expires_in,
+    )
+
