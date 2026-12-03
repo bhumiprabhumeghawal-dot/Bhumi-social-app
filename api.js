@@ -364,8 +364,18 @@ async function loadContentOnce(type) {
   const normalizedItems = items
     .filter((item) => item && typeof item === "object" && !Array.isArray(item))
     .map((item) => {
-      const avatar = typeof item.avatarUrl === "string" ? item.avatarUrl : "";
-      const media = typeof item.mediaUrl === "string" ? item.mediaUrl : item.uri;
+      const avatar = typeof item.avatarUrl === "string"
+        ? item.avatarUrl
+        : typeof item.avatar_url === "string" ? item.avatar_url : "";
+      // Accept media field names used by older clients and storage-backed post records.
+      const mediaCandidates = [
+        item.mediaUrl, item.media_url, item.postMediaUrl, item.post_media_url,
+        item.imageUrl, item.image_url, item.photoUrl, item.photo_url,
+        item.uri, item.url, item.path,
+      ];
+      const media = mediaCandidates.find((value) =>
+        typeof value === "string" && value.trim().length > 0
+      );
       const normalizedMediaUrl = normalizeContentMediaUrl(media);
       return {
         ...item,
@@ -373,9 +383,12 @@ async function loadContentOnce(type) {
         user: typeof item.user === "string" ? item.user : "you",
         caption: typeof item.caption === "string" ? item.caption : "",
         type: typeof item.type === "string" ? item.type : type,
-        mediaType: typeof item.mediaType === "string"
-          ? item.mediaType.toLowerCase().startsWith("video") ? "video" : "image"
-          : inferContentMediaType(normalizedMediaUrl),
+        mediaType: (() => {
+          const explicitType = String(item.mediaType || item.media_type || "").toLowerCase();
+          if (explicitType.includes("video")) return "video";
+          if (explicitType.includes("image") || explicitType.includes("photo")) return "image";
+          return inferContentMediaType(normalizedMediaUrl);
+        })(),
         avatarUrl: normalizeContentMediaUrl(avatar),
         uri: normalizedMediaUrl,
         likes: item.likes ?? "0",
