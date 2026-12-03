@@ -716,6 +716,8 @@ function ReelVideoZoomable({
   onPlayToEnd,
   onTimeUpdate,
 }) {
+  const mediaDark = useColorScheme() === "dark";
+  const mediaBackground = mediaDark ? "#090611" : "#FFFFFF";
   const player = useVideoPlayer({ uri, useCaching: true }, (p) => {
     p.loop = loop;
     p.muted = muted;
@@ -827,7 +829,7 @@ function ReelVideoZoomable({
         style={{
           width: "100%",
           height,
-          backgroundColor: "#000",
+          backgroundColor: mediaBackground,
           overflow: "hidden",
           alignItems: "center",
           justifyContent: "center",
@@ -840,7 +842,7 @@ function ReelVideoZoomable({
                 {
                   width: "100%",
                   height: "100%",
-                  backgroundColor: "#000",
+                  backgroundColor: mediaBackground,
                   alignItems: "center",
                   justifyContent: "center",
                 },
@@ -860,7 +862,7 @@ function ReelVideoZoomable({
             style={{
               width: "100%",
               height: "100%",
-              backgroundColor: "#000",
+              backgroundColor: mediaBackground,
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -905,7 +907,7 @@ function ReelVideoZoomable({
             }}
           >
             <Text
-              style={{ color: "#FFFFFF", fontSize: 14, textAlign: "center" }}
+              style={{ color: mediaDark ? "#FFFFFF" : "#262626", fontSize: 14, textAlign: "center" }}
             >
               Video unavailable:{" "}
               {error?.message || "Could not load this video."}
