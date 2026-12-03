@@ -9317,13 +9317,18 @@ export default function App() {
               <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 3 }}>
                 {groupPostItems(feedPosts).slice(0, 18).map((post, index) => {
                   const media = post.mediaItems?.[0] || post;
-                  const uri = media.uri || post.uri || media.mediaUrl || post.mediaUrl;
+                  const mediaKind = String(media.mediaType || media.type || post.mediaType || post.type || "").toLowerCase();
+                  const isVideoTile = mediaKind.includes("video") || /\\.(mp4|mov|m4v|webm)(\\?|$)/i.test(String(media.uri || post.uri || media.mediaUrl || post.mediaUrl || ""));
+                  const uri = isVideoTile
+                    ? (media.thumbnailUrl || media.thumbnail_url || media.thumbnail || media.previewUrl || post.thumbnailUrl || post.thumbnail_url || post.thumbnail || "")
+                    : (media.uri || post.uri || media.mediaUrl || post.mediaUrl);
                   return (
                     <TouchableOpacity key={post.groupId || post.id || `explore-${index}`} activeOpacity={0.88}
                       onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(post); }}
                       style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: lightAppearance ? "#F2F2F2" : "#121212", overflow: "hidden" }}>
                       {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> :
-                        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="image-outline" size={26} color={lightAppearance ? "#8E8E93" : "#A8A8A8"} /></View>}
+                        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name={isVideoTile ? "videocam-outline" : "image-outline"} size={26} color={lightAppearance ? "#8E8E93" : "#A8A8A8"} /></View>}
+                      {isVideoTile ? <View pointerEvents="none" style={{ position: "absolute", right: 7, top: 7, width: 25, height: 25, borderRadius: 13, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" }}><Ionicons name="play" size={13} color="#FFFFFF" /></View> : null}
                     </TouchableOpacity>
                   );
                 })}
