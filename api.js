@@ -300,9 +300,12 @@ async function loadContentOnce(type) {
     avatarUrl: item.avatarUrl
       ? (item.avatarUrl.startsWith("http") ? item.avatarUrl : API_BASE_URL + item.avatarUrl)
       : null,
-    uri: item.mediaUrl
-      ? (item.mediaUrl.startsWith("http") ? item.mediaUrl : `${API_BASE_URL}${item.mediaUrl}`)
-      : null,
+    uri: (() => {
+      const mediaPath = item.mediaUrl || item.media_url || item.uri;
+      if (!mediaPath || typeof mediaPath !== "string") return null;
+      if (/^https?:\/\//i.test(mediaPath)) return mediaPath;
+      return `${API_BASE_URL.replace(/\/$/, "")}/${mediaPath.replace(/^\//, "")}`;
+    })(),
     likes: item.likes ?? '0',
   }));
   void saveCachedContent(type, normalizedItems);
