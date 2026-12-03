@@ -7115,8 +7115,7 @@ export default function App() {
   const lightAppearance = appSettingsPreferences["appearance.theme"] !== false;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-    <SafeAreaView style={[styles.screen, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
+    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
       <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
@@ -12566,7 +12565,6 @@ export default function App() {
       </Modal>
       <CustomAlertHost appLanguage={appLanguage} />
     </SafeAreaView>
-    </KeyboardAvoidingView>
   );
 }
 
