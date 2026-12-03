@@ -6124,18 +6124,20 @@ export default function App() {
     else if (action === "post-gallery") pickImage();
   };
 
-  const renderAppHeader = () => (
-    <View style={[styles.header, { height: appHeaderHeight, paddingHorizontal: appSideInset, justifyContent: "space-between", gap: appCompact ? 5 : 8, position: "relative", backgroundColor: lightAppearance ? "#FFFFFF" : "#000000", borderBottomColor: lightAppearance ? "#E5E5E5" : "#262626" }, activeTab === "Profile" ? { height: appShort ? 88 : 96, paddingTop: appShort ? 22 : 28, paddingBottom: 6, paddingHorizontal: appSideInset } : null]}>
+  const renderAppHeader = (forceLightAppearance = false) => {
+    const headerLightAppearance = forceLightAppearance || lightAppearance;
+    return (
+    <View style={[styles.header, { height: appHeaderHeight, paddingHorizontal: appSideInset, justifyContent: "space-between", gap: appCompact ? 5 : 8, position: "relative", backgroundColor: headerLightAppearance ? "#FFFFFF" : "#000000", borderBottomColor: headerLightAppearance ? "#E5E5E5" : "#262626" }, activeTab === "Profile" ? { height: appShort ? 88 : 96, paddingTop: appShort ? 22 : 28, paddingBottom: 6, paddingHorizontal: appSideInset } : null]}>
       {activeTab === "Profile" ? (
         <>
           <View style={{ width: 42, height: 44, alignItems: "flex-start", justifyContent: "center", zIndex: 2 }}>
             <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel={appText("create")} hitSlop={8} style={{ padding: 3 }}>
-              <Ionicons name="add-circle-outline" size={27} color={lightAppearance ? "#171717" : "#F5F5F5"} />
+              <Ionicons name="add-circle-outline" size={27} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
             </TouchableOpacity>
           </View>
           <View style={{ flex: 1, minWidth: 0, height: 44, justifyContent: "center", alignItems: "center", zIndex: 1 }}>
             <Text
-              style={{ color: lightAppearance ? "#171717" : "#F5F5F5", fontSize: 20, fontWeight: "800", textAlign: "center", width: "100%" }}
+              style={{ color: headerLightAppearance ? "#171717" : "#F5F5F5", fontSize: 20, fontWeight: "800", textAlign: "center", width: "100%" }}
               numberOfLines={1}
             >
               {profile?.displayName || (profile?.username ? `@${profile.username}` : appText("profileTab"))}
@@ -6143,20 +6145,20 @@ export default function App() {
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 13, height: 44, zIndex: 2 }}>
             <TouchableOpacity onPress={openNotifications} accessibilityLabel={appText("notificationsTitle")} hitSlop={8} style={{ width: 38, height: 44, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="notifications-outline" size={26} color={lightAppearance ? "#171717" : "#F5F5F5"} />
+              <Ionicons name="notifications-outline" size={26} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
               {unreadNotificationCount > 0 && (
-                <View style={{ position: "absolute", top: 1, right: -2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#FF3040", borderWidth: 1, borderColor: lightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}>
+                <View style={{ position: "absolute", top: 1, right: -2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#FF3040", borderWidth: 1, borderColor: headerLightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800" }}>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</Text>
                 </View>
               )}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setSettingsHubOpen(true)} accessibilityLabel={appText("settings")} hitSlop={8} style={{ width: 38, height: 44, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="menu-outline" size={31} color={lightAppearance ? "#171717" : "#F5F5F5"} />
+              <Ionicons name="menu-outline" size={31} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
             </TouchableOpacity>
           </View>
         </>
       ) : activeTab === "Home" ? (
-        <View style={{ width: "100%", height: 58, backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }} />
+        <View style={{ width: "100%", height: 58, backgroundColor: homeLightAppearance ? "#FFFFFF" : "#000000" }} />
       ) : (
         <>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}>
@@ -6200,8 +6202,8 @@ export default function App() {
           </View>
         </Modal>
       ) : null}
-    </View>
-  );
+    </View>    );
+  };
 
   const handleTab = (name) => {
     if (name === "Chat") {
@@ -7112,11 +7114,12 @@ export default function App() {
     });
   };
 
-  const lightAppearance = appSettingsPreferences["appearance.theme"] !== false;
+  const homeLightAppearance = appSettingsPreferences["appearance.theme"] !== false;
+  const homeLightAppearance = true;
 
   return (
-    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
-      <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
+    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, homeLightAppearance && { backgroundColor: "#F7F7F7" }]}>
+      <StatusBar style={homeLightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
 
@@ -8575,7 +8578,7 @@ export default function App() {
         </View>
       </Modal>
 
-      {activeTab !== "Reels" && activeTab !== "Home" && activeTab !== "Search" && activeTab !== "Profile" && renderAppHeader()}
+      {activeTab !== "Reels" && activeTab !== "Home" && activeTab !== "Search" && activeTab !== "Profile" && renderAppHeader(true)}
 
       {activeTab !== "Reels" && serverStatusChecked && !serverOnline && (
         <Text
@@ -9013,7 +9016,7 @@ export default function App() {
           )}
         </View>
       ) : activeTab === "Home" ? (
-        <View style={[styles.content, { flex: 1, backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }]}>
+        <View style={[styles.content, { flex: 1, backgroundColor: homeLightAppearance ? "#FFFFFF" : "#000000" }]}>
           {/* Keep the complete Home header and Stories inside the feed so the whole screen scrolls together. */}
             <FlatList
               ListHeaderComponent={
@@ -9025,15 +9028,15 @@ export default function App() {
                     }
                   }}
                 >
-                  {renderAppHeader()}
-                  <View style={{ height: 58, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }}>
+                  {renderAppHeader(true)}
+                  <View style={{ height: 58, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: homeLightAppearance ? "#FFFFFF" : "#000000" }}>
                     <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel={appText("createPhotoPost")} style={{ width: 42, alignItems: "flex-start", justifyContent: "center" }}>
-                      <Ionicons name="add" size={34} color={lightAppearance ? "#111111" : "#F5F5F5"} />
+                      <Ionicons name="add" size={34} color={homeLightAppearance ? "#111111" : "#F5F5F5"} />
                     </TouchableOpacity>
-                    <Text style={{ flex: 1, textAlign: "center", fontSize: 25, fontWeight: "700", letterSpacing: -1, color: lightAppearance ? "#111111" : "#F5F5F5" }} numberOfLines={1}>Bhumi Social AI</Text>
+                    <Text style={{ flex: 1, textAlign: "center", fontSize: 25, fontWeight: "700", letterSpacing: -1, color: homeLightAppearance ? "#111111" : "#F5F5F5" }} numberOfLines={1}>Bhumi Social AI</Text>
                     <TouchableOpacity onPress={openNotifications} accessibilityLabel={appText("notificationsTitle")} style={{ width: 42, alignItems: "flex-end", justifyContent: "center", position: "relative" }}>
-                      <Ionicons name={unreadLikeCount > 0 ? "heart" : "heart-outline"} size={29} color={unreadLikeCount > 0 ? "#E1306C" : lightAppearance ? "#111111" : "#F5F5F5"} />
-                      {unreadLikeCount > 0 ? <View style={{ position: "absolute", right: -3, top: -2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#E1306C", borderWidth: 1, borderColor: lightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800" }}>{unreadLikeCount > 99 ? "99+" : unreadLikeCount}</Text></View> : null}
+                      <Ionicons name={unreadLikeCount > 0 ? "heart" : "heart-outline"} size={29} color={unreadLikeCount > 0 ? "#E1306C" : homeLightAppearance ? "#111111" : "#F5F5F5"} />
+                      {unreadLikeCount > 0 ? <View style={{ position: "absolute", right: -3, top: -2, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#E1306C", borderWidth: 1, borderColor: homeLightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800" }}>{unreadLikeCount > 99 ? "99+" : unreadLikeCount}</Text></View> : null}
                     </TouchableOpacity>
                   </View>
                   <ScrollView
@@ -9057,7 +9060,7 @@ export default function App() {
                               createdAt: ownGroup?.items?.[0]?.createdAt,
                               avatarUrl: profile?.avatarUrl || authSession?.avatarUrl,
                             }}
-                            lightAppearance={lightAppearance}
+                            homeLightAppearance={homeLightAppearance}
                             onPress={() => {
                               if (ownGroup) openStoryGroup(ownGroup.items);
                               else createStory();
@@ -9073,14 +9076,14 @@ export default function App() {
                               width: 23,
                               height: 23,
                               borderRadius: 12,
-                              backgroundColor: lightAppearance ? "#FFFFFF" : "#1C1C1E",
+                              backgroundColor: homeLightAppearance ? "#FFFFFF" : "#1C1C1E",
                               borderWidth: 2,
-                              borderColor: lightAppearance ? "#D8D8D8" : "#303030",
+                              borderColor: homeLightAppearance ? "#D8D8D8" : "#303030",
                               alignItems: "center",
                               justifyContent: "center",
                             }}
                           >
-                            <Ionicons name="add" size={17} color={lightAppearance ? "#111111" : "#FFFFFF"} />
+                            <Ionicons name="add" size={17} color={homeLightAppearance ? "#111111" : "#FFFFFF"} />
                           </TouchableOpacity>
                         </View>
                       );
@@ -9097,13 +9100,13 @@ export default function App() {
                             hasStatus: group.items.length > 0,
                             avatarUrl: group.items[0]?.avatarUrl,
                           }}
-                          lightAppearance={lightAppearance}
+                          homeLightAppearance={homeLightAppearance}
                           onPress={() => openStoryGroup(group.items)}
                         />
                       ))}
 
                   </ScrollView>
-                  <View style={[styles.feedDivider, { backgroundColor: lightAppearance ? "#E5E5E5" : "#262626" }]} />
+                  <View style={[styles.feedDivider, { backgroundColor: homeLightAppearance ? "#E5E5E5" : "#262626" }]} />
                 </View>
               }
               data={groupPostItems(feedPosts)}
@@ -9151,7 +9154,7 @@ export default function App() {
                   pageHeight={feedViewportHeight}
                   active={activeTab === "Home" && index === activeFeedIndex}
                   autoPlay={appSettingsPreferences["feed.autoPlay"] !== false}
-                  lightAppearance={lightAppearance}
+                  homeLightAppearance={homeLightAppearance}
                   onOpen={() => {
                     setSelectedPostMediaIndex(0);
                     setSelectedPost(post);
