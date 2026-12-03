@@ -76,7 +76,7 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
   const inset = chatStudioWidth < 340 ? 12 : compact ? 14 : Math.min(20, chatStudioWidth * 0.045);
   const textScale = Math.max(0.9, Math.min(1.2, chatStudioFontScale || 1));
   const t = React.useCallback((key) => translateAppText(appLanguage, key), [appLanguage]);
-  const studioBg = lightAppearance ? studioText : "#090611";
+  const studioBg = lightAppearance ? "#FFFFFF" : "#090611";
   const studioPanel = lightAppearance ? "#F5F5F5" : "#130D1D";
   const studioBorder = lightAppearance ? "#E5E5E5" : "#30253E";
   const studioText = lightAppearance ? "#111111" : "#F5F5F5";
