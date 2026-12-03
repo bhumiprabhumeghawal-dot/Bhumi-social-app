@@ -350,7 +350,27 @@ async function loadContentOnce(type) {
           ? (media.startsWith("http") ? media : `${API_BASE_URL}${media.startsWith("/") ? "" : "/"}${media}`)
           : null,
         likes: item.likes ?? "0",
-        mediaItems: Array.isArray(item.mediaItems) ? item.mediaItems : undefined,
+        mediaItems: Array.isArray(item.mediaItems)
+          ? item.mediaItems.map((media) => {
+              if (!media || typeof media !== "object" || Array.isArray(media)) return media;
+              const mediaPath = typeof media.uri === "string" && media.uri
+                ? media.uri
+                : typeof media.mediaUrl === "string" ? media.mediaUrl : "";
+              const avatarPath = typeof media.avatarUrl === "string" ? media.avatarUrl : "";
+              return {
+                ...media,
+                uri: mediaPath
+                  ? (mediaPath.startsWith("http") ? mediaPath : `${API_BASE_URL}${mediaPath.startsWith("/") ? "" : "/"}${mediaPath}`)
+                  : null,
+                avatarUrl: avatarPath
+                  ? (avatarPath.startsWith("http") ? avatarPath : `${API_BASE_URL}${avatarPath.startsWith("/") ? "" : "/"}${avatarPath}`)
+                  : null,
+                mediaType: typeof media.mediaType === "string"
+                  ? media.mediaType
+                  : /\\.(mp4|mov|webm)(?:[?#]|$)/i.test(mediaPath) ? "video" : "image",
+              };
+            })
+          : undefined,
       };
     });
   void saveCachedContent(type, normalizedItems);
