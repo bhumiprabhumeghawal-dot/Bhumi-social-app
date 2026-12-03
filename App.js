@@ -2644,7 +2644,7 @@ export default function App() {
     return scoreB - scoreA;
   });
   const chatThemeColors = ({
-    royal: { bg: "#000000", mine: "#262626", other: "#1C1C1E", accent: "#0095F6" },
+    royal: { bg: "#FFFFFF", mine: "#EADFFF", other: "#F1F1F1", accent: "#8B5CF6" },
     midnight: { bg: "#080B12", mine: "#253044", other: "#151B27", accent: "#8FA8D8" },
     ocean: { bg: "#071521", mine: "#12415A", other: "#102A3A", accent: "#61C5E8" },
     rose: { bg: "#1B0B16", mine: "#63304A", other: "#321A29", accent: "#F0A0C0" },
@@ -2700,7 +2700,7 @@ export default function App() {
     candy: { bg: "#241029", mine: "#7A3D83", other: "#4B2B55", accent: "#FFA8EA" },
     sports: { bg: "#101820", mine: "#34566D", other: "#223D50", accent: "#A5E1FF" },
     minimal: { bg: "#12151A", mine: "#3A424D", other: "#252C35", accent: "#D1D8E0" },
-  })[chatPreferences.theme] || { bg: "#000000", mine: "#262626", other: "#1C1C1E", accent: "#0095F6" };
+  })[chatPreferences.theme] || { bg: "#FFFFFF", mine: "#EADFFF", other: "#F1F1F1", accent: "#8B5CF6" };
   const [directMessages, setDirectMessages] = React.useState([]);
   const [newChatUsername, setNewChatUsername] = React.useState("");
   const [chatDraft, setChatDraft] = React.useState("");
@@ -10783,7 +10783,7 @@ export default function App() {
           keyboardVerticalOffset={0}
           style={{ flex: 1 }}
         >
-          <SafeAreaView style={{ flex: 1, backgroundColor: "#000000", paddingBottom: Platform.OS === "android" ? 6 : 0 }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF", paddingBottom: Platform.OS === "android" ? 6 : 0 }}>
             <View
               style={{
                 flexDirection: "row",
@@ -10791,7 +10791,7 @@ export default function App() {
                 paddingHorizontal: 16,
                 paddingTop: 16,
                 paddingBottom: 10,
-                backgroundColor: "#000000",
+                backgroundColor: "#FFFFFF",
                 minHeight: 58,
               }}
             >
@@ -10979,7 +10979,7 @@ export default function App() {
 
             {!selectedChatUser ? (
               <View
-                style={{ flex: 1, backgroundColor: "#000000", paddingTop: 8 }}
+                style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: 8 }}
               >
                 {chatError ? (
                   <Text
@@ -11067,7 +11067,7 @@ export default function App() {
                         width: 68,
                         height: 68,
                         borderRadius: 34,
-                        backgroundColor: "#000000",
+                        backgroundColor: "#FFFFFF",
                         borderWidth: 2,
                         borderColor: ownNote ? "#0095F6" : "#DBDBDB",
                         alignItems: "center",
@@ -11098,7 +11098,7 @@ export default function App() {
                             paddingHorizontal: 7,
                             paddingVertical: 5,
                             borderRadius: 12,
-                            backgroundColor: "#000000",
+                            backgroundColor: "#FFFFFF",
                             borderWidth: 1,
                             borderColor: "#DBDBDB",
                             alignItems: "center",
@@ -11154,7 +11154,7 @@ export default function App() {
                           width: 68,
                           height: 68,
                           borderRadius: 34,
-                          backgroundColor: "#000000",
+                          backgroundColor: "#FFFFFF",
                           borderWidth: 2,
                           borderColor: "#3797F0",
                           alignItems: "center",
@@ -11194,7 +11194,7 @@ export default function App() {
                             paddingHorizontal: 7,
                             paddingVertical: 5,
                             borderRadius: 12,
-                            backgroundColor: "#000000",
+                            backgroundColor: "#FFFFFF",
                             borderWidth: 1,
                             borderColor: "#DBDBDB",
                             alignItems: "center",
@@ -11272,7 +11272,7 @@ export default function App() {
                       marginBottom: 12,
                       padding: 16,
                       borderRadius: 16,
-                      backgroundColor: "#000000",
+                      backgroundColor: "#FFFFFF",
                     }}
                   >
                     <Text
@@ -12160,7 +12160,7 @@ export default function App() {
                       <View style={{
                         marginHorizontal: 14, marginTop: 10, marginBottom: 8, padding: 11,
                         flexDirection: "row", alignItems: "center", gap: 13,
-                        backgroundColor: "#000000", borderRadius: 18,
+                        backgroundColor: "#FFFFFF", borderRadius: 18,
                         borderWidth: 1, borderColor: "#DBDBDB", elevation: 2,
                       }}>
                         <View style={{
@@ -12227,7 +12227,7 @@ export default function App() {
                             height: 36,
                             alignItems: "center",
                             justifyContent: "center",
-                            backgroundColor: "#000000",
+                            backgroundColor: "#FFFFFF",
                             borderRadius: 12,
                           }}
                         >
@@ -12245,7 +12245,7 @@ export default function App() {
                       marginBottom: Platform.OS === "android" ? 6 : 0,
                       borderTopWidth: StyleSheet.hairlineWidth,
                       borderTopColor: "#303030",
-                      backgroundColor: "#000000",
+                      backgroundColor: "#FFFFFF",
                       gap: 9,
                       elevation: 7,
                     }}
@@ -12337,9 +12337,9 @@ export default function App() {
             <View style={[styles.bottomNav, selectedChatUser && { display: "none" }]}>
               {[
                 { name: "Home", icon: "home-outline", activeIcon: "home" },
-                { name: "Reels", icon: "play-outline", activeIcon: "play" },
-                { name: "Chat", label: "Messages", icon: "chatbubble-outline", activeIcon: "chatbubble" },
                 { name: "Search", icon: "search-outline", activeIcon: "search" },
+                { name: "Create", icon: "add-circle-outline", activeIcon: "add-circle" },
+                { name: "Reels", icon: "play-outline", activeIcon: "play" },
                 { name: "Profile", icon: "person-outline", activeIcon: "person" },
               ].map((tab) => (
                 <TouchableOpacity
@@ -12362,7 +12362,7 @@ export default function App() {
                       activeTab === tab.name && styles.activeNavLabel,
                     ]}
                   >
-                    {tab.label || tab.name}
+                    {tab.name !== "Create" ? tab.name : null}
                   </Text>
                 </TouchableOpacity>
               ))}
