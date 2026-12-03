@@ -304,9 +304,9 @@ async function loadContentOnce(type) {
   const normalizedItems = items.map(item => ({
     ...item,
     avatarUrl: typeof item.avatarUrl === "string" && item.avatarUrl
-      ? (/^https?:\\/\\//i.test(item.avatarUrl)
+      ? ((item.avatarUrl.startsWith("http://") || item.avatarUrl.startsWith("https://"))
         ? item.avatarUrl
-        : `${API_BASE_URL.replace(/\\/$/, "")}/${item.avatarUrl.replace(/^\\//, "")}`)
+        : API_BASE_URL + (item.avatarUrl.startsWith("/") ? item.avatarUrl : "/" + item.avatarUrl))
       : null,
     uri: (() => {
       const mediaPath = item.mediaUrl || item.media_url || item.uri;
