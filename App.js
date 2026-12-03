@@ -7702,10 +7702,12 @@ export default function App() {
               decelerationRate="normal"
               nestedScrollEnabled
               showsVerticalScrollIndicator={false}
-              initialNumToRender={2}
-              maxToRenderPerBatch={2}
-              windowSize={3}
-              removeClippedSubviews
+              initialNumToRender={3}
+              maxToRenderPerBatch={3}
+              windowSize={5}
+              // Keep native video/image surfaces mounted while paging; Android clipping
+              // can detach full-screen media children and leave blank/white feed tiles.
+              removeClippedSubviews={false}
               getItemLayout={
                 feedViewportHeight > 0
                   ? (_, index) => ({
