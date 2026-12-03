@@ -262,6 +262,10 @@ export async function getCachedContent(type) {
     const path = `${FileSystem.documentDirectory}${CONTENT_CACHE_PREFIX}${type}.json`;
     const raw = await FileSystem.readAsStringAsync(path);
     const cached = JSON.parse(raw);
+    const savedAt = Number(cached.savedAt || 0);
+    // Keep a recent offline copy for cold starts, but do not resurrect
+    // content that has been sitting on this device for more than a week.
+    if (savedAt && Date.now() - savedAt > 7 * 24 * 60 * 60 * 1000) return null;
     return Array.isArray(cached.items) ? cached.items : null;
   } catch (error) {
     return null;
@@ -308,7 +312,9 @@ async function loadContentOnce(type) {
     })(),
     likes: item.likes ?? '0',
   }));
-  void saveCachedContent(type, normalizedItems);
+  // A transient empty response (for example while the free server wakes)
+  // must not overwrite the last useful on-device feed cache.
+  if (normalizedItems.length > 0) void saveCachedContent(type, normalizedItems);
   return normalizedItems;
 }
 export function loadContent(type, options = {}) {
@@ -322,9 +328,18 @@ export function loadContent(type, options = {}) {
   }
   const pending = CONTENT_REQUESTS_IN_FLIGHT.get(type);
   if (pending) return pending;
-  const request = loadContentOnce(type).then((items) => {
-    CONTENT_MEMORY_CACHE.set(type, { items, savedAt: Date.now() });
-    return items;
+  const request = loadContentOnce(type).then(async (items) => {
+    let resolvedItems = items;
+    if (Array.isArray(items) && items.length === 0) {
+      const previousItems = cached?.items?.length
+        ? cached.items
+        : await getCachedContent(type);
+      if (Array.isArray(previousItems) && previousItems.length > 0) {
+        resolvedItems = previousItems;
+      }
+    }
+    CONTENT_MEMORY_CACHE.set(type, { items: resolvedItems, savedAt: Date.now() });
+    return resolvedItems;
   }).finally(() => {
     if (CONTENT_REQUESTS_IN_FLIGHT.get(type) === request) {
       CONTENT_REQUESTS_IN_FLIGHT.delete(type);
