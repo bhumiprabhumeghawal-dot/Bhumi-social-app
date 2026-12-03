@@ -169,7 +169,7 @@ export default function DirectMessagesScreen({
     other: "#F0E8F2", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
-    text: "#F5F5F5", muted: "#A8A8A8", blue: "#A8A8A8", mine: "#8A2BE2",
+    text: "#F5F5F5", muted: "#A8A8A8", blue: "#8B5CF6", mine: "#8B5CF6",
     other: "#25202A", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
@@ -898,23 +898,7 @@ export default function DirectMessagesScreen({
                   ListEmptyComponent={<View style={{ flex: 1, padding: 34, alignItems: "center", justifyContent: "center" }}>{busy ? <ActivityIndicator color={C.blue} /> : <><Ionicons name={inboxTab === "Requests" ? "mail-open-outline" : "chatbubbles-outline"} size={42} color="#8E8E8E" /><Text style={{ color: C.muted, textAlign: "center", marginTop: 12 }}>{inboxTab === "Requests" ? "No message requests yet." : inboxTab === "Primary" ? "Abhi koi chat nahi hai. Search karke naya message shuru karein." : "Is tab mein abhi koi chat nahi hai."}</Text></>}</View>}
                 />
               )}
-              <View style={{ height: 64, paddingBottom: 4, borderTopWidth: 0.5, borderTopColor: C.line, flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: C.bg }}>
-                {[
-                  { tab: "Home", icon: "home-outline" },
-                  { tab: "Reels", icon: "play-circle-outline" },
-                  { tab: "Chat", icon: "paper-plane" },
-                  { tab: "Search", icon: "search-outline" },
-                  { tab: "Profile", icon: "person-circle-outline" },
-                ].map((item) => (
-                  <TouchableOpacity key={item.tab} onPress={() => onNavigateTab?.(item.tab)} accessibilityRole="button" accessibilityLabel={item.tab} style={{ width: 52, height: 48, alignItems: "center", justifyContent: "center", transform: [{ translateY: -30 }] }}>
-                    {item.tab === "Profile" && ownAvatarUrl ? (
-                      <Image source={{ uri: avatarUri(ownAvatarUrl) }} style={{ width: 27, height: 27, borderRadius: 14 }} />
-                    ) : (
-                      <Ionicons name={item.icon} size={27} color={C.text} />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
+
             </View>
           ) : (
             <View style={{ flex: 1, minHeight: 0 }}>
@@ -1140,7 +1124,7 @@ export default function DirectMessagesScreen({
           </Modal>
           <Modal visible={profileInfoOpen && !!peer} transparent animationType="fade" onRequestClose={() => setProfileInfoOpen(false)}>
             <TouchableOpacity activeOpacity={1} onPress={() => setProfileInfoOpen(false)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.38)", justifyContent: "flex-end" }}>
-              <TouchableOpacity activeOpacity={1} onPress={() => {}} style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 22, paddingTop: 24, paddingBottom: 34, alignItems: "center", borderTopWidth: 1, borderColor: C.line }}>
+              <TouchableOpacity activeOpacity={1} onPress={() => {}} style={{ backgroundColor: C.panel, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 22, paddingTop: 24, paddingBottom: 34, alignItems: "center", borderTopWidth: 1, borderColor: C.line }}>
                 {avatar(peerDetails, 82)}
                 <Text style={{ color: C.text, fontSize: 18, fontWeight: "800", marginTop: 12 }}>{peerDetails?.displayName || peer}</Text>
                 <Text style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>@{peer}</Text>
