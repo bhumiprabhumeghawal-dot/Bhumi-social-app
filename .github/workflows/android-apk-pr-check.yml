@@ -1,0 +1,110 @@
+name: Android APK Pull Request Build
+run-name: Bhumi Social AI PR APK validation
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'App.js'
+      - 'DirectMessagesScreen.js'
+      - 'VoiceVideoCallControls.js'
+      - 'SettingsDashboard.js'
+      - 'CreatorBusinessHub.js'
+      - 'ChatPersonalization.js'
+      - 'app.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'eas.json'
+      - '.github/workflows/android-apk-pr-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build installable APK (artifact only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Configure Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+
+      - name: Install Android NDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "ndk;27.1.12297006"
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Add reliable Maven Central mirror for Android build
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const root = path.join(process.cwd(), "node_modules/@react-native/gradle-plugin");
+          if (!fs.existsSync(path.join(root, "settings.gradle.kts"))) {
+            throw new Error("React Native Gradle plugin settings file was not found");
+          }
+          const mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }';
+          const settingsPath = path.join(root, "settings.gradle.kts");
+          let settings = fs.readFileSync(settingsPath, "utf8");
+          settings = settings.replace(/repositories\s*\{/, match => match + "\n    " + mirror + "\n    ");
+          fs.writeFileSync(settingsPath, settings);
+          for (const dir of ["react-native-gradle-plugin", "settings-plugin", "shared", "shared-testutil"]) {
+            const file = path.join(root, dir, "build.gradle.kts");
+            if (!fs.existsSync(file)) continue;
+            let source = fs.readFileSync(file, "utf8");
+            source = source.replace(/repositories\s*\{/, match => match + "\n  " + mirror + "\n  ");
+            fs.writeFileSync(file, source);
+          }
+          console.log("Added Google-hosted Maven Central mirror.");
+          NODE
+
+      - name: Validate Expo config
+        run: npx expo config --type prebuild
+        env:
+          CI: "1"
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --non-interactive --no-install
+        env:
+          CI: "1"
+
+      - name: Build release APK
+        timeout-minutes: 60
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 assembleRelease
+
+      - name: Upload installable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bhumi-Social-AI-PR-APK
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
