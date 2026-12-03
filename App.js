@@ -1477,7 +1477,7 @@ function PostCard({
                     height={displayMediaHeight}
                     onVideoSize={(w, h) => { if (w > 0 && h > 0) setMediaAspectRatio(w / h); }}
                     active={active && mediaIndex === index && autoPlay}
-                    preload={preload}
+                    preload={preload && mediaIndex === index}
                     muted={postVideoMuted}
                     contentFit="contain"
                     zoomEnabled={false}
