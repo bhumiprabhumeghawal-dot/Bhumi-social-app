@@ -411,6 +411,9 @@ function PinchZoomImage({
   nativeScrollGesture,
   onZoomChange,
 }) {
+  const mediaDark = useColorScheme() === "dark";
+  const mediaBackground = mediaDark ? "#090611" : "#FFFFFF";
+  const mediaForeground = mediaDark ? "#FFFFFF" : "#262626";
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -520,7 +523,7 @@ function PinchZoomImage({
           width: "100%",
           aspectRatio: undefined,
           overflow: "visible",
-          backgroundColor: "#000000",
+          backgroundColor: mediaBackground,
         },
       ]}
     >
@@ -529,7 +532,7 @@ function PinchZoomImage({
           width: "100%",
           height: imageHeight,
           overflow: "hidden",
-          backgroundColor: "#000000",
+          backgroundColor: mediaBackground,
         }}
       >
         <GestureDetector
@@ -560,29 +563,29 @@ function PinchZoomImage({
           alignItems: "center",
           justifyContent: "center",
           paddingVertical: 5,
-          backgroundColor: "#000000",
+          backgroundColor: mediaBackground,
         }}
       >
         <TouchableOpacity
           onPress={resetZoom}
           style={{ paddingHorizontal: 10, paddingVertical: 5 }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 12 }}>Reset</Text>
+          <Text style={{ color: mediaForeground, fontSize: 12 }}>Reset</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => setZoom(zoomLevel - 0.5)}
           style={{ paddingHorizontal: 9, paddingVertical: 5 }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 16 }}>−</Text>
+          <Text style={{ color: mediaForeground, fontSize: 16 }}>−</Text>
         </TouchableOpacity>
-        <Text style={{ color: "#FFFFFF", fontSize: 12, marginHorizontal: 6 }}>
+        <Text style={{ color: mediaForeground, fontSize: 12, marginHorizontal: 6 }}>
           {zoomLevel.toFixed(1)}×
         </Text>
         <TouchableOpacity
           onPress={() => setZoom(zoomLevel + 0.5)}
           style={{ paddingHorizontal: 9, paddingVertical: 5 }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 16 }}>＋</Text>
+          <Text style={{ color: mediaForeground, fontSize: 16 }}>＋</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -605,6 +608,8 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
   onPlayToEnd,
   onTimeUpdate,
 }) {
+  const mediaDark = useColorScheme() === "dark";
+  const mediaBackground = mediaDark ? "#090611" : "#FFFFFF";
   const player = useVideoPlayer({ uri, useCaching: true }, (p) => {
     p.loop = loop;
     p.muted = muted;
@@ -643,7 +648,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
         style={{
           width: "100%",
           height,
-          backgroundColor: "#000",
+          backgroundColor: mediaBackground,
           overflow: "hidden",
           alignItems: "center",
           justifyContent: "center",
@@ -685,7 +690,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
             }}
           >
             <Text
-              style={{ color: "#FFFFFF", fontSize: 14, textAlign: "center" }}
+              style={{ color: mediaDark ? "#FFFFFF" : "#262626", fontSize: 14, textAlign: "center" }}
             >
               Video unavailable:{" "}
               {error?.message || "Could not load this video."}
