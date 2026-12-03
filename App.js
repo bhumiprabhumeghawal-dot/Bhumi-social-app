@@ -2823,6 +2823,9 @@ export default function App() {
     const visibleItem = viewableItems.find((item) => item.isViewable && item.index != null);
     if (visibleItem) setActiveFeedIndex(visibleItem.index);
   }).current;
+  // Keep the FlatList viewability callback non-null when switching between
+  // the Reels and Home feed lists; VirtualizedList rejects nullability changes.
+  const reelViewabilityCallback = React.useRef(() => {}).current;
   const [serverStories, setServerStories] = React.useState([]);
   const [selectedStory, setSelectedStory] = React.useState(null);
   const [storyViewers, setStoryViewers] = React.useState([]);
@@ -8710,6 +8713,8 @@ export default function App() {
                 index,
               })}
               scrollEventThrottle={16}
+              viewabilityConfig={feedViewabilityConfig}
+              onViewableItemsChanged={reelViewabilityCallback}
               onScroll={(event) => {
                 if (reelViewportHeight > 0) {
                   const nextIndex = Math.max(
