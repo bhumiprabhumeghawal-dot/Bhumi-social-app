@@ -82,6 +82,28 @@ jobs:
         env:
           CI: "1"
 
+      - name: Use preinstalled Java 17 without external toolchain resolver
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const files = ["android/settings.gradle", "android/settings.gradle.kts"];
+          const pattern = /^\\s*id\\(["']org\\.gradle\\.toolchains\\.foojay-resolver-convention["']\\)\\s+version\\s+["']1\\.0\\.0["']\\s*;?\\s*$/gm;
+          let changed = false;
+          for (const file of files) {
+            if (!fs.existsSync(file)) continue;
+            const source = fs.readFileSync(file, "utf8");
+            const updated = source.replace(pattern, "");
+            if (updated !== source) {
+              fs.writeFileSync(file, updated);
+              console.log("Removed external Foojay resolver from " + file + "; CI already provides Java 17.");
+              changed = true;
+            }
+          }
+          if (!changed) {
+            throw new Error("Expected Foojay resolver declaration was not found in generated Android settings.");
+          }
+          NODE
+
       - name: Build release APK
         timeout-minutes: 55
         working-directory: android
