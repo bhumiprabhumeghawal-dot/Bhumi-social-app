@@ -1206,10 +1206,9 @@ function PostCard({
     }
     setMediaAspectRatio(null);
   }, [post?.id, post?.uri, post?.mediaItems, mediaIndex]);
-  const displayMediaHeight = React.useMemo(() => {
-    if (!mediaAspectRatio || !mediaWidth || !mediaHeight) return mediaHeight;
-    return Math.max(160, Math.min(mediaHeight, mediaWidth / mediaAspectRatio));
-  }, [mediaAspectRatio, mediaWidth, mediaHeight]);
+  // Home feed media fills the complete available post viewport, like a
+  // standard full-screen social feed. The media itself scales to fill it.
+  const displayMediaHeight = mediaHeight;
   const [postVideoMuted, setPostVideoMuted] = React.useState(false);
   const currentPostMedia = post.mediaItems?.length > 1 ? post.mediaItems[mediaIndex] : post;
   const hasCurrentPostVideo = currentPostMedia?.mediaType === "video" && Boolean(currentPostMedia?.uri);
@@ -1499,7 +1498,7 @@ function PostCard({
                     active={active && mediaIndex === index && autoPlay}
                     preload={preload && mediaIndex === index}
                     muted={postVideoMuted}
-                    contentFit="contain"
+                    contentFit="cover"
                     zoomEnabled={false}
                   />
                 ) : media.uri ? (
@@ -1515,7 +1514,7 @@ function PostCard({
                       },
                     ]}
                     resizeMethod="resize"
-                    resizeMode="contain"
+                    resizeMode="cover"
                   />
                 ) : (
                   <View
@@ -1551,7 +1550,7 @@ function PostCard({
                 active={active}
                 preload={preload}
                 muted={postVideoMuted}
-                contentFit="contain"
+                contentFit="cover"
                 zoomEnabled={false}
               />
             ) : post.uri ? (
@@ -1559,10 +1558,10 @@ function PostCard({
                 source={{ uri: post.uri }}
                 style={[
                   styles.postImage,
-                  { height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
+                  { width: mediaWidth || "100%", height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
                 ]}
                 resizeMethod="resize"
-                resizeMode="contain"
+                resizeMode="cover"
               />
             ) : (
               <View
