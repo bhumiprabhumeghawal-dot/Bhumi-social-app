@@ -165,7 +165,7 @@ export default function DirectMessagesScreen({
 }) {
   const C = lightAppearance ? {
     bg: "#FFFFFF", panel: "#FFFFFF", field: "#F2F2F2", line: "#DBDBDB",
-    text: "#111111", muted: "#737373", blue: "#0095F6", mine: "#0095F6",
+    text: "#111111", muted: "#737373", blue: "#8B5CF6", mine: "#8B5CF6",
     other: "#F0E8F2", danger: "#D93025",
   } : {
     bg: "#000000", panel: "#121212", field: "#1C1C1E", line: "#303030",
