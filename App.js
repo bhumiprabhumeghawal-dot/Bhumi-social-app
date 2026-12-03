@@ -9669,7 +9669,7 @@ export default function App() {
         ].map((tab) => (
           <TouchableOpacity
             key={tab.name}
-            style={[styles.navItem, { height: appShort ? 40 : 44, transform: [{ translateY: -30 }] }, activeTab === tab.name ? [styles.activeNavItem, { backgroundColor: "#0095F6" }] : null]}
+            style={[styles.navItem, { height: appShort ? 40 : 44, transform: [{ translateY: -16 }] }, activeTab === tab.name ? styles.activeNavItem : null]}
             onPress={() => handleTab(tab.name)}
             accessibilityLabel={appText("tab" + tab.name)}
           >
@@ -9679,7 +9679,7 @@ export default function App() {
               <Ionicons
                 name={(activeTab === tab.name || (tab.name === "Chat" && messagesOpen)) ? tab.activeIcon : tab.icon}
                 size={Math.round((appCompact ? 24 : 27) * Math.min(1.08, appTextScale))}
-                color={activeTab === tab.name ? "#FFFFFF" : (lightAppearance ? "#777777" : "#A8A8A8")}
+                color={activeTab === tab.name ? (lightAppearance ? "#111111" : "#FFFFFF") : (lightAppearance ? "#777777" : "#A8A8A8")}
               />
             )}
             {tab.name === "Chat" && unreadDirectMessageCount > 0 ? (
@@ -12795,8 +12795,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     backgroundColor: "#000000",
   },
-  navItem: { flex: 1, height: 44, alignItems: "center", justifyContent: "center", transform: [{ translateY: -35 }] },
-  activeNavItem: { backgroundColor: "#26292D", borderRadius: 28, marginHorizontal: 5 },
+  navItem: { flex: 1, height: 44, alignItems: "center", justifyContent: "center" },
+  activeNavItem: { backgroundColor: "transparent", borderRadius: 0, marginHorizontal: 5 },
   navIcon: { fontSize: 24, color: "#8E8E93" },
   activeNavIcon: { color: "#0095F6", fontWeight: "800" },
   navLabel: { fontSize: 9, color: "#A8A8A8", marginTop: 1 },
