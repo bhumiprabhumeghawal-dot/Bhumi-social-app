@@ -633,10 +633,8 @@ function PinchZoomImage({
   );
 }
 function ReelVideo(props) {
-  // Keep native decoder memory bounded: only the currently active feed item
-  // owns a native player. Previously active off-screen rows must unmount their
-  // player instead of retaining decoders as the user keeps scrolling.
-  if (props.active === false) {
+  // Keep the current item and its immediate neighbors prepared for instant playback.
+  if (props.active === false && props.preload !== true) {
     return (
       <View
         style={{
@@ -655,6 +653,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
   audioUrl,
   height = 420,
   active = true,
+  preload = false,
   muted = false,
   contentFit = "contain",
   appLanguage = "en",
@@ -679,7 +678,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
     };
   }, [active, audioUrl, muted, soundtrackPlayer]);
 
-  const player = useVideoPlayer({ uri, useCaching: false }, (p) => {
+  const player = useVideoPlayer({ uri, useCaching: true }, (p) => {
     p.loop = loop;
     p.muted = muted;
   });
@@ -1160,6 +1159,7 @@ function PostCard({
   pageHeight = 0,
   active = true,
   autoPlay = true,
+  preload = false,
   lightAppearance = false,
 }) {
   const { height: postScreenHeight } = useWindowDimensions();
@@ -1477,6 +1477,7 @@ function PostCard({
                     height={displayMediaHeight}
                     onVideoSize={(w, h) => { if (w > 0 && h > 0) setMediaAspectRatio(w / h); }}
                     active={active && mediaIndex === index && autoPlay}
+                    preload={preload}
                     muted={postVideoMuted}
                     contentFit="contain"
                     zoomEnabled={false}
@@ -1528,6 +1529,7 @@ function PostCard({
                 height={displayMediaHeight}
                 onVideoSize={(w, h) => { if (w > 0 && h > 0) setMediaAspectRatio(w / h); }}
                 active={active}
+                preload={preload}
                 muted={postVideoMuted}
                 contentFit="contain"
                 zoomEnabled={false}
@@ -9157,10 +9159,10 @@ export default function App() {
               decelerationRate="normal"
               nestedScrollEnabled
               showsVerticalScrollIndicator={false}
-              initialNumToRender={2}
-              maxToRenderPerBatch={2}
-              windowSize={3}
-              updateCellsBatchingPeriod={50}
+              initialNumToRender={3}
+              maxToRenderPerBatch={3}
+              windowSize={5}
+              updateCellsBatchingPeriod={30}
               // Keep the Home feed window minimal for memory, but do not detach native
               // video surfaces during scroll: Android may otherwise render black frames.
               removeClippedSubviews={false}
@@ -9187,6 +9189,7 @@ export default function App() {
                   onNotInterested={(item) => setFeedPosts((items) => items.filter((entry) => String(entry.id) !== String(item.id)))}
                   pageHeight={feedViewportHeight}
                   active={activeTab === "Home" && index === activeFeedIndex}
+                  preload={activeTab === "Home" && Math.abs(index - activeFeedIndex) <= 1}
                   autoPlay={appSettingsPreferences["feed.autoPlay"] !== false}
                   lightAppearance={homeLightAppearance}
                   onOpen={() => {
