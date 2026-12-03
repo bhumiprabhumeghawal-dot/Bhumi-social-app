@@ -11,7 +11,7 @@ import {
   createBusinessCatalogItem, deleteBusinessCatalogItem, createMonetizationOrder, loadMonetizationOrders
 } from "./api";
 
-const GOLD = "#0095F6";
+const GOLD = "#8B5CF6";
 const BG = "#000000";
 const PANEL = "#121212";
 const BORDER = "#262626";
@@ -182,7 +182,7 @@ export default function CreatorBusinessHub({ visible, username, onClose, appLang
         placeholder={label}
         placeholderTextColor="#8E8E8E"
         multiline={multiline}
-        style={[inputStyle, multiline ? { minHeight: 76, textAlignVertical: "top" } : null]}
+        style={[hubInputStyle, multiline ? { minHeight: 76, textAlignVertical: "top" } : null]}
       />
     </View>
   );
