@@ -24,11 +24,11 @@ const inputStyle = {
 };
 
 export default function CreatorBusinessHub({ visible, username, onClose, appLanguage = "en", lightAppearance = false }) {
-  const BG = lightAppearance ? "#FFFFFF" : "#000000";
-  const PANEL = lightAppearance ? "#F5F5F5" : "#121212";
-  const BORDER = lightAppearance ? "#E2E2E2" : "#262626";
-  const TEXT = lightAppearance ? "#111111" : "#F5F5F5";
-  const MUTED = lightAppearance ? "#737373" : "#A8A8A8";
+  const BG = lightAppearance ? "#FFFFFF" : BG;
+  const PANEL = lightAppearance ? TEXT : PANEL;
+  const BORDER = lightAppearance ? "#E2E2E2" : BORDER;
+  const TEXT = lightAppearance ? "#111111" : TEXT;
+  const MUTED = lightAppearance ? "#737373" : MUTED;
   const hubInputStyle = { ...inputStyle, color: TEXT, backgroundColor: lightAppearance ? "#FFFFFF" : "#0A0A0A", borderColor: BORDER };
   const { width: hubWidth, height: hubHeight, fontScale: hubFontScale } = useWindowDimensions();
   const compact = hubWidth < 360;
@@ -218,14 +218,14 @@ export default function CreatorBusinessHub({ visible, username, onClose, appLang
         </View>
         <ScrollView contentContainerStyle={{ padding: inset, paddingBottom: short ? 28 : 50 }} keyboardShouldPersistTaps="handled">
           {feedback ? (
-            <View style={{ backgroundColor: "#121212", borderColor: BORDER, borderWidth: 1, borderRadius: 11, padding: 12, marginBottom: 12, flexDirection: "row", alignItems: "center" }}>
+            <View style={{ backgroundColor: PANEL, borderColor: BORDER, borderWidth: 1, borderRadius: 11, padding: 12, marginBottom: 12, flexDirection: "row", alignItems: "center" }}>
               <Text style={{ color: TEXT, fontSize: 12, flex: 1 }}>{feedback}</Text>
               <TouchableOpacity onPress={() => setFeedback("")} style={{ paddingLeft: 12 }}>
                 <Ionicons name="close" size={18} color={MUTED} />
               </TouchableOpacity>
             </View>
           ) : null}
-          <View style={{ backgroundColor: "#121212", borderColor: GOLD, borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 14 }}>
+          <View style={{ backgroundColor: PANEL, borderColor: GOLD, borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 14 }}>
             <Text style={{ color: GOLD, fontWeight: "900", fontSize: 12 }}>{t("account").toUpperCase()}</Text>
             <Text style={{ color: MUTED, fontSize: 11, marginTop: 4 }}>{t("creatorHubIntro")}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 12 }}>
