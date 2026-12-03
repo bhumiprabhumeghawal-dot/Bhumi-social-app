@@ -404,7 +404,7 @@ function ZoomableImage({ uri, style, onZoomChange, showControls = true, appLangu
               style={{
                 width: `${((zoomLevel - 1) / 4) * 100}%`,
                 height: 4,
-                backgroundColor: "#0095F6",
+                backgroundColor: "#8B5CF6",
                 borderRadius: 2,
               }}
             />
@@ -1645,7 +1645,7 @@ function PostCard({
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={openComments}>
-            <Ionicons name="chatbubble-outline" size={24} color="#0095F6" />
+            <Ionicons name="chatbubble-outline" size={24} color="#8B5CF6" />
           </TouchableOpacity>
           {!post?.isStarterPost ? (
             <TouchableOpacity
@@ -1666,7 +1666,7 @@ function PostCard({
             <Ionicons
               name={saved ? "bookmark" : "bookmark-outline"}
               size={25}
-              color="#0095F6"
+              color="#8B5CF6"
             />
           </TouchableOpacity>
         </View>
@@ -1819,7 +1819,7 @@ function PostCard({
                         >
                           <Text
                             style={{
-                              color: "#0095F6",
+                              color: "#8B5CF6",
                               fontSize: 12,
                               fontWeight: "800",
                             }}
@@ -1833,7 +1833,7 @@ function PostCard({
                 )}
               </ScrollView>
 
-              {replyingToComment ? <TouchableOpacity onPress={() => setReplyingToComment(null)} style={{ alignSelf: "flex-start", marginTop: 5 }}><Text style={{ color: "#0095F6", fontSize: 11 }}>Replying to @{replyingToComment.username || "user"} · Cancel</Text></TouchableOpacity> : null}
+              {replyingToComment ? <TouchableOpacity onPress={() => setReplyingToComment(null)} style={{ alignSelf: "flex-start", marginTop: 5 }}><Text style={{ color: "#8B5CF6", fontSize: 11 }}>Replying to @{replyingToComment.username || "user"} · Cancel</Text></TouchableOpacity> : null}
               <View
                 style={{
                   flexDirection: "row",
@@ -1868,7 +1868,7 @@ function PostCard({
                     marginLeft: 8,
                     paddingHorizontal: 13,
                     borderRadius: 20,
-                    backgroundColor: commentDraft.trim() && !interactionBusy ? "#0095F6" : "#1C1C1E",
+                    backgroundColor: commentDraft.trim() && !interactionBusy ? "#8B5CF6" : "#1C1C1E",
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: interactionBusy ? 0.55 : 1,
@@ -2171,7 +2171,7 @@ function PostDetailActions({ post, authSession, appLanguage = "en" }) {
                       {item.isPending ? (
                         <Text
                           style={{
-                            color: "#0095F6",
+                            color: "#8B5CF6",
                             fontSize: 11,
                             marginTop: 4,
                           }}
@@ -2207,7 +2207,7 @@ function PostDetailActions({ post, authSession, appLanguage = "en" }) {
                   ))
                 )}
               </ScrollView>
-              {replyingToDetailComment ? <TouchableOpacity onPress={() => setReplyingToDetailComment(null)} style={{ alignSelf: "flex-start", marginTop: 5 }}><Text style={{ color: "#0095F6", fontSize: 11 }}>Replying to @{replyingToDetailComment.username || "user"} · Cancel</Text></TouchableOpacity> : null}
+              {replyingToDetailComment ? <TouchableOpacity onPress={() => setReplyingToDetailComment(null)} style={{ alignSelf: "flex-start", marginTop: 5 }}><Text style={{ color: "#8B5CF6", fontSize: 11 }}>Replying to @{replyingToDetailComment.username || "user"} · Cancel</Text></TouchableOpacity> : null}
               <View
                 style={{
                   flexDirection: "row",
@@ -2244,7 +2244,7 @@ function PostDetailActions({ post, authSession, appLanguage = "en" }) {
                     marginLeft: 2,
                     paddingHorizontal: 13,
                     borderRadius: 20,
-                    backgroundColor: draft.trim() && !busy ? "#0095F6" : "#1C1C1E",
+                    backgroundColor: draft.trim() && !busy ? "#8B5CF6" : "#1C1C1E",
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: busy ? 0.55 : 1,
@@ -2307,10 +2307,10 @@ function CustomAlertHost({ appLanguage = "en" }) {
   const accent = error
     ? "#F06B83"
     : success
-      ? "#0095F6"
+      ? "#8B5CF6"
       : danger
         ? "#F06B83"
-        : "#0095F6";
+        : "#8B5CF6";
   const icon = error
     ? "alert-circle"
     : success
@@ -2524,7 +2524,7 @@ function ChatAudioAttachment({ uri, token, mine, name, appLanguage = "en" }) {
       <Ionicons
         name={audioStatus.playing ? "pause-circle" : "play-circle"}
         size={34}
-        color={mine ? "#FFFFFF" : "#0095F6"}
+        color={mine ? "#FFFFFF" : "#8B5CF6"}
       />
       <View style={{ flex: 1 }}>
         <Text numberOfLines={2} style={{
@@ -3423,7 +3423,7 @@ export default function App() {
     candy: { bg: "#241029", mine: "#7A3D83", other: "#4B2B55", accent: "#FFA8EA" },
     sports: { bg: "#101820", mine: "#34566D", other: "#223D50", accent: "#A5E1FF" },
     minimal: { bg: "#12151A", mine: "#3A424D", other: "#252C35", accent: "#D1D8E0" },
-  })[chatPreferences.theme] || { bg: "#000000", mine: "#262626", other: "#1C1C1E", accent: "#0095F6" };
+  })[chatPreferences.theme] || { bg: "#000000", mine: "#262626", other: "#1C1C1E", accent: "#8B5CF6" };
   const [directMessages, setDirectMessages] = React.useState([]);
   const [newChatUsername, setNewChatUsername] = React.useState("");
   const [chatDraft, setChatDraft] = React.useState("");
@@ -6045,10 +6045,10 @@ export default function App() {
   };
 
   const mentionSuggestionList = mentionSuggestions.length > 0 ? (
-    <View style={{ marginTop: 6, padding: 7, borderRadius: 12, backgroundColor: "#121212", borderWidth: 1, borderColor: "#0095F6" }}>
+    <View style={{ marginTop: 6, padding: 7, borderRadius: 12, backgroundColor: "#121212", borderWidth: 1, borderColor: "#8B5CF6" }}>
       {mentionSuggestions.map((user) => (
         <TouchableOpacity key={user.username} onPress={() => insertMention(user)} style={{ paddingVertical: 9, paddingHorizontal: 8, flexDirection: "row", alignItems: "center" }}>
-          <Ionicons name="person-circle-outline" size={22} color="#0095F6" />
+          <Ionicons name="person-circle-outline" size={22} color="#8B5CF6" />
           <View style={{ marginLeft: 9 }}>
             <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>@{user.username}</Text>
             {!!user.displayName && user.displayName !== user.username ? <Text style={{ color: "#A8A8A8", fontSize: 11 }}>{user.displayName}</Text> : null}
@@ -6450,7 +6450,7 @@ export default function App() {
       <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
         <StatusBar style="light" hidden={false} translucent={false} />
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 28 }}>
-          <View style={{ width: 92, height: 92, borderRadius: 28, backgroundColor: "#121212", borderWidth: 1, borderColor: "#0095F6", alignItems: "center", justifyContent: "center", padding: 6 }}>
+          <View style={{ width: 92, height: 92, borderRadius: 28, backgroundColor: "#121212", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center", padding: 6 }}>
             <Image source={require("./assets/bhumi-social-ai-logo.jpg")} style={{ width: 78, height: 78, borderRadius: 22 }} resizeMode="contain" />
           </View>
           <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "900", marginTop: 18 }}>Bhumi Social AI</Text>
@@ -6569,7 +6569,7 @@ export default function App() {
             <View
               style={{
                 flex: 1,
-                backgroundColor: "#0095F6",
+                backgroundColor: "#8B5CF6",
                 borderRadius: 8,
                 padding: 12,
                 alignItems: "center",
@@ -6613,7 +6613,7 @@ export default function App() {
                 onPress={() => forgotAction("request")}
                 disabled={authBusy}
                 style={{
-                  backgroundColor: "#0095F6",
+                  backgroundColor: "#8B5CF6",
                   borderRadius: 8,
                   padding: 14,
                   alignItems: "center",
@@ -6645,7 +6645,7 @@ export default function App() {
                 onPress={() => forgotAction("verify")}
                 disabled={authBusy}
                 style={{
-                  backgroundColor: "#0095F6",
+                  backgroundColor: "#8B5CF6",
                   borderRadius: 8,
                   padding: 14,
                   alignItems: "center",
@@ -6661,7 +6661,7 @@ export default function App() {
                 disabled={authBusy}
                 style={{ padding: 12, alignItems: "center" }}
               >
-                <Text style={{ color: "#0095F6" }}>{appText("resendCodeLabel")}</Text>
+                <Text style={{ color: "#8B5CF6" }}>{appText("resendCodeLabel")}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -6700,7 +6700,7 @@ export default function App() {
                 onPress={() => forgotAction("reset")}
                 disabled={authBusy}
                 style={{
-                  backgroundColor: "#0095F6",
+                  backgroundColor: "#8B5CF6",
                   borderRadius: 8,
                   padding: 14,
                   alignItems: "center",
@@ -6721,7 +6721,7 @@ export default function App() {
             disabled={authBusy}
             style={{ padding: 16, alignItems: "center" }}
           >
-            <Text style={{ color: "#0095F6" }}>{appText("backToLoginLabel")}</Text>
+            <Text style={{ color: "#8B5CF6" }}>{appText("backToLoginLabel")}</Text>
           </TouchableOpacity>
         </View>
         </ScrollView>
@@ -6754,7 +6754,7 @@ export default function App() {
                 borderRadius: 34,
                 backgroundColor: "#1C1C1E",
                 borderWidth: 1,
-                borderColor: "#0095F6",
+                borderColor: "#8B5CF6",
                 alignItems: "center",
                 justifyContent: "center",
                 padding: 8,
@@ -6822,7 +6822,7 @@ export default function App() {
                     width: 38,
                       height: 38,
                       borderRadius: 19,
-                    backgroundColor: "#0095F6",
+                    backgroundColor: "#8B5CF6",
                     alignItems: "center",
                     justifyContent: "center",
                     borderWidth: 3,
@@ -6866,7 +6866,7 @@ export default function App() {
               onPress={() => finishWelcome("register")}
               activeOpacity={0.85}
               style={{
-                backgroundColor: "#0095F6",
+                backgroundColor: "#8B5CF6",
                 borderRadius: 16,
                 paddingVertical: 17,
                 alignItems: "center",
@@ -6975,7 +6975,7 @@ export default function App() {
                 returnKeyType="next"
                 style={{
                   borderWidth: 1,
-                  borderColor: "#0095F6",
+                  borderColor: "#8B5CF6",
                   borderRadius: 10,
                   backgroundColor: "#121212",
                   padding: 15,
@@ -6988,7 +6988,7 @@ export default function App() {
                 आपका यूज़रनेम अपने-आप बना है। लॉगिन के लिए इसे याद रखें।
               </Text>
               <TouchableOpacity onPress={() => setShowAdvancedSignup((value) => !value)} style={{ paddingVertical: 8, marginBottom: 6 }}>
-                <Text style={{ color: "#0095F6", fontSize: 12, fontWeight: "700" }}>
+                <Text style={{ color: "#8B5CF6", fontSize: 12, fontWeight: "700" }}>
                   {showAdvancedSignup ? "अतिरिक्त विकल्प छिपाएँ" : "ईमेल, फ़ोन या खाता प्रकार जोड़ें (वैकल्पिक)"}
                 </Text>
               </TouchableOpacity>
@@ -7021,8 +7021,8 @@ export default function App() {
                     { key: "creator", title: "Creator", icon: "videocam-outline" },
                     { key: "business", title: "Business", icon: "briefcase-outline" },
                   ].map((item) => (
-                    <TouchableOpacity key={item.key} onPress={() => setAuthAccountType(item.key)} style={{ flex: 1, minHeight: 54, borderRadius: 10, borderWidth: 1, borderColor: authAccountType === item.key ? "#0095F6" : "#363636", alignItems: "center", justifyContent: "center", backgroundColor: authAccountType === item.key ? "#102A3A" : "#121212" }}>
-                      <Ionicons name={item.icon} size={18} color={authAccountType === item.key ? "#0095F6" : "#A8A8A8"} />
+                    <TouchableOpacity key={item.key} onPress={() => setAuthAccountType(item.key)} style={{ flex: 1, minHeight: 54, borderRadius: 10, borderWidth: 1, borderColor: authAccountType === item.key ? "#8B5CF6" : "#363636", alignItems: "center", justifyContent: "center", backgroundColor: authAccountType === item.key ? "#102A3A" : "#121212" }}>
+                      <Ionicons name={item.icon} size={18} color={authAccountType === item.key ? "#8B5CF6" : "#A8A8A8"} />
                       <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "700", marginTop: 3 }}>{item.title}</Text>
                     </TouchableOpacity>
                   ))}
@@ -7079,7 +7079,7 @@ export default function App() {
             }}
           />
           <TouchableOpacity onPress={() => setAuthPasswordVisible((value) => !value)} style={{ alignSelf: "flex-end", paddingVertical: 4, paddingHorizontal: 2, marginTop: -10, marginBottom: 12 }}>
-            <Text style={{ color: "#0095F6", fontWeight: "700", fontSize: 12 }}>
+            <Text style={{ color: "#8B5CF6", fontWeight: "700", fontSize: 12 }}>
               {authPasswordVisible ? "पासवर्ड छिपाएँ" : "पासवर्ड दिखाएँ"}
             </Text>
           </TouchableOpacity>
@@ -7087,7 +7087,7 @@ export default function App() {
             onPress={submitAuth}
             disabled={authBusy}
             style={{
-              backgroundColor: "#0095F6",
+              backgroundColor: "#8B5CF6",
               borderRadius: 10,
               padding: 14,
               alignItems: "center",
@@ -7130,10 +7130,10 @@ export default function App() {
                 disabled={authBusy}
                 style={{ padding: 8, alignItems: "center" }}
               >
-                <Text style={{ color: "#0095F6" }}>{appText("forgotPasswordLabel")}</Text>
+                <Text style={{ color: "#8B5CF6" }}>{appText("forgotPasswordLabel")}</Text>
               </TouchableOpacity>
             )}
-            <Text style={{ color: "#0095F6" }}>
+            <Text style={{ color: "#8B5CF6" }}>
               {authMode === "login"
                 ? "Create a new account"
                 : "Already have an account? Log in"}
@@ -7224,7 +7224,7 @@ export default function App() {
                 <Text style={{ color: "#FFFFFF", fontWeight: "700", marginBottom: 10 }}>{appText("audienceLabel")}</Text>
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   {["Public", "Followers", "Close Friends"].map(item => (
-                    <TouchableOpacity key={item} onPress={() => setLiveAudience(item)} style={{ flex: 1, padding: 10, borderRadius: 20, alignItems: "center", backgroundColor: liveAudience === item ? "#0095F6" : "#444444" }}>
+                    <TouchableOpacity key={item} onPress={() => setLiveAudience(item)} style={{ flex: 1, padding: 10, borderRadius: 20, alignItems: "center", backgroundColor: liveAudience === item ? "#8B5CF6" : "#444444" }}>
                       <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{item === "Public" ? appText("publicLabel") : item === "Followers" ? appText("followers") : appText("closeFriends")}</Text>
                     </TouchableOpacity>
                   ))}
@@ -7463,7 +7463,7 @@ export default function App() {
                 <TouchableOpacity
                   onPress={recordedPhoto ? useRecordedPhoto : useRecordedVideo}
                   style={{
-                    backgroundColor: "#0095F6",
+                    backgroundColor: "#8B5CF6",
                     borderRadius: 24,
                     paddingHorizontal: 26,
                     paddingVertical: 13,
@@ -7561,7 +7561,7 @@ export default function App() {
               onPress={cancelDraftMedia}
               style={{ paddingVertical: 8, paddingRight: 12 }}
             >
-              <Text style={{ color: "#0095F6", fontSize: 16 }}>{appText("cancel")}</Text>
+              <Text style={{ color: "#8B5CF6", fontSize: 16 }}>{appText("cancel")}</Text>
             </TouchableOpacity>
             <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>
               {mediaDraft?.kind === "stories"
@@ -7622,11 +7622,11 @@ export default function App() {
                       ) : null}
                       {!isVideo ? (
                         <View style={{ position: "absolute", top: 14, right: 14, alignItems: "center", gap: 10 }}>
-                          <TouchableOpacity disabled={busy} onPress={openMusicOptions} style={{ width: 48, height: 48, borderRadius: 17, borderWidth: 1, borderColor: "#7CC4FF", backgroundColor: "rgba(18,18,18,0.94)", alignItems: "center", justifyContent: "center", shadowColor: "#0095F6", shadowOpacity: 0.55, shadowRadius: 10, elevation: 8 }}>
+                          <TouchableOpacity disabled={busy} onPress={openMusicOptions} style={{ width: 48, height: 48, borderRadius: 17, borderWidth: 1, borderColor: "#7CC4FF", backgroundColor: "rgba(18,18,18,0.94)", alignItems: "center", justifyContent: "center", shadowColor: "#8B5CF6", shadowOpacity: 0.55, shadowRadius: 10, elevation: 8 }}>
                             <Ionicons name="musical-notes" size={22} color="#FFFFFF" />
                           </TouchableOpacity>
                           {musicAsset ? (
-                            <TouchableOpacity onPress={() => musicPlayerStatus.playing ? musicPlayer.pause() : musicPlayer.play()} style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: "rgba(18,18,18,0.94)", borderWidth: 1, borderColor: "#0095F6", alignItems: "center", justifyContent: "center" }}>
+                            <TouchableOpacity onPress={() => musicPlayerStatus.playing ? musicPlayer.pause() : musicPlayer.play()} style={{ width: 42, height: 42, borderRadius: 15, backgroundColor: "rgba(18,18,18,0.94)", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center" }}>
                               <Ionicons name={musicPlayerStatus.playing ? "pause" : "play"} size={19} color="#FFFFFF" />
                             </TouchableOpacity>
                           ) : null}
@@ -7655,8 +7655,8 @@ export default function App() {
                            {VIDEO_FILTERS.map((filter, index) => {
                               const selected = videoFilterIndex === index;
                               return (
-                                <TouchableOpacity key={filter.name} onPress={() => setVideoFilterIndex(index)} style={{ width: 60, height: 62, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "rgba(0,149,246,0.22)" : "rgba(18,18,18,0.92)", borderWidth: 1, borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)", shadowColor: "#0095F6", shadowOpacity: selected ? 0.5 : 0.16, shadowRadius: 8, elevation: selected ? 6 : 2 }}>
-                                  <Ionicons name="color-filter-outline" size={20} color={selected ? "#7CC4FF" : "#0095F6"} />
+                                <TouchableOpacity key={filter.name} onPress={() => setVideoFilterIndex(index)} style={{ width: 60, height: 62, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "rgba(0,149,246,0.22)" : "rgba(18,18,18,0.92)", borderWidth: 1, borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)", shadowColor: "#8B5CF6", shadowOpacity: selected ? 0.5 : 0.16, shadowRadius: 8, elevation: selected ? 6 : 2 }}>
+                                  <Ionicons name="color-filter-outline" size={20} color={selected ? "#7CC4FF" : "#8B5CF6"} />
                                   <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", marginTop: 3 }}>{filter.name}</Text>
                                   {filter.premium ? <Text style={{ color: "#D9B56D", fontSize: 7, fontWeight: "900", letterSpacing: 0.8, marginTop: 1 }}>✦ PRO</Text> : null}
                                 </TouchableOpacity>
@@ -7669,16 +7669,16 @@ export default function App() {
                               const selected = voiceEffect === effect.name;
                               return (
                                 <TouchableOpacity key={effect.name} onPress={() => setVoiceEffect(effect.name)} style={{ minWidth: 62, height: 54, paddingHorizontal: 7, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "rgba(0,149,246,0.22)" : "rgba(18,18,18,0.92)", borderWidth: 1, borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)" }}>
-                                  <Ionicons name="mic-outline" size={19} color={selected ? "#7CC4FF" : "#0095F6"} />
+                                  <Ionicons name="mic-outline" size={19} color={selected ? "#7CC4FF" : "#8B5CF6"} />
                                   <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", marginTop: 2 }}>{effect.name}</Text>
                                 </TouchableOpacity>
                               );
                             })}
                           </ScrollView>
-                          <TouchableOpacity onPress={() => setZoomEffectEnabled((value) => !value)} style={{ width: 44, height: 44, borderRadius: 15, borderWidth: 1, borderColor: zoomEffectEnabled ? "#7CC4FF" : "#0095F6", backgroundColor: "rgba(18,18,18,0.92)", alignItems: "center", justifyContent: "center" }}>
+                          <TouchableOpacity onPress={() => setZoomEffectEnabled((value) => !value)} style={{ width: 44, height: 44, borderRadius: 15, borderWidth: 1, borderColor: zoomEffectEnabled ? "#7CC4FF" : "#8B5CF6", backgroundColor: "rgba(18,18,18,0.92)", alignItems: "center", justifyContent: "center" }}>
                             <Ionicons name="scan-outline" size={21} color="#FFFFFF" />
                           </TouchableOpacity>
-                          <TouchableOpacity disabled={busy} onPress={openMusicOptions} style={{ width: 46, height: 46, borderRadius: 16, borderWidth: 1, borderColor: "#7CC4FF", backgroundColor: "rgba(18,18,18,0.94)", alignItems: "center", justifyContent: "center", shadowColor: "#0095F6", shadowOpacity: 0.55, shadowRadius: 10, elevation: 8 }}>
+                          <TouchableOpacity disabled={busy} onPress={openMusicOptions} style={{ width: 46, height: 46, borderRadius: 16, borderWidth: 1, borderColor: "#7CC4FF", backgroundColor: "rgba(18,18,18,0.94)", alignItems: "center", justifyContent: "center", shadowColor: "#8B5CF6", shadowOpacity: 0.55, shadowRadius: 10, elevation: 8 }}>
                             <Ionicons name="musical-notes" size={22} color="#FFFFFF" />
                           </TouchableOpacity>
                           {musicAsset ? (
@@ -7708,8 +7708,8 @@ export default function App() {
                             {POST_PHOTO_FILTERS.map((filter, index) => {
                               const selected = Number(asset.photoFilterIndex || 0) === index;
                               return (
-                                <TouchableOpacity key={filter.name} disabled={busy} onPress={() => handlePhotoEdit(`filter:${index}`)} style={{ width: 62, height: 62, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "rgba(0,149,246,0.22)" : "rgba(18,18,18,0.88)", borderWidth: 1, borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)", shadowColor: "#0095F6", shadowOpacity: selected ? 0.5 : 0.18, shadowRadius: 8, elevation: selected ? 6 : 2 }}>
-                                  <Ionicons name="color-filter-outline" size={21} color={selected ? "#7CC4FF" : "#0095F6"} />
+                                <TouchableOpacity key={filter.name} disabled={busy} onPress={() => handlePhotoEdit(`filter:${index}`)} style={{ width: 62, height: 62, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: selected ? "rgba(0,149,246,0.22)" : "rgba(18,18,18,0.88)", borderWidth: 1, borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)", shadowColor: "#8B5CF6", shadowOpacity: selected ? 0.5 : 0.18, shadowRadius: 8, elevation: selected ? 6 : 2 }}>
+                                  <Ionicons name="color-filter-outline" size={21} color={selected ? "#7CC4FF" : "#8B5CF6"} />
                                   <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: 9, fontWeight: "700", marginTop: 3 }}>{filter.name}</Text>
                                 </TouchableOpacity>
                               );
@@ -7730,8 +7730,8 @@ export default function App() {
                           borderRadius: 21,
                           backgroundColor: "rgba(18,18,18,0.92)",
                           borderWidth: 1,
-                          borderColor: "#0095F6",
-                          shadowColor: "#0095F6",
+                          borderColor: "#8B5CF6",
+                          shadowColor: "#8B5CF6",
                           shadowOpacity: 0.5,
                           shadowRadius: 12,
                           elevation: 8,
@@ -7809,8 +7809,8 @@ export default function App() {
                                 borderRadius: 25,
                                 backgroundColor: "rgba(18,18,18,0.94)",
                                 borderWidth: 1,
-                                borderColor: "#0095F6",
-                                shadowColor: "#0095F6",
+                                borderColor: "#8B5CF6",
+                                shadowColor: "#8B5CF6",
                                 shadowOpacity: 0.5,
                                 shadowRadius: 10,
                                 elevation: 7,
@@ -7875,7 +7875,7 @@ export default function App() {
                             marginRight: 8,
                             height: 48,
                             borderRadius: 25,
-                            backgroundColor: "#0095F6",
+                            backgroundColor: "#8B5CF6",
                             alignItems: "center",
                             justifyContent: "center",
                           }}
@@ -7923,10 +7923,10 @@ export default function App() {
                             height: 50,
                             marginLeft: 8,
                             borderRadius: 25,
-                            backgroundColor: "#0095F6",
+                            backgroundColor: "#8B5CF6",
                             borderWidth: 1,
                             borderColor: "#7CC4FF",
-                            shadowColor: "#0095F6",
+                            shadowColor: "#8B5CF6",
                             shadowOpacity: 0.65,
                             shadowRadius: 12,
                             elevation: 9,
@@ -8081,7 +8081,7 @@ export default function App() {
                           <ScrollView
                   nestedScrollEnabled horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 4 }}>
                             {VIDEO_FILTERS.map((filter, index) => (
-                              <TouchableOpacity key={filter.name} onPress={() => setVideoFilterIndex(index)} style={{ paddingHorizontal: 11, paddingVertical: 8, borderRadius: 16, backgroundColor: videoFilterIndex === index ? "#0095F6" : "rgba(0,0,0,0.78)" }}>
+                              <TouchableOpacity key={filter.name} onPress={() => setVideoFilterIndex(index)} style={{ paddingHorizontal: 11, paddingVertical: 8, borderRadius: 16, backgroundColor: videoFilterIndex === index ? "#8B5CF6" : "rgba(0,0,0,0.78)" }}>
                                 <Text style={{ color: videoFilterIndex === index ? "#121212" : "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{filter.name}{filter.premium ? " ✦ PRO" : ""}</Text>
                               </TouchableOpacity>
                             ))}
@@ -8089,7 +8089,7 @@ export default function App() {
                           <ScrollView
                   nestedScrollEnabled horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 4 }}>
                             {VOICE_EFFECTS.map((effect) => (
-                              <TouchableOpacity key={effect.name} onPress={() => setVoiceEffect(effect.name)} style={{ paddingHorizontal: 11, paddingVertical: 8, borderRadius: 16, backgroundColor: voiceEffect === effect.name ? "#0095F6" : "rgba(0,0,0,0.78)" }}>
+                              <TouchableOpacity key={effect.name} onPress={() => setVoiceEffect(effect.name)} style={{ paddingHorizontal: 11, paddingVertical: 8, borderRadius: 16, backgroundColor: voiceEffect === effect.name ? "#8B5CF6" : "rgba(0,0,0,0.78)" }}>
                                 <Text style={{ color: voiceEffect === effect.name ? "#121212" : "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{effect.name} {appText("voiceLabel")}</Text>
                               </TouchableOpacity>
                             ))}
@@ -8128,10 +8128,10 @@ export default function App() {
                                 paddingVertical: 10,
                                 borderRadius: 16,
                                 alignItems: "center",
-                                backgroundColor: selected ? "#0095F6" : "#121212",
+                                backgroundColor: selected ? "#8B5CF6" : "#121212",
                                 borderWidth: 1,
                                 borderColor: selected ? "#7CC4FF" : "rgba(0,149,246,0.48)",
-                                shadowColor: "#0095F6",
+                                shadowColor: "#8B5CF6",
                                 shadowOpacity: selected ? 0.55 : 0.12,
                                 shadowRadius: selected ? 9 : 3,
                                 elevation: selected ? 6 : 1,
@@ -8173,7 +8173,7 @@ export default function App() {
                         }}
                         style={{ padding: 10 }}
                       >
-                        <Text style={{ color: "#0095F6", fontSize: 16 }}>
+                        <Text style={{ color: "#8B5CF6", fontSize: 16 }}>
                           {appText("previousAction")}
                         </Text>
                       </TouchableOpacity>
@@ -8195,7 +8195,7 @@ export default function App() {
                         }}
                         style={{ padding: 10 }}
                       >
-                        <Text style={{ color: "#0095F6", fontSize: 16 }}>
+                        <Text style={{ color: "#8B5CF6", fontSize: 16 }}>
                           {appText("nextAction")}
                         </Text>
                       </TouchableOpacity>
@@ -8232,7 +8232,7 @@ export default function App() {
                           borderRadius: 8,
                         }}
                       >
-                        <Text style={{ color: "#0095F6", fontWeight: "600" }}>
+                        <Text style={{ color: "#8B5CF6", fontWeight: "600" }}>
                           {musicAsset
                             ? `Music: ${musicAsset.name || "Selected"} · Change Music`
                             : "♫ Choose Music File"}
@@ -8255,7 +8255,7 @@ export default function App() {
                             borderRadius: 8,
                           }}
                         >
-                          <Text style={{ color: "#0095F6", fontWeight: "600" }}>
+                          <Text style={{ color: "#8B5CF6", fontWeight: "600" }}>
                             {musicPlayerStatus.playing
                               ? "Ⅱ Pause Music Preview"
                               : "▶ Preview Music"}
@@ -8286,7 +8286,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>−</Text>
+                              <Text style={{ color: "#8B5CF6" }}>−</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() =>
@@ -8302,7 +8302,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>＋</Text>
+                              <Text style={{ color: "#8B5CF6" }}>＋</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() => {
@@ -8337,7 +8337,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>−5s</Text>
+                              <Text style={{ color: "#8B5CF6" }}>−5s</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() => setMusicStart((v) => v + 5)}
@@ -8349,19 +8349,19 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>＋5s</Text>
+                              <Text style={{ color: "#8B5CF6" }}>＋5s</Text>
                             </TouchableOpacity>
                           </View>
                           <View style={{ paddingTop: 10, gap: 8 }}>
                             <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>Music fade in: {musicFadeIn.toFixed(1)}s</Text>
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                              <TouchableOpacity onPress={() => setMusicFadeIn((v) => Math.max(0, Number((v - 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>−</Text></TouchableOpacity>
-                              <TouchableOpacity onPress={() => setMusicFadeIn((v) => Math.min(5, Number((v + 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>＋</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => setMusicFadeIn((v) => Math.max(0, Number((v - 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>−</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => setMusicFadeIn((v) => Math.min(5, Number((v + 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>＋</Text></TouchableOpacity>
                             </View>
                             <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>Music fade out: {musicFadeOut.toFixed(1)}s</Text>
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                              <TouchableOpacity onPress={() => setMusicFadeOut((v) => Math.max(0, Number((v - 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>−</Text></TouchableOpacity>
-                              <TouchableOpacity onPress={() => setMusicFadeOut((v) => Math.min(5, Number((v + 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>＋</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => setMusicFadeOut((v) => Math.max(0, Number((v - 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>−</Text></TouchableOpacity>
+                              <TouchableOpacity onPress={() => setMusicFadeOut((v) => Math.min(5, Number((v + 0.2).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>＋</Text></TouchableOpacity>
                             </View>
                           </View>
                           <TouchableOpacity
@@ -8369,7 +8369,7 @@ export default function App() {
                             style={{ paddingVertical: 9 }}
                           >
                             <Text
-                              style={{ color: "#0095F6", fontWeight: "600" }}
+                              style={{ color: "#8B5CF6", fontWeight: "600" }}
                             >
                               Original video audio:{" "}
                               {keepOriginalAudio ? "ON" : "OFF"}
@@ -8379,8 +8379,8 @@ export default function App() {
                             <View style={{ paddingTop: 4, gap: 7 }}>
                               <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>Original audio volume: {Math.round(originalAudioVolume * 100)}%</Text>
                               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                                <TouchableOpacity onPress={() => setOriginalAudioVolume((v) => Math.max(0, Number((v - 0.1).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>−</Text></TouchableOpacity>
-                                <TouchableOpacity onPress={() => setOriginalAudioVolume((v) => Math.min(2, Number((v + 0.1).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#0095F6" }}>＋</Text></TouchableOpacity>
+                                <TouchableOpacity onPress={() => setOriginalAudioVolume((v) => Math.max(0, Number((v - 0.1).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>−</Text></TouchableOpacity>
+                                <TouchableOpacity onPress={() => setOriginalAudioVolume((v) => Math.min(2, Number((v + 0.1).toFixed(1))))} style={{ paddingHorizontal: 13, paddingVertical: 7, borderWidth: 1, borderColor: "#333333", borderRadius: 8 }}><Text style={{ color: "#8B5CF6" }}>＋</Text></TouchableOpacity>
                               </View>
                             </View>
                           ) : null}
@@ -8398,13 +8398,13 @@ export default function App() {
                           borderRadius: 8,
                           borderWidth: 1,
                           borderColor: zoomEffectEnabled
-                            ? "#0095F6"
+                            ? "#8B5CF6"
                             : "#DDDDDD",
                         }}
                       >
                         <Text
                           style={{
-                            color: zoomEffectEnabled ? "#0095F6" : "#333333",
+                            color: zoomEffectEnabled ? "#8B5CF6" : "#333333",
                             fontWeight: "600",
                           }}
                         >
@@ -8438,7 +8438,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>−</Text>
+                              <Text style={{ color: "#8B5CF6" }}>−</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() =>
@@ -8454,7 +8454,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>＋</Text>
+                              <Text style={{ color: "#8B5CF6" }}>＋</Text>
                             </TouchableOpacity>
                           </View>
                           <Text style={{ color: "#FFFFFF", paddingTop: 8 }}>
@@ -8478,7 +8478,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>−</Text>
+                              <Text style={{ color: "#8B5CF6" }}>−</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                               onPress={() =>
@@ -8494,7 +8494,7 @@ export default function App() {
                                 borderRadius: 8,
                               }}
                             >
-                              <Text style={{ color: "#0095F6" }}>＋</Text>
+                              <Text style={{ color: "#8B5CF6" }}>＋</Text>
                             </TouchableOpacity>
                           </View>
                           <Text
@@ -8532,9 +8532,9 @@ export default function App() {
                         alignItems: "center",
                         justifyContent: "center",
                         paddingVertical: 14,
-                        backgroundColor: "#0095F6",
+                        backgroundColor: "#8B5CF6",
                         borderWidth: 1,
-                        borderColor: "#0095F6",
+                        borderColor: "#8B5CF6",
                         borderRadius: 10,
                         opacity: busy ? 0.6 : 1,
                       }}
@@ -8576,7 +8576,7 @@ export default function App() {
             />
             <Text style={{ color: "#8F8F8F", fontSize: 10, marginTop: -3 }}>Mixed songs appear automatically. Type any word to update the full matching list.</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <TouchableOpacity onPress={refreshOnlineMusicResults} disabled={musicSearchLoading} style={{ flex: 1, backgroundColor: "#0095F6", borderRadius: 11, paddingVertical: 12, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 7, opacity: musicSearchLoading ? 0.65 : 1 }}>
+              <TouchableOpacity onPress={refreshOnlineMusicResults} disabled={musicSearchLoading} style={{ flex: 1, backgroundColor: "#8B5CF6", borderRadius: 11, paddingVertical: 12, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 7, opacity: musicSearchLoading ? 0.65 : 1 }}>
                 {musicSearchLoading ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="search" size={17} color="#FFFFFF" />}
                 <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 12 }}>{musicSearchLoading ? "Searching..." : "Search songs"}</Text>
               </TouchableOpacity>
@@ -8669,7 +8669,7 @@ export default function App() {
         </Text>
       )}
       {activeTab !== "Reels" && busy && (
-        <Text style={{ padding: 5, color: "#0095F6" }}>{appText("uploadMediaProgress")}</Text>
+        <Text style={{ padding: 5, color: "#8B5CF6" }}>{appText("uploadMediaProgress")}</Text>
       )}
 
       <View {...tabSwipeResponder.panHandlers} style={{ flex: 1 }}>
@@ -9084,7 +9084,7 @@ export default function App() {
             >
               <Text style={{ color: "#FFFFFF" }}>{appText("noReels")}</Text>
               <TouchableOpacity onPress={createReel} style={{ padding: 14 }}>
-                <Text style={{ color: "#0095F6", fontWeight: "700" }}>
+                <Text style={{ color: "#8B5CF6", fontWeight: "700" }}>
                   {appText("uploadReel")}
                 </Text>
               </TouchableOpacity>
@@ -9500,7 +9500,7 @@ export default function App() {
                       ? "#F1F1F1"
                       : item.followRequestStatus === "pending"
                         ? "#F1F1F1"
-                        : "#0095F6",
+                        : "#8B5CF6",
                     opacity: searchFollowBusy[item.username] ? 0.55 : 1,
                   }}
                 >
@@ -9863,7 +9863,7 @@ export default function App() {
 
               {String(selectedStory?.user || selectedStory?.username || "").replace(/^@/, "").toLowerCase() === String(authSession?.username || "").toLowerCase() && !selectedStory?.isStarterStory ? (
                 <TouchableOpacity onPress={() => requestDeleteContent("stories", selectedStory)} accessibilityLabel={appText("alertDelete")} style={{ padding: 9 }}>
-                  <Ionicons name="trash-outline" size={21} color="#0095F6" />
+                  <Ionicons name="trash-outline" size={21} color="#8B5CF6" />
                 </TouchableOpacity>
               ) : null}
               <TouchableOpacity
@@ -10359,7 +10359,7 @@ export default function App() {
                       disabled={blockedAccountsBusy}
                       onPress={() => handleUnblockAccount(item.username)}
                       style={{
-                        backgroundColor: "#0095F6",
+                        backgroundColor: "#8B5CF6",
                         paddingHorizontal: 14,
                         paddingVertical: 9,
                         borderRadius: 10,
@@ -10523,7 +10523,7 @@ export default function App() {
                       disabled={restrictedAccountsBusy}
                       onPress={() => handleUnrestrictAccount(item.username)}
                       style={{
-                        backgroundColor: "#0095F6",
+                        backgroundColor: "#8B5CF6",
                         paddingHorizontal: 14,
                         paddingVertical: 9,
                         borderRadius: 10,
@@ -10626,7 +10626,7 @@ export default function App() {
                   marginBottom: 9,
                   borderRadius: 14,
                   borderWidth: 1.5,
-                  borderColor: item.active ? "#0095F6" : "#262626",
+                  borderColor: item.active ? "#8B5CF6" : "#262626",
                   backgroundColor: item.active ? "rgba(216,184,106,0.13)" : "#000000",
                 }}
               >
@@ -10634,7 +10634,7 @@ export default function App() {
                   <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.title}</Text>
                   <Text style={{ color: "#A8A8A8", fontSize: 11, marginTop: 4 }}>{item.subtitle}</Text>
                 </View>
-                <Ionicons name={item.active ? "checkmark-circle" : "ellipse-outline"} size={23} color={item.active ? "#0095F6" : "#8C7C9E"} />
+                <Ionicons name={item.active ? "checkmark-circle" : "ellipse-outline"} size={23} color={item.active ? "#8B5CF6" : "#8C7C9E"} />
               </TouchableOpacity>
             ))}
             {[
@@ -10701,7 +10701,7 @@ export default function App() {
                 disabled={privacyBusy}
                 style={{
                   padding: 12,
-                  backgroundColor: "#0095F6",
+                  backgroundColor: "#8B5CF6",
                   borderRadius: 12,
                 }}
               >
@@ -10780,10 +10780,10 @@ export default function App() {
           <View style={{ maxHeight: "92%", backgroundColor: "#000000", borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: "#363636", padding: 18 }}>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
-                <Ionicons name="business" size={24} color="#0095F6" />
+                <Ionicons name="business" size={24} color="#8B5CF6" />
                 <Text style={{ color: "#FFFFFF", fontSize: 21, fontWeight: "900", marginLeft: 9 }}>{appText("creatorBusinessHub")}</Text>
               </View>
-              <Text style={{ color: "#0095F6", fontSize: 12, fontWeight: "700", marginBottom: 16 }}>{appText("premiumBusinessProfileTag")}</Text>
+              <Text style={{ color: "#8B5CF6", fontSize: 12, fontWeight: "700", marginBottom: 16 }}>{appText("premiumBusinessProfileTag")}</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 15 }}>
                 {[
                   ["Content", businessInsights.contentCount],
@@ -10792,7 +10792,7 @@ export default function App() {
                   ["Comments", businessInsights.comments],
                 ].map(([label, value]) => (
                   <View key={label} style={{ minWidth: "47%", flexGrow: 1, padding: 11, borderRadius: 12, backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#262626" }}>
-                    <Text style={{ color: "#0095F6", fontSize: 18, fontWeight: "900" }}>{value}</Text>
+                    <Text style={{ color: "#8B5CF6", fontSize: 18, fontWeight: "900" }}>{value}</Text>
                     <Text style={{ color: "#A8A8A8", fontSize: 11 }}>{label}</Text>
                   </View>
                 ))}
@@ -10829,11 +10829,11 @@ export default function App() {
               ))}
 
               <View style={{ borderTopWidth: 1, borderTopColor: "#262626", paddingTop: 15, marginBottom: 15 }}>
-                <Text style={{ color: "#0095F6", fontSize: 16, fontWeight: "900", marginBottom: 9 }}>{appText("productsServices")}</Text>
+                <Text style={{ color: "#8B5CF6", fontSize: 16, fontWeight: "900", marginBottom: 9 }}>{appText("productsServices")}</Text>
                 <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
                   {["product", "service"].map((type) => (
-                    <TouchableOpacity key={type} onPress={() => setCatalogDraft((old) => ({ ...old, itemType: type }))} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: catalogDraft.itemType === type ? "#0095F6" : "#262626", backgroundColor: catalogDraft.itemType === type ? "#1C1C1E" : "#121212" }}>
-                      <Text style={{ color: catalogDraft.itemType === type ? "#0095F6" : "#A8A8A8", fontWeight: "800" }}>{type === "product" ? "Product" : "Service"}</Text>
+                    <TouchableOpacity key={type} onPress={() => setCatalogDraft((old) => ({ ...old, itemType: type }))} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: catalogDraft.itemType === type ? "#8B5CF6" : "#262626", backgroundColor: catalogDraft.itemType === type ? "#1C1C1E" : "#121212" }}>
+                      <Text style={{ color: catalogDraft.itemType === type ? "#8B5CF6" : "#A8A8A8", fontWeight: "800" }}>{type === "product" ? "Product" : "Service"}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -10848,7 +10848,7 @@ export default function App() {
                     <TextInput value={catalogDraft[key]} onChangeText={(value) => setCatalogDraft((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" multiline={key === "description"} style={{ color: "#FFFFFF", backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: key === "description" ? 60 : 40 }} />
                   </View>
                 ))}
-                <TouchableOpacity onPress={addBusinessCatalogItem} style={{ backgroundColor: "#0095F6", borderRadius: 10, padding: 11, alignItems: "center" }}>
+                <TouchableOpacity onPress={addBusinessCatalogItem} style={{ backgroundColor: "#8B5CF6", borderRadius: 10, padding: 11, alignItems: "center" }}>
                   <Text style={{ color: "#121212", fontWeight: "900" }}>{appText("addToCatalogAction")}</Text>
                 </TouchableOpacity>
                 {businessCatalog.map((item) => (
@@ -10857,36 +10857,36 @@ export default function App() {
                       <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.title}</Text>
                       <Text style={{ color: "#A8A8A8", fontSize: 11 }}>{item.item_type} · {item.price || "Price on request"}</Text>
                     </View>
-                    <TouchableOpacity onPress={() => removeBusinessCatalogItem(item.id)}><Ionicons name="trash-outline" size={18} color="#0095F6" /></TouchableOpacity>
+                    <TouchableOpacity onPress={() => removeBusinessCatalogItem(item.id)}><Ionicons name="trash-outline" size={18} color="#8B5CF6" /></TouchableOpacity>
                   </View>
                 ))}
               </View>
               <View style={{ borderTopWidth: 1, borderTopColor: "#262626", paddingTop: 15, marginBottom: 15 }}>
-                <Text style={{ color: "#0095F6", fontSize: 16, fontWeight: "900", marginBottom: 8 }}>{appText("customerQuickReplies")}</Text>
+                <Text style={{ color: "#8B5CF6", fontSize: 16, fontWeight: "900", marginBottom: 8 }}>{appText("customerQuickReplies")}</Text>
                 <TextInput value={quickReplyDraft.shortcut} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, shortcut: value }))} placeholder={appText("customerQuickReplies")} placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, marginBottom: 7 }} />
                 <TextInput value={quickReplyDraft.message} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, message: value }))} placeholder={appText("saveQuickReply")} placeholderTextColor="#8E8E93" multiline style={{ color: "#FFFFFF", backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: 62, marginBottom: 7 }} />
                 <TouchableOpacity onPress={addBusinessQuickReply} style={{ backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#363636", borderRadius: 10, padding: 11, alignItems: "center" }}>
-                  <Text style={{ color: "#0095F6", fontWeight: "900" }}>{appText("saveQuickReply")}</Text>
+                  <Text style={{ color: "#8B5CF6", fontWeight: "900" }}>{appText("saveQuickReply")}</Text>
                 </TouchableOpacity>
                 {businessQuickReplies.map((reply) => (
                   <View key={reply.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: "#262626" }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: "#0095F6", fontWeight: "800" }}>/{reply.shortcut}</Text>
+                      <Text style={{ color: "#8B5CF6", fontWeight: "800" }}>/{reply.shortcut}</Text>
                       <Text numberOfLines={2} style={{ color: "#A8A8A8", fontSize: 11 }}>{reply.message}</Text>
                     </View>
-                    <TouchableOpacity onPress={() => removeBusinessQuickReply(reply.id)}><Ionicons name="trash-outline" size={18} color="#0095F6" /></TouchableOpacity>
+                    <TouchableOpacity onPress={() => removeBusinessQuickReply(reply.id)}><Ionicons name="trash-outline" size={18} color="#8B5CF6" /></TouchableOpacity>
                   </View>
                 ))}
               </View>
               <View style={{ backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#363636", borderRadius: 14, padding: 12, marginTop: 2, marginBottom: 14 }}>
-                <Text style={{ color: "#0095F6", fontWeight: "800" }}>{appText("areaBusinessDiscoveryTitle")}</Text>
+                <Text style={{ color: "#8B5CF6", fontWeight: "800" }}>{appText("areaBusinessDiscoveryTitle")}</Text>
                 <Text style={{ color: "#A8A8A8", fontSize: 12, marginTop: 4 }}>{appText("areaBusinessDiscoveryDescription")}</Text>
               </View>
               <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingBottom: 20 }}>
                 <TouchableOpacity onPress={() => setBusinessProfileOpen(false)} disabled={businessProfileBusy} style={{ padding: 13, marginRight: 8 }}>
                   <Text style={{ color: "#A8A8A8", fontWeight: "700" }}>{appText("close")}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={persistBusinessProfile} disabled={businessProfileBusy} style={{ backgroundColor: "#0095F6", borderRadius: 12, paddingHorizontal: 18, paddingVertical: 13 }}>
+                <TouchableOpacity onPress={persistBusinessProfile} disabled={businessProfileBusy} style={{ backgroundColor: "#8B5CF6", borderRadius: 12, paddingHorizontal: 18, paddingVertical: 13 }}>
                   <Text style={{ color: "#121212", fontWeight: "900" }}>{businessProfileBusy ? "Saving..." : "Save Business Profile"}</Text>
                 </TouchableOpacity>
               </View>
@@ -10900,7 +10900,7 @@ export default function App() {
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "rgba(5,2,12,0.88)", justifyContent: "flex-end" }}>
           <View style={{ maxHeight: "90%", backgroundColor: "#000000", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: "#363636", padding: 17 }}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <Text style={{ color: "#0095F6", fontSize: 20, fontWeight: "900", marginBottom: 5 }}>{appText("localBusinessDirectory")}</Text>
+              <Text style={{ color: "#8B5CF6", fontSize: 20, fontWeight: "900", marginBottom: 5 }}>{appText("localBusinessDirectory")}</Text>
               <Text style={{ color: "#A8A8A8", fontSize: 12, marginBottom: 13 }}>{appText("searchBusinessDirectory")}</Text>
               {[
                 ["city", "City", "e.g. Ahmedabad"],
@@ -10913,19 +10913,19 @@ export default function App() {
                   <TextInput value={businessDirectoryFilters[key]} onChangeText={(value) => setBusinessDirectoryFilters((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 11, padding: 11 }} />
                 </View>
               ))}
-              <TouchableOpacity onPress={searchBusinessDirectory} disabled={businessDirectoryBusy} style={{ backgroundColor: "#0095F6", padding: 13, borderRadius: 12, alignItems: "center", marginVertical: 8 }}>
+              <TouchableOpacity onPress={searchBusinessDirectory} disabled={businessDirectoryBusy} style={{ backgroundColor: "#8B5CF6", padding: 13, borderRadius: 12, alignItems: "center", marginVertical: 8 }}>
                 <Text style={{ color: "#121212", fontWeight: "900" }}>{businessDirectoryBusy ? "Searching..." : "Find Local Businesses"}</Text>
               </TouchableOpacity>
               {businessDirectoryResults.map((item) => (
                 <TouchableOpacity key={item.username} onPress={() => { setBusinessDirectoryOpen(false); openUserProfile(item.username); }} style={{ padding: 13, borderRadius: 13, borderWidth: 1, borderColor: "#262626", marginBottom: 8, backgroundColor: "#121212" }}>
                   <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.businessName || item.username}</Text>
-                  <Text style={{ color: "#0095F6", fontSize: 11, marginTop: 3 }}>{[item.category, item.area, item.city, item.state].filter(Boolean).join(" · ")}</Text>
+                  <Text style={{ color: "#8B5CF6", fontSize: 11, marginTop: 3 }}>{[item.category, item.area, item.city, item.state].filter(Boolean).join(" · ")}</Text>
                   {!!item.description && <Text numberOfLines={2} style={{ color: "#A8A8A8", fontSize: 12, marginTop: 5 }}>{item.description}</Text>}
                 </TouchableOpacity>
               ))}
               {!businessDirectoryBusy && businessDirectoryResults.length === 0 && <Text style={{ color: "#8F819E", fontSize: 12, textAlign: "center", paddingVertical: 12 }}>{appText("enterBusinessSearch")}</Text>}
               <TouchableOpacity onPress={() => setBusinessDirectoryOpen(false)} style={{ alignSelf: "flex-end", padding: 13 }}>
-                <Text style={{ color: "#0095F6", fontWeight: "800" }}>{appText("close")}</Text>
+                <Text style={{ color: "#8B5CF6", fontWeight: "800" }}>{appText("close")}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -10983,7 +10983,7 @@ export default function App() {
               onPress={downloadAndInstallUpdate}
               disabled={updateDownloading}
               style={{
-                backgroundColor: updateDownloading ? "#594B68" : "#0095F6",
+                backgroundColor: updateDownloading ? "#594B68" : "#8B5CF6",
                 paddingVertical: 13,
                 paddingHorizontal: 24,
                 borderRadius: 12,
@@ -11052,20 +11052,20 @@ export default function App() {
         <View style={{ flex: 1, backgroundColor: "rgba(5, 2, 12, 0.82)", justifyContent: "flex-end", paddingBottom: Platform.OS === "android" ? 38 : 0 }}>
           <View style={{ backgroundColor: "#000000", borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: "#262626", paddingHorizontal: 22, paddingTop: 26, paddingBottom: 30 }}>
             <View style={{ alignItems: "center", marginBottom: 20 }}>
-              <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#0095F6", alignItems: "center", justifyContent: "center", marginBottom: 13 }}>
-                <Ionicons name="information-circle-outline" size={34} color="#0095F6" />
+              <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center", marginBottom: 13 }}>
+                <Ionicons name="information-circle-outline" size={34} color="#8B5CF6" />
               </View>
               <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}>Bhumi Social AI</Text>
               <Text style={{ color: "#A8A8A8", fontSize: 13, marginTop: 6 }}>Version {appConfig.expo?.version || "1.0.0"}</Text>
             </View>
-            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/api/app-version"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#0095F6", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
+            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/api/app-version"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#8B5CF6", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
               <Text style={{ color: "#121212", fontSize: 15, fontWeight: "800" }}>{appText("checkUpdatesLabel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/download"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
               <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>{appText("downloadAppLabel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setAboutAppOpen(false); Share.share({ message: "Download Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download" }); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#1C1C1E", borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#0095F6", fontSize: 15, fontWeight: "700" }}>{appText("shareAppLabel")}</Text>
+              <Text style={{ color: "#8B5CF6", fontSize: 15, fontWeight: "700" }}>{appText("shareAppLabel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setAboutAppOpen(false)} style={{ alignItems: "center", justifyContent: "center", paddingVertical: 16, marginTop: 5 }}>
               <Text style={{ color: "#A8A8A8", fontSize: 14, fontWeight: "700" }}>{appText("close")}</Text>
@@ -11174,7 +11174,7 @@ export default function App() {
                   disabled={accountSettingsBusy}
                   onPress={saveAccountSettingsChanges}
                   style={{
-                    backgroundColor: "#0095F6",
+                    backgroundColor: "#8B5CF6",
                     paddingVertical: 13,
                     paddingHorizontal: 20,
                     borderRadius: 14,
@@ -11383,7 +11383,7 @@ export default function App() {
                   disabled={passwordBusy}
                   style={{
                     padding: 12,
-                    backgroundColor: "#0095F6",
+                    backgroundColor: "#8B5CF6",
                     borderRadius: 12,
                   }}
                 >
@@ -11572,7 +11572,7 @@ export default function App() {
                 onPress={submitUserNote}
                 disabled={!noteDraft.trim() || noteBusy}
                 style={{
-                  backgroundColor: "#0095F6",
+                  backgroundColor: "#8B5CF6",
                   borderRadius: 10,
                   paddingVertical: 12,
                   alignItems: "center",
@@ -11968,12 +11968,12 @@ export default function App() {
               <Text style={{ color: "#A8A8A8", fontSize: 11 }}>@{profileConnectionsUsername}</Text>
             </View>
             <TouchableOpacity onPress={() => setProfileConnectionsOpen(false)} style={{ padding: 8 }}>
-              <Ionicons name="close" size={24} color="#0095F6" />
+              <Ionicons name="close" size={24} color="#8B5CF6" />
             </TouchableOpacity>
           </View>
           {profileConnectionsBusy ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <ActivityIndicator size="large" color="#0095F6" />
+              <ActivityIndicator size="large" color="#8B5CF6" />
               <Text style={{ color: "#A8A8A8", marginTop: 12 }}></Text>
             </View>
           ) : profileConnectionsError ? (
@@ -12005,7 +12005,7 @@ export default function App() {
                       <Text style={{ color: "#F5F5F5", fontSize: 14, fontWeight: "800" }}>@{username}</Text>
                       <Text style={{ color: "#A8A8A8", fontSize: 11 }}>{appText("viewProfile")}</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#0095F6" />
+                    <Ionicons name="chevron-forward" size={18} color="#8B5CF6" />
                   </TouchableOpacity>
                 );
               })}
@@ -12073,7 +12073,7 @@ export default function App() {
                 <TouchableOpacity
                   onPress={() => setNotificationsListOpen(false)}
                 >
-                  <Ionicons name="close" size={27} color="#0095F6" />
+                  <Ionicons name="close" size={27} color="#8B5CF6" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -12081,13 +12081,13 @@ export default function App() {
                   nestedScrollEnabled horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
               {["All", "Likes", "Views", "Comments", "Follows", "Messages"].map((filter) => (
                 <TouchableOpacity key={filter} onPress={() => setNotificationFilter(filter)}
-                  style={{ paddingHorizontal: 15, paddingVertical: 8, borderRadius: 18, backgroundColor: notificationFilter === filter ? "#0095F6" : "#262626" }}>
+                  style={{ paddingHorizontal: 15, paddingVertical: 8, borderRadius: 18, backgroundColor: notificationFilter === filter ? "#8B5CF6" : "#262626" }}>
                   <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "800" }}>{filter === "Views" ? "Views" : appText("notif" + filter)}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
             {notificationsLoading ? (
-              <ActivityIndicator color="#0095F6" size="small" style={{ marginTop: 28 }} />
+              <ActivityIndicator color="#8B5CF6" size="small" style={{ marginTop: 28 }} />
             ) : (
               <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
                 {notificationsList.filter((item) => {
@@ -12151,7 +12151,7 @@ export default function App() {
                                   : "person"
                           }
                           size={21}
-                          color="#0095F6"
+                          color="#8B5CF6"
                         />
                       </View>
                       <View style={{ flex: 1 }}>
@@ -12196,7 +12196,7 @@ export default function App() {
                             width: 9,
                             height: 9,
                             borderRadius: 5,
-                            backgroundColor: "#0095F6",
+                            backgroundColor: "#8B5CF6",
                             marginLeft: 8,
                           }}
                         />
@@ -12419,7 +12419,7 @@ export default function App() {
               style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
             >
               <TouchableOpacity onPress={() => setSavedScreenOpen(false)}>
-                <Ionicons name="arrow-back" size={25} color="#0095F6" />
+                <Ionicons name="arrow-back" size={25} color="#8B5CF6" />
               </TouchableOpacity>
               <Text
                 style={{ color: "#FFFFFF", fontSize: 19, fontWeight: "800" }}
@@ -12428,7 +12428,7 @@ export default function App() {
               </Text>
             </View>
             <TouchableOpacity onPress={handleOpenSavedScreen}>
-              <Ionicons name="refresh" size={22} color="#0095F6" />
+              <Ionicons name="refresh" size={22} color="#8B5CF6" />
             </TouchableOpacity>
           </View>
           {savedContentBusy ? (
@@ -12582,7 +12582,7 @@ export default function App() {
         <View style={{ flex:1,backgroundColor:"#000000",justifyContent:"center",paddingHorizontal:28 }}>
           <View style={{ backgroundColor:"#121212",borderWidth:1,borderColor:"#303030",borderRadius:22,padding:22,alignItems:"center" }}>
             <View style={{ width:64,height:64,borderRadius:32,backgroundColor:"#1C1C1E",alignItems:"center",justifyContent:"center",marginBottom:14 }}>
-              <Ionicons name="lock-closed" size={29} color="#0095F6"/>
+              <Ionicons name="lock-closed" size={29} color="#8B5CF6"/>
             </View>
             <Text style={{ color:"#FFFFFF",fontSize:21,fontWeight:"900" }}>{appText("appLockedTitle")}</Text>
             <Text style={{ color:"#A8A8A8",fontSize:12,textAlign:"center",lineHeight:18,marginTop:7 }}>{appText("enterDevicePin")}</Text>
@@ -12633,7 +12633,7 @@ export default function App() {
                   setAppPinInput("");
                 }
               }}
-              style={{ width:"100%",backgroundColor:"#0095F6",borderRadius:13,padding:14,alignItems:"center",marginTop:15 }}
+              style={{ width:"100%",backgroundColor:"#8B5CF6",borderRadius:13,padding:14,alignItems:"center",marginTop:15 }}
             >
               <Text style={{ color:"#FFFFFF",fontWeight:"900" }}>{appText("unlockApp")}</Text>
             </TouchableOpacity>
@@ -12681,7 +12681,7 @@ const styles = StyleSheet.create({
   },
   headerSideSpacer: { width: 116 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 19, transform: [{ translateY: 15 }] },
-  headerIcon: { fontSize: 27, color: "#0095F6" },
+  headerIcon: { fontSize: 27, color: "#8B5CF6" },
   stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 12 },
   story: { width: 104, alignItems: "center" },
   storyRing: {
@@ -12699,7 +12699,7 @@ const styles = StyleSheet.create({
     height: 92,
     borderRadius: 46,
     borderWidth: 2,
-    borderColor: "#0095F6",
+    borderColor: "#8B5CF6",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -12746,7 +12746,7 @@ const styles = StyleSheet.create({
   more: {
     fontSize: 19,
     fontWeight: "700",
-    color: "#0095F6",
+    color: "#8B5CF6",
     paddingHorizontal: 5,
   },
   postImage: {
@@ -12808,7 +12808,7 @@ const styles = StyleSheet.create({
   navIcon: { fontSize: 24, color: "#8E8E93" },
   activeNavIcon: { color: "#FFFFFF", fontWeight: "800" },
   navLabel: { fontSize: 9, color: "#A8A8A8", marginTop: 1 },
-  activeNavLabel: { color: "#0095F6", fontWeight: "800" },
+  activeNavLabel: { color: "#8B5CF6", fontWeight: "800" },
 });
 
 // Android APK rebuild trigger for the latest integrated master changes.
