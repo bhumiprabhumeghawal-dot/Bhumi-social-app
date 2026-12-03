@@ -3128,14 +3128,18 @@ export default function App() {
     }
   }, [authSession, authReady]);
 
-  // Register this signed-in device for high-priority incoming-call push alerts.
-  // The existing in-app call listener still handles the full LiveKit call UI.
+  // Keep this device's Expo push token registered so server-side DM and call
+  // alerts continue to work after Android has suspended or killed the app.
   React.useEffect(() => {
     let active = true;
+    let registering = false;
+    let retryTimer = null;
     const username = authSession?.username;
     if (!authSession?.token || !username) return undefined;
 
-    (async () => {
+    const registerDevicePush = async () => {
+      if (!active || registering || AppState.currentState !== "active") return;
+      registering = true;
       try {
         if (Platform.OS === "android") {
           await Notifications.setNotificationCategoryAsync("bhumi_message_reply", [
@@ -3198,6 +3202,7 @@ export default function App() {
             lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
           });
         }
+
         let permission = await Notifications.getPermissionsAsync();
         if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
         if (!active || !permission.granted) return;
@@ -3209,11 +3214,27 @@ export default function App() {
         if (!active || !tokenResult?.data) return;
         await registerCallPushToken(tokenResult.data);
       } catch (error) {
-        console.warn("Incoming call push setup failed:", error?.message || error);
+        console.warn("Device push registration failed:", error?.message || error);
+        if (active && !retryTimer) {
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            void registerDevicePush();
+          }, 12000);
+        }
+      } finally {
+        registering = false;
       }
-    })();
+    };
 
-    return () => { active = false; };
+    void registerDevicePush();
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void registerDevicePush();
+    });
+    return () => {
+      active = false;
+      appStateSubscription.remove();
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [authSession?.token, authSession?.username]);
   const [authMode, setAuthMode] = React.useState("login");
   const [authAccountType, setAuthAccountType] = React.useState("personal");
