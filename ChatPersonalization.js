@@ -201,7 +201,7 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
           </View>
           {error ? <Text style={{ color: "#FF8585", fontSize: 12, marginBottom: 12 }}>{error}</Text> : null}
           <TouchableOpacity disabled={busy} onPress={save} style={{ backgroundColor: GOLD, borderRadius: 14, padding: 15, alignItems: "center", justifyContent: "center", opacity: busy ? 0.65 : 1 }}>
-            {busy ? <ActivityIndicator color=studioText /> : <Text style={{ color: studioText, fontSize: 14, fontWeight: "900" }}>{t("save")}</Text>}
+            {busy ? <ActivityIndicator color={studioText} /> : <Text style={{ color: studioText, fontSize: 14, fontWeight: "900" }}>{t("save")}</Text>}
           </TouchableOpacity>
         </ScrollView>
       </View>
