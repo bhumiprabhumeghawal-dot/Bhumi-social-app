@@ -6239,17 +6239,17 @@ export default function App() {
         <>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}>
             <Image source={require("./assets/bhumi-social-ai-logo.jpg")} style={{ width: 32, height: 32 }} resizeMode="contain" accessibilityLabel="Bhumi Social AI logo" />
-            <Text style={[styles.brand, { fontSize: Math.round(18 * Math.min(1.08, appTextScale)) }]} numberOfLines={1}>Bhumi Social AI</Text>
+            <Text style={[styles.brand, { fontSize: Math.round(18 * Math.min(1.08, appTextScale)), color: headerLightAppearance ? "#171717" : "#F5F5F5" }]} numberOfLines={1}>Bhumi Social AI</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 19 }}>
             <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel={appText("createPhotoPost")} style={{ padding: 3 }}>
-              <Ionicons name="add-circle-outline" size={27} color="#F5F5F5" />
+              <Ionicons name="add-circle-outline" size={27} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
             </TouchableOpacity>
             <TouchableOpacity onPress={openNotifications} accessibilityLabel={appText("notificationsTitle")} style={{ position: "relative", padding: 3 }}>
-              <Ionicons name="heart-outline" size={26} color="#F5F5F5" />
+              <Ionicons name="heart-outline" size={26} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
             </TouchableOpacity>
             <TouchableOpacity onPress={openMessages} accessibilityLabel={appText("tabChat")} style={{ padding: 3 }}>
-              <Ionicons name="paper-plane-outline" size={25} color="#F5F5F5" />
+              <Ionicons name="paper-plane-outline" size={25} color={headerLightAppearance ? "#171717" : "#F5F5F5"} />
             </TouchableOpacity>
           </View>
         </>
