@@ -1271,7 +1271,7 @@ function PostCard({
                     uri={media.uri}
                     height={mediaHeight}
                     active={active && mediaIndex === index}
-                    contentFit="cover"
+                    contentFit="contain"
                     zoomEnabled={false}
                   />
                 ) : media.uri ? (
@@ -1285,7 +1285,7 @@ function PostCard({
                         aspectRatio: undefined,
                       },
                     ]}
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View
@@ -2163,6 +2163,34 @@ function CustomAlertHost() {
   );
 }
 
+function ChatImageAttachment({ uri, headers }) {
+  const [aspectRatio, setAspectRatio] = React.useState(1);
+  const width = Math.min(230, 260 * aspectRatio);
+  const height = width / aspectRatio;
+
+  return (
+    <Image
+      source={{ uri, headers }}
+      onLoad={(event) => {
+        const source = event?.nativeEvent?.source;
+        const imageWidth = Number(source?.width);
+        const imageHeight = Number(source?.height);
+        if (imageWidth > 0 && imageHeight > 0) {
+          setAspectRatio(imageWidth / imageHeight);
+        }
+      }}
+      style={{
+        width,
+        height,
+        maxWidth: 230,
+        maxHeight: 260,
+        marginBottom: 6,
+      }}
+      resizeMode="contain"
+    />
+  );
+}
+
 function ChatVideoAttachment({ uri, token, mine }) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const player = useVideoPlayer({ uri, headers, useCaching: true }, (p) => {
@@ -2359,6 +2387,7 @@ export default function App() {
   };
 
   const [feedPosts, setFeedPosts] = React.useState([]);
+  const groupedFeedPosts = React.useMemo(() => groupPostItems(feedPosts), [feedPosts]);
   const [feedViewportHeight, setFeedViewportHeight] = React.useState(0);
   const [feedHeaderHeight, setFeedHeaderHeight] = React.useState(0);
   const [activeFeedIndex, setActiveFeedIndex] = React.useState(0);
@@ -7721,7 +7750,7 @@ export default function App() {
                 if (height > 0 && height !== feedViewportHeight)
                   setFeedViewportHeight(height);
               }}
-              data={groupPostItems(feedPosts)}
+              data={groupedFeedPosts}
               keyExtractor={(item, index) =>
                 String(item.groupId || item.id || `${item.user}-${index}`)
               }
@@ -7747,7 +7776,7 @@ export default function App() {
               scrollEventThrottle={16}
               onScroll={(event) => {
                 if (feedViewportHeight > 0) {
-                  const count = groupPostItems(feedPosts).length;
+                  const count = groupedFeedPosts.length;
                   const nextIndex = Math.max(
                     0,
                     Math.min(
@@ -11768,16 +11797,7 @@ export default function App() {
 
     if (attachmentType === "image") {
       return (
-        <Image
-          source={{ uri: attachmentUrl, headers: authHeaders }}
-          style={{
-            width: 230,
-            height: 230,
-            borderRadius: 16,
-            marginBottom: message.text ? 8 : 0,
-          }}
-          resizeMode="cover"
-        />
+        <ChatImageAttachment uri={attachmentUrl} headers={authHeaders} />
       );
     }
 
