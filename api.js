@@ -297,12 +297,16 @@ async function loadContentOnce(type) {
   }
 
   const data = await response.json();
-  let items = data.items || [];
+  const items = Array.isArray(data?.items)
+    ? data.items.filter((item) => item && typeof item === "object")
+    : [];
 
   const normalizedItems = items.map(item => ({
     ...item,
-    avatarUrl: item.avatarUrl
-      ? (item.avatarUrl.startsWith("http") ? item.avatarUrl : API_BASE_URL + item.avatarUrl)
+    avatarUrl: typeof item.avatarUrl === "string" && item.avatarUrl
+      ? (/^https?:\\/\\//i.test(item.avatarUrl)
+        ? item.avatarUrl
+        : `${API_BASE_URL.replace(/\\/$/, "")}/${item.avatarUrl.replace(/^\\//, "")}`)
       : null,
     uri: (() => {
       const mediaPath = item.mediaUrl || item.media_url || item.uri;
