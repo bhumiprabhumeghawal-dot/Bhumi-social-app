@@ -4515,21 +4515,27 @@ export default function App() {
     const requests = await Promise.allSettled([
       loadContent("posts", { force: forceRefresh }).then((items) => {
         freshLoaded.posts = true;
-        setFeedPosts(Array.isArray(items) ? items : []);
+        // Never blank a populated Home feed because a waking server briefly
+        // returns an empty payload; keep cached/current posts until real data arrives.
+        if (Array.isArray(items) && (items.length > 0)) {
+          setFeedPosts(items);
+        }
       }),
       loadContent("stories", { force: forceRefresh }).then((items) => {
         freshLoaded.stories = true;
-        setServerStories(
-          items.map((item, i) => ({
-            ...item,
-            name: item.user || `story${i + 1}`,
-            color: "#DDE7F5",
-          })),
-        );
+        if (Array.isArray(items) && items.length > 0) {
+          setServerStories(
+            items.map((item, i) => ({
+              ...item,
+              name: item.user || `story${i + 1}`,
+              color: "#DDE7F5",
+            })),
+          );
+        }
       }),
       loadContent("reels", { force: forceRefresh }).then((items) => {
         freshLoaded.reels = true;
-        setReels(items);
+        if (Array.isArray(items) && items.length > 0) setReels(items);
       }),
     ]);
 
