@@ -85,8 +85,8 @@ function formatMessageAge(value) {
 }
 
 
-function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
-  const player = useAudioPlayer(uri);
+function VoiceMessageAttachment({ uri, token, name, color, mutedColor, onError }) {
+  const player = useAudioPlayer({ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined });
   const status = useAudioPlayerStatus(player);
   const playing = !!status?.playing;
   const currentTime = Math.max(0, Number(status?.currentTime) || 0);
@@ -943,7 +943,7 @@ export default function DirectMessagesScreen({
                         ) : String(attachmentType).toLowerCase() === "video" ? (
                           <ChatVideoAttachment uri={avatarUri(attachmentUrl)} token={authSession?.token} onError={(message) => setError(message)} />
                         ) : String(attachmentType).toLowerCase() === "audio" ? (
-                          <VoiceMessageAttachment uri={avatarUri(attachmentUrl)} name={attachmentName}
+                          <VoiceMessageAttachment uri={avatarUri(attachmentUrl)} token={authSession?.token} name={attachmentName}
                             color={C.text} mutedColor={C.muted} onError={(message) => setError(message)} />
                         ) : (
                           <TouchableOpacity onPress={() => Linking.openURL(avatarUri(attachmentUrl)).catch(() => setError("File open nahi hui."))}
