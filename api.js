@@ -310,6 +310,20 @@ async function saveCachedContent(type, items) {
   }
 }
 
+function normalizeContentMediaUrl(value) {
+  if (typeof value !== "string") return null;
+  const mediaPath = value.trim();
+  if (!mediaPath) return null;
+  if (/^(https?:|file:|content:|data:|blob:)/i.test(mediaPath)) return mediaPath;
+  if (mediaPath.startsWith("//")) return `https:${mediaPath}`;
+  return `${API_BASE_URL}${mediaPath.startsWith("/") ? "" : "/"}${mediaPath}`;
+}
+
+function inferContentMediaType(value, fallback = "image") {
+  if (typeof value !== "string") return fallback;
+  return /\.(mp4|mov|webm)(?:[?#]|$)/i.test(value.trim()) ? "video" : fallback;
+}
+
 const CONTENT_REQUESTS_IN_FLIGHT = new Map();
 const CONTENT_MEMORY_CACHE = new Map();
 const CONTENT_CACHE_TTL_MS = 60 * 1000;
@@ -335,39 +349,34 @@ async function loadContentOnce(type) {
     .filter((item) => item && typeof item === "object" && !Array.isArray(item))
     .map((item) => {
       const avatar = typeof item.avatarUrl === "string" ? item.avatarUrl : "";
-      const media = typeof item.mediaUrl === "string" ? item.mediaUrl : "";
+      const media = typeof item.mediaUrl === "string" ? item.mediaUrl : item.uri;
+      const normalizedMediaUrl = normalizeContentMediaUrl(media);
       return {
         ...item,
         id: item.id == null ? null : item.id,
         user: typeof item.user === "string" ? item.user : "you",
         caption: typeof item.caption === "string" ? item.caption : "",
         type: typeof item.type === "string" ? item.type : type,
-        mediaType: typeof item.mediaType === "string" ? item.mediaType : "image",
-        avatarUrl: avatar
-          ? (avatar.startsWith("http") ? avatar : `${API_BASE_URL}${avatar.startsWith("/") ? "" : "/"}${avatar}`)
-          : null,
-        uri: media
-          ? (media.startsWith("http") ? media : `${API_BASE_URL}${media.startsWith("/") ? "" : "/"}${media}`)
-          : null,
+        mediaType: typeof item.mediaType === "string"
+          ? item.mediaType.toLowerCase().startsWith("video") ? "video" : "image"
+          : inferContentMediaType(normalizedMediaUrl),
+        avatarUrl: normalizeContentMediaUrl(avatar),
+        uri: normalizedMediaUrl,
         likes: item.likes ?? "0",
         mediaItems: Array.isArray(item.mediaItems)
-          ? item.mediaItems.map((media) => {
-              if (!media || typeof media !== "object" || Array.isArray(media)) return media;
-              const mediaPath = typeof media.uri === "string" && media.uri
-                ? media.uri
-                : typeof media.mediaUrl === "string" ? media.mediaUrl : "";
-              const avatarPath = typeof media.avatarUrl === "string" ? media.avatarUrl : "";
+          ? item.mediaItems.map((mediaItem) => {
+              if (!mediaItem || typeof mediaItem !== "object" || Array.isArray(mediaItem)) return mediaItem;
+              const mediaPath = mediaItem.uri || mediaItem.mediaUrl || mediaItem.url || mediaItem.path;
+              const normalizedUri = normalizeContentMediaUrl(mediaPath);
+              const avatarPath = mediaItem.avatarUrl;
+              const explicitType = typeof mediaItem.mediaType === "string" ? mediaItem.mediaType.toLowerCase() : "";
               return {
-                ...media,
-                uri: mediaPath
-                  ? (mediaPath.startsWith("http") ? mediaPath : `${API_BASE_URL}${mediaPath.startsWith("/") ? "" : "/"}${mediaPath}`)
-                  : null,
-                avatarUrl: avatarPath
-                  ? (avatarPath.startsWith("http") ? avatarPath : `${API_BASE_URL}${avatarPath.startsWith("/") ? "" : "/"}${avatarPath}`)
-                  : null,
-                mediaType: typeof media.mediaType === "string"
-                  ? media.mediaType
-                  : /\\.(mp4|mov|webm)(?:[?#]|$)/i.test(mediaPath) ? "video" : "image",
+                ...mediaItem,
+                uri: normalizedUri,
+                avatarUrl: normalizeContentMediaUrl(avatarPath),
+                mediaType: explicitType
+                  ? (explicitType.startsWith("video") ? "video" : "image")
+                  : inferContentMediaType(normalizedUri),
               };
             })
           : undefined,
