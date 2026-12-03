@@ -6158,7 +6158,7 @@ export default function App() {
           </View>
         </>
       ) : activeTab === "Home" ? (
-        <View style={{ width: "100%", height: 58, backgroundColor: homeLightAppearance ? "#FFFFFF" : "#000000" }} />
+        <View style={{ width: "100%", height: 58, backgroundColor: headerLightAppearance ? "#FFFFFF" : "#000000" }} />
       ) : (
         <>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}>
@@ -7114,12 +7114,12 @@ export default function App() {
     });
   };
 
-  const homeLightAppearance = appSettingsPreferences["appearance.theme"] !== false;
+  const lightAppearance = appSettingsPreferences["appearance.theme"] !== false;
   const homeLightAppearance = true;
 
   return (
-    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, homeLightAppearance && { backgroundColor: "#F7F7F7" }]}>
-      <StatusBar style={homeLightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
+    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
+      <StatusBar style={activeTab === "Home" || lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
 
@@ -8578,7 +8578,7 @@ export default function App() {
         </View>
       </Modal>
 
-      {activeTab !== "Reels" && activeTab !== "Home" && activeTab !== "Search" && activeTab !== "Profile" && renderAppHeader(true)}
+      {activeTab !== "Reels" && activeTab !== "Home" && activeTab !== "Search" && activeTab !== "Profile" && renderAppHeader()}
 
       {activeTab !== "Reels" && serverStatusChecked && !serverOnline && (
         <Text
