@@ -9662,7 +9662,7 @@ export default function App() {
 
       </View>
 
-      <View style={[styles.bottomNav, { height: appNavHeight, paddingBottom: Platform.OS === "android" ? (appShort ? 8 : 12) : 6, backgroundColor: lightAppearance ? "#FFFFFF" : "#000000", borderTopColor: lightAppearance ? "#E5E5E5" : "#262626" }]}>
+      {!messagesOpen ? <View style={[styles.bottomNav, { height: appNavHeight, paddingBottom: Platform.OS === "android" ? (appShort ? 8 : 12) : 6, backgroundColor: lightAppearance ? "#FFFFFF" : "#000000", borderTopColor: lightAppearance ? "#E5E5E5" : "#262626" }]}>
         {[
           { name: "Home", icon: "home-outline", activeIcon: "home" },
           { name: "Reels", icon: "play-outline", activeIcon: "play" },
@@ -9692,7 +9692,7 @@ export default function App() {
             ) : null}
           </TouchableOpacity>
         ))}
-      </View>
+      </View> : null}
       <Modal
         visible={!!selectedStory}
         transparent
