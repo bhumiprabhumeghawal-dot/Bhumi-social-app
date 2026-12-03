@@ -142,7 +142,7 @@ const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, token
       />
     </TouchableOpacity>
   );
-}, (previous, next) => previous.uri === next.uri);
+}, (previous, next) => previous.uri === next.uri && previous.token === next.token);
 
 function ChatVideoAttachment({ uri, token, onError }) {
   const player = useVideoPlayer({ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined }, (instance) => {
@@ -1154,7 +1154,7 @@ export default function DirectMessagesScreen({
                   <Ionicons name="close" size={25} color="#FFFFFF" />
                 </TouchableOpacity>
               </View>
-              {photoPreviewUri ? <Image source={{ uri: photoPreviewUri }} style={{ flex: 1, width: "100%" }} resizeMode="contain" onError={() => { setPhotoPreviewUri(""); setError("Photo load nahi hui. Internet connection check karein."); }} /> : null}
+              {photoPreviewUri ? <Image source={{ uri: photoPreviewUri, headers: authSession?.token ? { Authorization: `Bearer ${authSession.token}` } : undefined }} style={{ flex: 1, width: "100%" }} resizeMode="contain" onError={() => { setPhotoPreviewUri(""); setError("Photo load nahi hui. Internet connection check karein."); }} /> : null}
             </View>
           </Modal>
           {!!error && (
