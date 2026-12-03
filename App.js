@@ -7115,11 +7115,11 @@ export default function App() {
   };
 
   const lightAppearance = appSettingsPreferences["appearance.theme"] !== false;
-  const homeLightAppearance = true;
+  const homeLightAppearance = lightAppearance;
 
   return (
     <SafeAreaView style={[styles.screen, { minHeight: "100%" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
-      <StatusBar style={activeTab === "Home" || lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
+      <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
 
@@ -9028,7 +9028,7 @@ export default function App() {
                     }
                   }}
                 >
-                  {renderAppHeader(true)}
+                  {renderAppHeader()}
                   <View style={{ height: 58, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: homeLightAppearance ? "#FFFFFF" : "#000000" }}>
                     <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel={appText("createPhotoPost")} style={{ width: 42, alignItems: "flex-start", justifyContent: "center" }}>
                       <Ionicons name="add" size={34} color={homeLightAppearance ? "#111111" : "#F5F5F5"} />
