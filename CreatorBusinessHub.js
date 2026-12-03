@@ -24,11 +24,11 @@ const inputStyle = {
 };
 
 export default function CreatorBusinessHub({ visible, username, onClose, appLanguage = "en", lightAppearance = false }) {
-  const BG = lightAppearance ? "#FFFFFF" : BG;
-  const PANEL = lightAppearance ? TEXT : PANEL;
-  const BORDER = lightAppearance ? "#E2E2E2" : BORDER;
-  const TEXT = lightAppearance ? "#111111" : TEXT;
-  const MUTED = lightAppearance ? "#737373" : MUTED;
+  const BG = lightAppearance ? "#FFFFFF" : "#000000";
+  const PANEL = lightAppearance ? "#F5F5F5" : "#121212";
+  const BORDER = lightAppearance ? "#E2E2E2" : "#262626";
+  const TEXT = lightAppearance ? "#111111" : "#F5F5F5";
+  const MUTED = lightAppearance ? "#737373" : "#A8A8A8";
   const hubInputStyle = { ...inputStyle, color: TEXT, backgroundColor: lightAppearance ? "#FFFFFF" : "#0A0A0A", borderColor: BORDER };
   const { width: hubWidth, height: hubHeight, fontScale: hubFontScale } = useWindowDimensions();
   const compact = hubWidth < 360;
