@@ -6,8 +6,12 @@ on:
   push:
     branches:
       - master
+      - ui/instagram-layout-pass-2026-12
     paths:
       - 'FINAL_APK_BUILD'
+      - 'App.js'
+      - 'app.json'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: write
