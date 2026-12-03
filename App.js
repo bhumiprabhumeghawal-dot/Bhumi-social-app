@@ -1179,7 +1179,7 @@ function PostCard({
             left: 0,
             right: 0,
             zIndex: 10,
-            backgroundColor: "#000000",
+            backgroundColor: "#FFFFFF",
           },
         ]}
       >
@@ -1197,12 +1197,12 @@ function PostCard({
         </TouchableOpacity>
         <View style={styles.postUserInfo}>
           <TouchableOpacity onPress={() => onOpenProfile(post.user)} activeOpacity={0.75}>
-            <Text style={[styles.username, { color: "#FFFFFF" }]}>
+            <Text style={[styles.username, { color: "#262626" }]}>
               {post.user || "you"}
             </Text>
           </TouchableOpacity>
           {!!post.location && (
-            <Text style={[styles.location, { color: "#FFFFFF" }]}>
+            <Text style={[styles.location, { color: "#262626" }]}>
               {post.location}
             </Text>
           )}
@@ -1227,7 +1227,7 @@ function PostCard({
           right: 0,
           height: mediaHeight,
           overflow: "hidden",
-          backgroundColor: "#000000",
+          backgroundColor: "#FFFFFF",
         }}
       >
         {post.mediaItems?.length > 1 ? (
@@ -1332,7 +1332,7 @@ function PostCard({
             style={{
               textAlign: "center",
               paddingVertical: 5,
-              color: "#A8A8A8",
+              color: "#8E8E8E",
               fontSize: 12,
             }}
           >
@@ -1353,7 +1353,7 @@ function PostCard({
           left: 0,
           right: 0,
           zIndex: 30,
-          backgroundColor: "#000000",
+          backgroundColor: "#FFFFFF",
           paddingBottom: 10,
           paddingTop: 6,
         }}
@@ -1382,24 +1382,24 @@ function PostCard({
           </TouchableOpacity>
         </View>
 
-        <Text style={[styles.likes, { color: "#FFFFFF" }]}>
+        <Text style={[styles.likes, { color: "#262626" }]}>
           {likeCount.toLocaleString()} likes
         </Text>
         {!!post.caption && (
-          <Text style={[styles.caption, { color: "#FFFFFF" }]}>
-            <Text style={[styles.username, { color: "#FFFFFF" }]}>
+          <Text style={[styles.caption, { color: "#262626" }]}>
+            <Text style={[styles.username, { color: "#262626" }]}>
               {post.user || "you"}{" "}
             </Text>
             {post.caption}
           </Text>
         )}
         <TouchableOpacity onPress={openComments}>
-          <Text style={[styles.comments, { color: "#FFFFFF" }]}>
+          <Text style={[styles.comments, { color: "#262626" }]}>
             View all comments
           </Text>
         </TouchableOpacity>
         {!!post.createdAt && (
-          <Text style={[styles.time, { color: "#FFFFFF" }]}>
+          <Text style={[styles.time, { color: "#262626" }]}>
             {formatPostTime(post.createdAt)}
           </Text>
         )}
@@ -1424,11 +1424,11 @@ function PostCard({
           >
             <View
               style={{
-                backgroundColor: "#121212",
+                backgroundColor: "#FFFFFF",
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
                 borderTopWidth: 1,
-                borderColor: "#262626",
+                borderColor: "#DBDBDB",
                 paddingHorizontal: 18,
                 paddingTop: 10,
                 paddingBottom: 18,
@@ -1455,7 +1455,7 @@ function PostCard({
               >
                 <View>
                   <Text
-                    style={{ fontSize: 18, fontWeight: "800", color: "#FFFFFF" }}
+                    style={{ fontSize: 18, fontWeight: "800", color: "#262626" }}
                   >
                     Comments
                   </Text>
@@ -1470,18 +1470,18 @@ function PostCard({
                     width: 32,
                     height: 32,
                     borderRadius: 16,
-                    backgroundColor: "#1C1C1E",
+                    backgroundColor: "#F5F5F5",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 21, color: "#FFFFFF", lineHeight: 24 }}>×</Text>
+                  <Text style={{ fontSize: 21, color: "#262626", lineHeight: 24 }}>×</Text>
                 </TouchableOpacity>
               </View>
 
               <ScrollView style={{ flexGrow: 0, maxHeight: 360 }}>
                 {comments.length === 0 ? (
-                  <Text style={{ color: "#A8A8A8", paddingVertical: 12 }}>
+                  <Text style={{ color: "#8E8E8E", paddingVertical: 12 }}>
                     No comments yet.
                   </Text>
                 ) : (
@@ -1490,7 +1490,7 @@ function PostCard({
                       key={String(comment.id)}
                       style={{ paddingVertical: 8 }}
                     >
-                      <Text style={{ color: "#FFFFFF" }}>
+                      <Text style={{ color: "#262626" }}>
                         <Text
                           onPress={() => onOpenProfile(comment.username)}
                           style={{ fontWeight: "600" }}
@@ -1526,7 +1526,7 @@ function PostCard({
                         >
                           <Text
                             style={{
-                              color: "#0095F6",
+                              color: "#262626",
                               fontSize: 12,
                               fontWeight: "800",
                             }}
@@ -1556,12 +1556,12 @@ function PostCard({
                   style={{
                     flex: 1,
                     borderWidth: 1,
-                    borderColor: "#262626",
+                    borderColor: "#DBDBDB",
                     borderRadius: 22,
-                    backgroundColor: "#121212",
+                    backgroundColor: "#FFFFFF",
                     paddingHorizontal: 15,
                     paddingVertical: 10,
-                    color: "#FFFFFF",
+                    color: "#262626",
                     fontSize: 13,
                   }}
                 />
@@ -9117,36 +9117,35 @@ export default function App() {
         </View>
       )}
 
-      <View style={styles.bottomNav}>
-        {[
-          { name: "Home", icon: "home-outline", activeIcon: "home" },
-          { name: "Reels", icon: "play-outline", activeIcon: "play" },
-          { name: "Chat", label: "Messages", icon: "chatbubble-outline", activeIcon: "chatbubble" },
-          { name: "Search", icon: "search-outline", activeIcon: "search" },
-          { name: "Profile", icon: "person-outline", activeIcon: "person" },
-        ].map((tab) => (
-          <TouchableOpacity
-            key={tab.name}
-            style={styles.navItem}
-            onPress={() => handleTab(tab.name)}
-            accessibilityLabel={tab.name}
-          >
-            <Ionicons
-              name={(activeTab === tab.name || (tab.name === "Chat" && messagesOpen)) ? tab.activeIcon : tab.icon}
-              size={25}
-              color={(activeTab === tab.name || (tab.name === "Chat" && messagesOpen)) ? "#0095F6" : "#737373"}
-            />
-            <Text
-              style={[
-                styles.navLabel,
-                activeTab === tab.name && styles.activeNavLabel,
-              ]}
+      {!messagesOpen && (
+        <View style={styles.bottomNav}>
+          {[
+            { name: "Home", icon: "home-outline", activeIcon: "home" },
+            { name: "Search", icon: "search-outline", activeIcon: "search" },
+            { name: "Create", icon: "add-circle-outline", activeIcon: "add-circle" },
+            { name: "Reels", icon: "play-outline", activeIcon: "play" },
+            { name: "Profile", icon: "person-outline", activeIcon: "person" },
+          ].map((tab) => (
+            <TouchableOpacity
+              key={tab.name}
+              style={styles.navItem}
+              onPress={() => handleTab(tab.name)}
+              accessibilityLabel={tab.name}
             >
-              {tab.label || tab.name}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+              <Ionicons
+                name={activeTab === tab.name ? tab.activeIcon : tab.icon}
+                size={tab.name === "Create" ? 29 : 25}
+                color={activeTab === tab.name ? "#262626" : "#737373"}
+              />
+              {tab.name !== "Create" ? (
+                <Text style={[styles.navLabel, activeTab === tab.name && styles.activeNavLabel]}>
+                  {tab.name}
+                </Text>
+              ) : null}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
       <Modal
         visible={!!selectedStory}
         transparent
@@ -13356,7 +13355,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#000000" },
+  screen: { flex: 1, backgroundColor: "#FFFFFF" },
   content: { flex: 1 },
   header: {
     height: 82,
@@ -13368,14 +13367,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "#262626",
-    backgroundColor: "#000000",
+    backgroundColor: "#FFFFFF",
   },
   brand: {
     flex: 1,
     textAlign: "left",
     fontSize: 18,
     fontWeight: "800",
-    color: "#F5F5F5",
+    color: "#262626",
     letterSpacing: -0.4,
   },
   headerSideSpacer: { width: 116 },
@@ -13413,14 +13412,14 @@ const styles = StyleSheet.create({
   },
   plus: { fontSize: 30, color: "#FFFFFF" },
   avatarLetter: { fontSize: 22, fontWeight: "700", color: "#FFFFFF" },
-  storyName: { marginTop: 5, fontSize: 11, color: "#F5F5F5" },
-  feedDivider: { height: 1, backgroundColor: "#262626" },
+  storyName: { marginTop: 5, fontSize: 11, color: "#262626" },
+  feedDivider: { height: 1, backgroundColor: "#EFEFEF" },
   post: {
     marginHorizontal: 0,
     marginBottom: 10,
-    backgroundColor: "#000000",
+    backgroundColor: "#FFFFFF",
     borderWidth: 0,
-    borderColor: "#000000",
+    borderColor: "#FFFFFF",
     borderRadius: 0,
     overflow: "hidden",
   },
@@ -13496,17 +13495,17 @@ const styles = StyleSheet.create({
     height: Platform.OS === "android" ? 86 : 70,
     paddingBottom: Platform.OS === "android" ? 36 : 16,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#262626",
+    borderTopColor: "#DBDBDB",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    backgroundColor: "#000000",
+    backgroundColor: "#FFFFFF",
   },
   navItem: { flex: 1, alignItems: "center", justifyContent: "center" },
   navIcon: { fontSize: 24, color: "#8E8E93" },
   activeNavIcon: { color: "#0095F6", fontWeight: "800" },
-  navLabel: { fontSize: 9, color: "#A8A8A8", marginTop: 1 },
-  activeNavLabel: { color: "#0095F6", fontWeight: "800" },
+  navLabel: { fontSize: 9, color: "#737373", marginTop: 1 },
+  activeNavLabel: { color: "#262626", fontWeight: "800" },
 });
 
 // Android APK rebuild trigger for the latest integrated master changes.
