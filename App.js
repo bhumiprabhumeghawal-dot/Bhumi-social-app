@@ -7118,7 +7118,7 @@ export default function App() {
   const homeLightAppearance = lightAppearance;
 
   return (
-    <SafeAreaView style={[styles.screen, { minHeight: "100%" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
+    <SafeAreaView style={[styles.screen, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
       <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
