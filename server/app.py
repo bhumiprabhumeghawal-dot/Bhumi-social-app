@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, redirect, request, send_from_directory
 from werkzeug.utils import secure_filename
 
-from server.media_storage import delete_remote_media, is_remote_media_filename, presigned_media_url, upload_media_file
+from server.media_storage import delete_remote_media, find_presigned_media_url, is_remote_media_filename, presigned_media_url, upload_media_file
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / '.env')
@@ -811,6 +811,16 @@ def uploaded_file(kind, filename):
     remote_url = presigned_media_url(kind, filename)
     if remote_url:
         return redirect(remote_url, code=302)
+
+    local_path = UPLOAD_DIR / kind / filename
+    if not local_path.is_file():
+        # Older database rows may contain local-style URLs even though the
+        # file was moved to object storage before provider IDs were added.
+        legacy_remote_url = find_presigned_media_url(kind, filename)
+        if legacy_remote_url:
+            return redirect(legacy_remote_url, code=302)
+        return jsonify({"error": "Media file is no longer available"}), 404
+
     return send_from_directory(UPLOAD_DIR / kind, filename)
 
 
