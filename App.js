@@ -2164,26 +2164,12 @@ function CustomAlertHost() {
 }
 
 function ChatImageAttachment({ uri, headers }) {
-  const [aspectRatio, setAspectRatio] = React.useState(1);
-  const width = Math.min(230, 260 * aspectRatio);
-  const height = width / aspectRatio;
-
   return (
     <Image
       source={{ uri, headers }}
-      onLoad={(event) => {
-        const source = event?.nativeEvent?.source;
-        const imageWidth = Number(source?.width);
-        const imageHeight = Number(source?.height);
-        if (imageWidth > 0 && imageHeight > 0) {
-          setAspectRatio(imageWidth / imageHeight);
-        }
-      }}
       style={{
-        width,
-        height,
-        maxWidth: 230,
-        maxHeight: 260,
+        width: 230,
+        height: 230,
         marginBottom: 6,
       }}
       resizeMode="contain"
