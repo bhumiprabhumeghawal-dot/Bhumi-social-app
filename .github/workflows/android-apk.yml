@@ -21,7 +21,7 @@ jobs:
   build-android:
     name: Build SocialApp APK
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -83,7 +83,7 @@ jobs:
           CI: "1"
 
       - name: Build release APK
-        timeout-minutes: 40
+        timeout-minutes: 55
         working-directory: android
         run: |
           chmod +x gradlew
