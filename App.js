@@ -11399,6 +11399,7 @@ export default function App() {
 
       <ChatPersonalization
         appLanguage={appLanguage}
+        lightAppearance={lightAppearance}
         visible={chatPersonalizationOpen && !!selectedChatUser}
         username={selectedChatUser}
         onClose={() => setChatPersonalizationOpen(false)}
