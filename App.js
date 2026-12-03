@@ -40,6 +40,7 @@ import {Alert as NativeAlert,
   Dimensions,
   useWindowDimensions,
   ActivityIndicator,
+  InteractionManager,
   KeyboardAvoidingView,
   BackHandler,
   Platform,
@@ -5446,26 +5447,32 @@ export default function App() {
       if (!freshLoaded.reels && Array.isArray(cachedReels)) setReels(cachedReels);
     });
 
-    const requests = await Promise.allSettled([
-      loadContent("posts", { force: forceRefresh }).then((items) => {
-        freshLoaded.posts = true;
-        setFeedPosts(Array.isArray(items) ? items : []);
-      }),
-      loadContent("stories", { force: forceRefresh }).then((items) => {
-        freshLoaded.stories = true;
-        setServerStories(
-          items.map((item, i) => ({
-            ...item,
-            name: item.user || `story${i + 1}`,
-            color: "#DDE7F5",
-          })),
-        );
-      }),
-      loadContent("reels", { force: forceRefresh }).then((items) => {
-        freshLoaded.reels = true;
-        setReels(items);
-      }),
-    ]);
+    // Let the first Home frame paint and show any on-device cache before
+    // starting network responses and JSON normalization on the JS thread.
+    const requests = await new Promise((resolve) => {
+      InteractionManager.runAfterInteractions(() => {
+        Promise.allSettled([
+          loadContent("posts", { force: forceRefresh }).then((items) => {
+            freshLoaded.posts = true;
+            setFeedPosts(Array.isArray(items) ? items : []);
+          }),
+          loadContent("stories", { force: forceRefresh }).then((items) => {
+            freshLoaded.stories = true;
+            setServerStories(
+              items.map((item, i) => ({
+                ...item,
+                name: item.user || `story${i + 1}`,
+                color: "#DDE7F5",
+              })),
+            );
+          }),
+          loadContent("reels", { force: forceRefresh }).then((items) => {
+            freshLoaded.reels = true;
+            setReels(items);
+          }),
+        ]).then(resolve);
+      });
+    });
 
     await cachePromise;
     const successfulRequests = requests.filter((item) => item.status === "fulfilled").length;
