@@ -9385,7 +9385,7 @@ export default function App() {
                         width: 48,
                         height: 48,
                         borderRadius: 24,
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: lightAppearance ? "#E4E4E7" : "#262626",
                         alignItems: "center",
                         justifyContent: "center",
                       }}
@@ -9495,7 +9495,7 @@ export default function App() {
                       ? "#F1F1F1"
                       : item.followRequestStatus === "pending"
                         ? "#F1F1F1"
-                        : "#246BFD",
+                        : "#0095F6",
                     opacity: searchFollowBusy[item.username] ? 0.55 : 1,
                   }}
                 >
@@ -9505,7 +9505,7 @@ export default function App() {
                         item.isFollowing ||
                         item.followRequestStatus === "pending"
                           ? "#333333"
-                          : "#262626",
+                          : "#FFFFFF",
                       fontSize: 12,
                       fontWeight: "700",
                     }}
