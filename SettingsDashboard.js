@@ -43,7 +43,7 @@ function getSectionSubtitle(language, key, fallback) {
   if (language === "en") return fallback;
   return translateAppText(language, "sectionSubtitle_" + key);
 }
-const GOLD = "#0095F6";
+const GOLD = "#8B5CF6";
 const BG = "#000000";
 const PANEL = "#121212";
 const BORDER = "#262626";
@@ -735,7 +735,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
           foregroundService: {
             notificationTitle: "Bhumi Social AI location sharing",
             notificationBody: "Your live location is being shared with @" + created.recipient_username + ".",
-            notificationColor: "#0095F6",
+            notificationColor: "#8B5CF6",
           },
         });
       } else {
@@ -1099,7 +1099,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
               <Ionicons name="chevron-forward" size={20} color={MUTED}/>
             </TouchableOpacity>
           ) : (
-            <Switch value={!!value} onValueChange={(next) => saveValue(key,next)} disabled={!!savingKey} trackColor={{ false:"#555555",true:"#0095F6" }} thumbColor={value ? GOLD : "#FFFFFF"} />
+            <Switch value={!!value} onValueChange={(next) => saveValue(key,next)} disabled={!!savingKey} trackColor={{ false:"#555555",true:"#8B5CF6" }} thumbColor={value ? GOLD : "#FFFFFF"} />
           )}
         </View>
       </View>
@@ -1483,7 +1483,7 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
             <Text style={{ color:"#666666", fontSize:12, marginTop:5, marginBottom:18 }}>{t("shareProfileAction")}</Text>
             <Image source={{ uri:"https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=" + encodeURIComponent("bhumisocial://profile/" + (username || "")) }} style={{ width:profileQrSize, height:profileQrSize }} resizeMode="contain" accessibilityLabel="Profile QR code" />
             <Text style={{ color:"#222222", fontWeight:"800", marginTop:12 }}>@{username || "your-profile"}</Text>
-            <TouchableOpacity onPress={() => Share.share({ message:"Find me on Bhumi Social AI: bhumisocial://profile/" + (username || "") + "\nGet Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download" })} style={{ backgroundColor:"#0095F6", borderRadius:13, paddingVertical:13, paddingHorizontal:22, marginTop:18, width:"100%", alignItems:"center" }}>
+            <TouchableOpacity onPress={() => Share.share({ message:"Find me on Bhumi Social AI: bhumisocial://profile/" + (username || "") + "\nGet Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download" })} style={{ backgroundColor:"#8B5CF6", borderRadius:13, paddingVertical:13, paddingHorizontal:22, marginTop:18, width:"100%", alignItems:"center" }}>
               <Text style={{ color:"#FFFFFF", fontWeight:"900" }}>{t("shareProfileAction")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setQrVisible(false)} style={{ padding:13, marginTop:3 }}>
