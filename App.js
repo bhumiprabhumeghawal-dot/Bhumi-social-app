@@ -9266,6 +9266,8 @@ export default function App() {
             />
         </View>
       ) : activeTab === "Search" ? (
+        <>
+        {renderAppHeader()}
         <ScrollView
           style={[styles.content, { backgroundColor: lightAppearance ? "#FFFFFF" : "#000000" }]}
           keyboardShouldPersistTaps="handled"
@@ -9311,7 +9313,7 @@ export default function App() {
           </View>
           {searchQuery.trim().length < 2 ? (
             <View style={{ paddingTop: 8 }}>
-              <Text style={{ color: "#F5F5F5", fontSize: 18, fontWeight: "800", marginBottom: 12 }}>{appText("explore")}</Text>
+              <Text style={{ color: lightAppearance ? "#111111" : "#F5F5F5", fontSize: 18, fontWeight: "800", marginBottom: 12 }}>{appText("explore")}</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 3 }}>
                 {groupPostItems(feedPosts).slice(0, 18).map((post, index) => {
                   const media = post.mediaItems?.[0] || post;
@@ -9319,9 +9321,9 @@ export default function App() {
                   return (
                     <TouchableOpacity key={post.groupId || post.id || `explore-${index}`} activeOpacity={0.88}
                       onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(post); }}
-                      style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: "#121212", overflow: "hidden" }}>
+                      style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: lightAppearance ? "#F2F2F2" : "#121212", overflow: "hidden" }}>
                       {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> :
-                        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="image-outline" size={26} color="#0095F6" /></View>}
+                        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="image-outline" size={26} color={lightAppearance ? "#8E8E93" : "#A8A8A8"} /></View>}
                     </TouchableOpacity>
                   );
                 })}
@@ -9523,6 +9525,7 @@ export default function App() {
             ))
           )}
         </ScrollView>
+        </>
       ) : activeTab === "Profile" ? (
         <>
         {renderAppHeader()}
@@ -9669,7 +9672,7 @@ export default function App() {
         ].map((tab) => (
           <TouchableOpacity
             key={tab.name}
-            style={[styles.navItem, { height: appShort ? 40 : 44, transform: [{ translateY: -16 }] }, activeTab === tab.name ? styles.activeNavItem : null]}
+            style={[styles.navItem, { height: appShort ? 40 : 44 }, activeTab === tab.name ? styles.activeNavItem : null]}
             onPress={() => handleTab(tab.name)}
             accessibilityLabel={appText("tab" + tab.name)}
           >
@@ -12798,7 +12801,7 @@ const styles = StyleSheet.create({
   navItem: { flex: 1, height: 44, alignItems: "center", justifyContent: "center" },
   activeNavItem: { backgroundColor: "transparent", borderRadius: 0, marginHorizontal: 5 },
   navIcon: { fontSize: 24, color: "#8E8E93" },
-  activeNavIcon: { color: "#0095F6", fontWeight: "800" },
+  activeNavIcon: { color: "#FFFFFF", fontWeight: "800" },
   navLabel: { fontSize: 9, color: "#A8A8A8", marginTop: 1 },
   activeNavLabel: { color: "#0095F6", fontWeight: "800" },
 });
