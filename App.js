@@ -660,6 +660,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
   appLanguage = "en",
   lightAppearance = false,
   loop = true,
+  onVideoSize,
   onPlayToEnd,
   onTimeUpdate,
 }) {
@@ -689,6 +690,10 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
   const { status, error } = useEvent(player, "statusChange", {
     status: player.status,
   });
+  React.useEffect(() => {
+    const size = player.videoTrack?.size;
+    if (size?.width > 0 && size?.height > 0) onVideoSize?.(size.width, size.height);
+  }, [player, status, onVideoSize]);
 
   React.useEffect(() => {
     // Expo Video may still be preparing when the active feed item mounts.
@@ -1164,6 +1169,27 @@ function PostCard({
   const postText = (key) => translateAppText(appLanguage, key);
   const [mediaWidth, setMediaWidth] = React.useState(0);
   const [mediaIndex, setMediaIndex] = React.useState(0);
+  const [mediaAspectRatio, setMediaAspectRatio] = React.useState(null);
+  React.useEffect(() => {
+    const media = post.mediaItems?.length > 1 ? post.mediaItems[mediaIndex] : post;
+    const width = Number(media?.width || media?.videoWidth || media?.originalWidth);
+    const height = Number(media?.height || media?.videoHeight || media?.originalHeight);
+    if (width > 0 && height > 0) {
+      setMediaAspectRatio(width / height);
+      return;
+    }
+    if (media?.uri && media?.mediaType !== "video") {
+      Image.getSize(media.uri, (w, h) => {
+        if (w > 0 && h > 0) setMediaAspectRatio(w / h);
+      }, () => setMediaAspectRatio(null));
+      return;
+    }
+    setMediaAspectRatio(null);
+  }, [post?.id, post?.uri, post?.mediaItems, mediaIndex]);
+  const displayMediaHeight = React.useMemo(() => {
+    if (!mediaAspectRatio || !mediaWidth || !mediaHeight) return mediaHeight;
+    return Math.max(160, Math.min(mediaHeight, mediaWidth / mediaAspectRatio));
+  }, [mediaAspectRatio, mediaWidth, mediaHeight]);
   const [postVideoMuted, setPostVideoMuted] = React.useState(false);
   const currentPostMedia = post.mediaItems?.length > 1 ? post.mediaItems[mediaIndex] : post;
   const hasCurrentPostVideo = currentPostMedia?.mediaType === "video" && Boolean(currentPostMedia?.uri);
@@ -1414,6 +1440,8 @@ function PostCard({
           height: mediaHeight,
           overflow: "hidden",
           backgroundColor: uiSurfaceColor,
+          alignItems: "center",
+          justifyContent: "center",
         }}
       >
         {post.mediaItems?.length > 1 ? (
@@ -1438,7 +1466,7 @@ function PostCard({
                 key={String(media.id || index)}
                 onSingleTap={onOpen}
                 onDoubleTap={handleLike}
-                style={{ width: mediaWidth || 320, height: mediaHeight }}
+                style={{ width: mediaWidth || 320, height: displayMediaHeight, alignSelf: "center" }}
               >
                 {media.uri && media.mediaType === "video" ? (
                   <ReelVideo
@@ -1446,7 +1474,8 @@ function PostCard({
                     lightAppearance={lightAppearance}
                     uri={media.uri}
                     audioUrl={media.audioUrl || post.audioUrl}
-                    height={mediaHeight}
+                    height={displayMediaHeight}
+                    onVideoSize={(w, h) => { if (w > 0 && h > 0) setMediaAspectRatio(w / h); }}
                     active={active && mediaIndex === index && autoPlay}
                     muted={postVideoMuted}
                     contentFit="contain"
@@ -1459,8 +1488,9 @@ function PostCard({
                       styles.postImage,
                       {
                         width: mediaWidth || "100%",
-                        height: mediaHeight,
+                        height: displayMediaHeight,
                         aspectRatio: undefined,
+                        alignSelf: "center",
                       },
                     ]}
                     resizeMethod="resize"
@@ -1495,7 +1525,8 @@ function PostCard({
                 lightAppearance={lightAppearance}
                 uri={post.uri}
                 audioUrl={post.audioUrl}
-                height={mediaHeight}
+                height={displayMediaHeight}
+                onVideoSize={(w, h) => { if (w > 0 && h > 0) setMediaAspectRatio(w / h); }}
                 active={active}
                 muted={postVideoMuted}
                 contentFit="contain"
@@ -1506,7 +1537,7 @@ function PostCard({
                 source={{ uri: post.uri }}
                 style={[
                   styles.postImage,
-                  { height: mediaHeight, aspectRatio: undefined },
+                  { height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
                 ]}
                 resizeMethod="resize"
                 resizeMode="contain"
