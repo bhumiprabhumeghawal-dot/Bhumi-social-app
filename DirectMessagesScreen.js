@@ -130,11 +130,11 @@ function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
 }
 
 
-const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, onPreview, onLoadError }) {
+const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, token, onPreview, onLoadError }) {
   return (
     <TouchableOpacity activeOpacity={0.9} onPress={() => onPreview(uri)} style={{ marginBottom: 0 }}>
       <Image
-        source={{ uri }}
+        source={{ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined }}
         style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
         resizeMode="contain"
         fadeDuration={0}
@@ -144,8 +144,8 @@ const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, onPre
   );
 }, (previous, next) => previous.uri === next.uri);
 
-function ChatVideoAttachment({ uri, onError }) {
-  const player = useVideoPlayer(uri, (instance) => {
+function ChatVideoAttachment({ uri, token, onError }) {
+  const player = useVideoPlayer({ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined }, (instance) => {
     instance.loop = false;
   });
   return (
@@ -936,11 +936,12 @@ export default function DirectMessagesScreen({
                         String(attachmentType).toLowerCase() === "image" ? (
                           <ChatImageAttachment
                             uri={avatarUri(attachmentUrl)}
+                            token={authSession?.token}
                             onPreview={setPhotoPreviewUri}
                             onLoadError={() => setError("Photo load nahi hui. Internet connection check karein.")}
                           />
                         ) : String(attachmentType).toLowerCase() === "video" ? (
-                          <ChatVideoAttachment uri={avatarUri(attachmentUrl)} onError={(message) => setError(message)} />
+                          <ChatVideoAttachment uri={avatarUri(attachmentUrl)} token={authSession?.token} onError={(message) => setError(message)} />
                         ) : String(attachmentType).toLowerCase() === "audio" ? (
                           <VoiceMessageAttachment uri={avatarUri(attachmentUrl)} name={attachmentName}
                             color={C.text} mutedColor={C.muted} onError={(message) => setError(message)} />
