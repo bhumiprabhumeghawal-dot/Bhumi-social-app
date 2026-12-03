@@ -9318,7 +9318,7 @@ export default function App() {
                 {groupPostItems(feedPosts).slice(0, 18).map((post, index) => {
                   const media = post.mediaItems?.[0] || post;
                   const mediaKind = String(media.mediaType || media.type || post.mediaType || post.type || "").toLowerCase();
-                  const isVideoTile = mediaKind.includes("video") || /\\.(mp4|mov|m4v|webm)(\\?|$)/i.test(String(media.uri || post.uri || media.mediaUrl || post.mediaUrl || ""));
+                  const isVideoTile = mediaKind.includes("video") || /\.(mp4|mov|m4v|webm)(\?|$)/i.test(String(media.uri || post.uri || media.mediaUrl || post.mediaUrl || ""));
                   const uri = isVideoTile
                     ? (media.thumbnailUrl || media.thumbnail_url || media.thumbnail || media.previewUrl || post.thumbnailUrl || post.thumbnail_url || post.thumbnail || "")
                     : (media.uri || post.uri || media.mediaUrl || post.mediaUrl);
