@@ -36,7 +36,8 @@ import {Alert as NativeAlert,
   ActivityIndicator,
   KeyboardAvoidingView,
   BackHandler,
-  Platform } from "react-native";
+  Platform,
+  useColorScheme } from "react-native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import {
   applyZoomEffect,
@@ -1019,7 +1020,11 @@ function PostCard({
   onDelete = () => {},
   pageHeight = 0,
   active = true,
+  isDarkMode = false,
 }) {
+  const ui = isDarkMode
+    ? { background: "#090611", surface: "#17121F", text: "#F5F5F5", muted: "#A8A8A8", border: "#30283A", accent: "#8B5CF6" }
+    : { background: "#FFFFFF", surface: "#F5F5F5", text: "#262626", muted: "#737373", border: "#DBDBDB", accent: "#8B5CF6" };
   const [mediaWidth, setMediaWidth] = React.useState(0);
   const [mediaIndex, setMediaIndex] = React.useState(0);
 
@@ -1179,7 +1184,7 @@ function PostCard({
             left: 0,
             right: 0,
             zIndex: 10,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: ui.background,
           },
         ]}
       >
@@ -1197,12 +1202,12 @@ function PostCard({
         </TouchableOpacity>
         <View style={styles.postUserInfo}>
           <TouchableOpacity onPress={() => onOpenProfile(post.user)} activeOpacity={0.75}>
-            <Text style={[styles.username, { color: "#262626" }]}>
+            <Text style={[styles.username, { color: ui.text }]}>
               {post.user || "you"}
             </Text>
           </TouchableOpacity>
           {!!post.location && (
-            <Text style={[styles.location, { color: "#262626" }]}>
+            <Text style={[styles.location, { color: ui.text }]}>
               {post.location}
             </Text>
           )}
@@ -1227,7 +1232,7 @@ function PostCard({
           right: 0,
           height: mediaHeight,
           overflow: "hidden",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: ui.background,
         }}
       >
         {post.mediaItems?.length > 1 ? (
@@ -1332,7 +1337,7 @@ function PostCard({
             style={{
               textAlign: "center",
               paddingVertical: 5,
-              color: "#8E8E8E",
+              color: ui.muted,
               fontSize: 12,
             }}
           >
@@ -1353,7 +1358,7 @@ function PostCard({
           left: 0,
           right: 0,
           zIndex: 30,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: ui.background,
           paddingBottom: 10,
           paddingTop: 6,
         }}
@@ -1382,24 +1387,24 @@ function PostCard({
           </TouchableOpacity>
         </View>
 
-        <Text style={[styles.likes, { color: "#262626" }]}>
+        <Text style={[styles.likes, { color: ui.text }]}>
           {likeCount.toLocaleString()} likes
         </Text>
         {!!post.caption && (
-          <Text style={[styles.caption, { color: "#262626" }]}>
-            <Text style={[styles.username, { color: "#262626" }]}>
+          <Text style={[styles.caption, { color: ui.text }]}>
+            <Text style={[styles.username, { color: ui.text }]}>
               {post.user || "you"}{" "}
             </Text>
             {post.caption}
           </Text>
         )}
         <TouchableOpacity onPress={openComments}>
-          <Text style={[styles.comments, { color: "#262626" }]}>
+          <Text style={[styles.comments, { color: ui.text }]}>
             View all comments
           </Text>
         </TouchableOpacity>
         {!!post.createdAt && (
-          <Text style={[styles.time, { color: "#262626" }]}>
+          <Text style={[styles.time, { color: ui.text }]}>
             {formatPostTime(post.createdAt)}
           </Text>
         )}
@@ -1424,11 +1429,11 @@ function PostCard({
           >
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: ui.background,
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
                 borderTopWidth: 1,
-                borderColor: "#DBDBDB",
+                borderColor: ui.border,
                 paddingHorizontal: 18,
                 paddingTop: 10,
                 paddingBottom: 18,
@@ -1455,7 +1460,7 @@ function PostCard({
               >
                 <View>
                   <Text
-                    style={{ fontSize: 18, fontWeight: "800", color: "#262626" }}
+                    style={{ fontSize: 18, fontWeight: "800", color: ui.text }}
                   >
                     Comments
                   </Text>
@@ -1470,18 +1475,18 @@ function PostCard({
                     width: 32,
                     height: 32,
                     borderRadius: 16,
-                    backgroundColor: "#F5F5F5",
+                    backgroundColor: ui.surface,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 21, color: "#262626", lineHeight: 24 }}>×</Text>
+                  <Text style={{ fontSize: 21, color: ui.text, lineHeight: 24 }}>×</Text>
                 </TouchableOpacity>
               </View>
 
               <ScrollView style={{ flexGrow: 0, maxHeight: 360 }}>
                 {comments.length === 0 ? (
-                  <Text style={{ color: "#8E8E8E", paddingVertical: 12 }}>
+                  <Text style={{ color: ui.muted, paddingVertical: 12 }}>
                     No comments yet.
                   </Text>
                 ) : (
@@ -1490,7 +1495,7 @@ function PostCard({
                       key={String(comment.id)}
                       style={{ paddingVertical: 8 }}
                     >
-                      <Text style={{ color: "#262626" }}>
+                      <Text style={{ color: ui.text }}>
                         <Text
                           onPress={() => onOpenProfile(comment.username)}
                           style={{ fontWeight: "600" }}
@@ -1526,7 +1531,7 @@ function PostCard({
                         >
                           <Text
                             style={{
-                              color: "#262626",
+                              color: ui.text,
                               fontSize: 12,
                               fontWeight: "800",
                             }}
@@ -1556,12 +1561,12 @@ function PostCard({
                   style={{
                     flex: 1,
                     borderWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: ui.border,
                     borderRadius: 22,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: ui.background,
                     paddingHorizontal: 15,
                     paddingVertical: 10,
-                    color: "#262626",
+                    color: ui.text,
                     fontSize: 13,
                   }}
                 />
@@ -2243,6 +2248,15 @@ const VIDEO_FILTER_PREVIEW_STYLES = [
 ];
 
 export default function App() {
+  const isDarkMode = useColorScheme() === "dark";
+  const uiColors = {
+    background: isDarkMode ? "#090611" : "#FFFFFF",
+    surface: isDarkMode ? "#17121F" : "#F5F5F5",
+    text: isDarkMode ? "#F5F5F5" : "#262626",
+    muted: isDarkMode ? "#A8A8A8" : "#737373",
+    border: isDarkMode ? "#30283A" : "#DBDBDB",
+    accent: "#8B5CF6",
+  };
   // BHUMI_CRASH_DISPLAY
   React.useEffect(() => {
     let active = true;
@@ -2644,7 +2658,7 @@ export default function App() {
     return scoreB - scoreA;
   });
   const chatThemeColors = ({
-    royal: { bg: "#FFFFFF", mine: "#EADFFF", other: "#F1F1F1", accent: "#8B5CF6" },
+    royal: { bg: uiColors.background, mine: isDarkMode ? "#3A2857" : "#EADFFF", other: uiColors.surface, accent: "#8B5CF6" },
     midnight: { bg: "#080B12", mine: "#253044", other: "#151B27", accent: "#8FA8D8" },
     ocean: { bg: "#071521", mine: "#12415A", other: "#102A3A", accent: "#61C5E8" },
     rose: { bg: "#1B0B16", mine: "#63304A", other: "#321A29", accent: "#F0A0C0" },
@@ -2700,7 +2714,7 @@ export default function App() {
     candy: { bg: "#241029", mine: "#7A3D83", other: "#4B2B55", accent: "#FFA8EA" },
     sports: { bg: "#101820", mine: "#34566D", other: "#223D50", accent: "#A5E1FF" },
     minimal: { bg: "#12151A", mine: "#3A424D", other: "#252C35", accent: "#D1D8E0" },
-  })[chatPreferences.theme] || { bg: "#FFFFFF", mine: "#EADFFF", other: "#F1F1F1", accent: "#8B5CF6" };
+  })[chatPreferences.theme] || { bg: uiColors.background, mine: isDarkMode ? "#3A2857" : "#EADFFF", other: uiColors.surface, accent: "#8B5CF6" };
   const [directMessages, setDirectMessages] = React.useState([]);
   const [newChatUsername, setNewChatUsername] = React.useState("");
   const [chatDraft, setChatDraft] = React.useState("");
@@ -5057,11 +5071,11 @@ export default function App() {
     <View style={[styles.header, { justifyContent: "space-between", gap: 8, position: "relative" }]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 7, flex: 1 }}>
         <Image source={require("./assets/bhumi-social-ai-logo.jpg")} style={{ width: 32, height: 32 }} resizeMode="contain" accessibilityLabel="Bhumi Social AI logo" />
-        <Text style={styles.brand} numberOfLines={1}>Bhumi Social AI</Text>
+        <Text style={[styles.brand, { color: uiColors.text }]} numberOfLines={1}>Bhumi Social AI</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 17 }}>
         <TouchableOpacity onPress={() => setHeaderCreateMenuOpen((value) => !value)} accessibilityLabel="Create menu" style={{ padding: 3 }}>
-          <Ionicons name="add-circle-outline" size={27} color="#262626" />
+          <Ionicons name="add-circle-outline" size={27} color={uiColors.text} />
         </TouchableOpacity>
         <TouchableOpacity onPress={openNotifications} accessibilityLabel="Notifications" style={{ position: "relative", padding: 3 }}>
           <Ionicons name="heart-outline" size={26} color="#262626" />
@@ -5305,7 +5319,7 @@ export default function App() {
     };
 
     return (
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={[styles.screen, { backgroundColor: uiColors.background }]}>
         <StatusBar style="dark" hidden={false} translucent={false} />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -7757,6 +7771,7 @@ export default function App() {
                         ? profile?.avatarUrl || post.avatarUrl
                         : post.avatarUrl,
                   }}
+                  isDarkMode={isDarkMode}
                   authSession={authSession}
                   onOpenProfile={(username) => {
                     if (username && String(username).toLowerCase() !== String(authSession?.username || "").toLowerCase()) openUserProfile(username);
@@ -7807,7 +7822,7 @@ export default function App() {
         >
           <Text
             style={{
-              color: "#262626",
+              color: uiColors.text,
               fontSize: 26,
               fontWeight: "800",
               marginBottom: 16,
@@ -7819,7 +7834,7 @@ export default function App() {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              backgroundColor: "#F5F5F5",
+              backgroundColor: uiColors.surface,
               borderRadius: 12,
               paddingHorizontal: 14,
               marginBottom: 18,
@@ -7840,7 +7855,7 @@ export default function App() {
                 flex: 1,
                 paddingVertical: 14,
                 paddingHorizontal: 10,
-                color: "#262626",
+                color: uiColors.text,
                 fontSize: 15,
               }}
             />
@@ -7855,7 +7870,7 @@ export default function App() {
           </View>
           {searchQuery.trim().length < 2 ? (
             <View style={{ paddingTop: 8 }}>
-              <Text style={{ color: "#262626", fontSize: 18, fontWeight: "800", marginBottom: 12 }}>Explore</Text>
+              <Text style={{ color: uiColors.text, fontSize: 18, fontWeight: "800", marginBottom: 12 }}>Explore</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 3 }}>
                 {groupPostItems(feedPosts).slice(0, 18).map((post, index) => {
                   const media = post.mediaItems?.[0] || post;
@@ -7863,17 +7878,17 @@ export default function App() {
                   return (
                     <TouchableOpacity key={post.groupId || post.id || `explore-${index}`} activeOpacity={0.88}
                       onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(post); }}
-                      style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: "#EFEFEF", overflow: "hidden" }}>
+                      style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: uiColors.surface, overflow: "hidden" }}>
                       {uri ? <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> :
                         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="image-outline" size={26} color="#0095F6" /></View>}
                     </TouchableOpacity>
                   );
                 })}
               </View>
-              {!feedPosts.length ? <Text style={{ color: "#737373", textAlign: "center", paddingVertical: 20 }}>Posts from the community will appear here.</Text> : null}
+              {!feedPosts.length ? <Text style={{ color: uiColors.muted, textAlign: "center", paddingVertical: 20 }}>Posts from the community will appear here.</Text> : null}
             </View>
           ) : searchLoading ? (
-            <Text style={{ color: "#737373", paddingVertical: 12 }}>
+            <Text style={{ color: uiColors.muted, paddingVertical: 12 }}>
               Searching...
             </Text>
           ) : searchError ? (
@@ -7881,7 +7896,7 @@ export default function App() {
               {searchError}
             </Text>
           ) : searchResults.length === 0 ? (
-            <Text style={{ color: "#737373", paddingVertical: 12 }}>
+            <Text style={{ color: uiColors.muted, paddingVertical: 12 }}>
               No users found.
             </Text>
           ) : (
@@ -7934,7 +7949,7 @@ export default function App() {
                     >
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontSize: 20,
                           fontWeight: "700",
                         }}
@@ -7948,7 +7963,7 @@ export default function App() {
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontWeight: "700",
                         fontSize: 15,
                       }}
@@ -7956,7 +7971,7 @@ export default function App() {
                       {item.displayName || item.username}
                     </Text>
                     <Text
-                      style={{ color: "#737373", fontSize: 13, marginTop: 3 }}
+                      style={{ color: uiColors.muted, fontSize: 13, marginTop: 3 }}
                     >
                       @{item.username}
                     </Text>
@@ -8073,7 +8088,7 @@ export default function App() {
           contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         >
           {!profile ? (
-            <Text style={{ color: "#737373", textAlign: "center", padding: 24 }}>
+            <Text style={{ color: uiColors.muted, textAlign: "center", padding: 24 }}>
               
             </Text>
           ) : (
@@ -8143,7 +8158,7 @@ export default function App() {
                       >
                         <Text
                           style={{
-                            color: "#262626",
+                            color: uiColors.text,
                             fontSize: 32,
                             fontWeight: "700",
                           }}
@@ -8155,7 +8170,7 @@ export default function App() {
                   </View>
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 12,
                       textAlign: "center",
                       marginTop: 5,
@@ -8168,7 +8183,7 @@ export default function App() {
                 <View style={{ flex: 1, marginLeft: 16 }}>
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 21,
                       fontWeight: "800",
                     }}
@@ -8176,7 +8191,7 @@ export default function App() {
                     {profile.displayName || "you"}
                   </Text>
                   <Text
-                    style={{ color: "#737373", marginTop: 5, fontSize: 13 }}
+                    style={{ color: uiColors.muted, marginTop: 5, fontSize: 13 }}
                   >
                     @{profile.username || "you"}
                   </Text>
@@ -8190,14 +8205,14 @@ export default function App() {
                     <View style={{ alignItems: "center" }}>
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontWeight: "900",
                           fontSize: 18,
                         }}
                       >
                         {profile.postsCount ?? 0}
                       </Text>
-                      <Text style={{ color: "#737373", fontSize: 11 }}>
+                      <Text style={{ color: uiColors.muted, fontSize: 11 }}>
                         Posts
                       </Text>
                     </View>
@@ -8207,14 +8222,14 @@ export default function App() {
                     >
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontWeight: "900",
                           fontSize: 18,
                         }}
                       >
                         {profile.followersCount ?? 0}
                       </Text>
-                      <Text style={{ color: "#737373", fontSize: 11 }}>
+                      <Text style={{ color: uiColors.muted, fontSize: 11 }}>
                         Followers
                       </Text>
                     </TouchableOpacity>
@@ -8224,14 +8239,14 @@ export default function App() {
                     >
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontWeight: "900",
                           fontSize: 18,
                         }}
                       >
                         {profile.followingCount ?? 0}
                       </Text>
-                      <Text style={{ color: "#737373", fontSize: 11 }}>
+                      <Text style={{ color: uiColors.muted, fontSize: 11 }}>
                         Following
                       </Text>
                     </TouchableOpacity>
@@ -8245,13 +8260,13 @@ export default function App() {
                     marginBottom: 18,
                     padding: 12,
                     borderBottomWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: uiColors.border,
                     borderRadius: 0,
                   }}
                 >
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 15,
                       fontWeight: "800",
                       marginBottom: 10,
@@ -8288,7 +8303,7 @@ export default function App() {
                             paddingVertical: 10,
                             paddingHorizontal: 14,
                             borderRadius: 20,
-                            backgroundColor: "#F5F5F5",
+                            backgroundColor: uiColors.surface,
                             flexDirection: "row",
                             alignItems: "center",
                             gap: 5,
@@ -8299,7 +8314,7 @@ export default function App() {
                             size={18}
                             color="#0095F6"
                           />
-                          <Text style={{ color: "#262626", fontWeight: "700" }}>
+                          <Text style={{ color: uiColors.text, fontWeight: "700" }}>
                             Add Status
                           </Text>
                         </TouchableOpacity>
@@ -8312,7 +8327,7 @@ export default function App() {
               {!!profile.bio && (
                 <Text
                   style={{
-                    color: "#262626",
+                    color: uiColors.text,
                     marginBottom: 20,
                     lineHeight: 23,
                     fontSize: 14,
@@ -8323,55 +8338,55 @@ export default function App() {
               )}
 
               {profile.accountType === "business" && profile.businessProfile && (
-                <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 14, padding: 15, marginBottom: 18 }}>
+                <View style={{ backgroundColor: uiColors.background, borderWidth: 1, borderColor: uiColors.border, borderRadius: 14, padding: 15, marginBottom: 18 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 9 }}>
                     <Ionicons name="business" size={20} color="#0095F6" />
                     <Text style={{ color: "#8B5CF6", fontWeight: "900", fontSize: 16, marginLeft: 8 }}>
                       {profile.businessProfile.businessName || "Business"}
                     </Text>
-                    <View style={{ marginLeft: 8, borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 20, paddingHorizontal: 7, paddingVertical: 2 }}>
+                    <View style={{ marginLeft: 8, borderWidth: 1, borderColor: uiColors.border, borderRadius: 20, paddingHorizontal: 7, paddingVertical: 2 }}>
                       <Text style={{ color: "#8B5CF6", fontSize: 9, fontWeight: "800" }}>BUSINESS</Text>
                     </View>
                   </View>
-                  {!!profile.businessProfile.category && <Text style={{ color: "#737373", fontSize: 12, marginBottom: 6 }}>{profile.businessProfile.category}</Text>}
-                  {!!profile.businessProfile.description && <Text style={{ color: "#262626", fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{profile.businessProfile.description}</Text>}
+                  {!!profile.businessProfile.category && <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 6 }}>{profile.businessProfile.category}</Text>}
+                  {!!profile.businessProfile.description && <Text style={{ color: uiColors.text, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{profile.businessProfile.description}</Text>}
                   {!!(profile.businessProfile.area || profile.businessProfile.city || profile.businessProfile.state) && (
                     <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
                       <Ionicons name="location" size={15} color="#0095F6" />
-                      <Text style={{ color: "#737373", fontSize: 12, marginLeft: 6 }}>
+                      <Text style={{ color: uiColors.muted, fontSize: 12, marginLeft: 6 }}>
                         {[profile.businessProfile.area, profile.businessProfile.city, profile.businessProfile.state, profile.businessProfile.pincode].filter(Boolean).join(", ")}
                       </Text>
                     </View>
                   )}
-                  {!!profile.businessProfile.serviceAreas && <Text style={{ color: "#737373", fontSize: 12, marginBottom: 5 }}>Serving: {profile.businessProfile.serviceAreas}</Text>}
-                  {!!profile.businessProfile.serviceRadiusKm && <Text style={{ color: "#737373", fontSize: 12, marginBottom: 5 }}>Service radius: {profile.businessProfile.serviceRadiusKm} km</Text>}
-                  {!!profile.businessProfile.address && <Text style={{ color: "#737373", fontSize: 12, marginBottom: 5 }}>Address: {profile.businessProfile.address}</Text>}
-                  {!!profile.businessProfile.openingHours && <Text style={{ color: "#737373", fontSize: 12 }}>Hours: {profile.businessProfile.openingHours}</Text>}
-                  {!!profile.businessProfile.phone && <Text style={{ color: "#737373", fontSize: 12, marginTop: 6 }}>Phone: {profile.businessProfile.phone}</Text>}
-                  {!!profile.businessProfile.whatsapp && <Text style={{ color: "#737373", fontSize: 12, marginTop: 3 }}>WhatsApp: {profile.businessProfile.whatsapp}</Text>}
+                  {!!profile.businessProfile.serviceAreas && <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 5 }}>Serving: {profile.businessProfile.serviceAreas}</Text>}
+                  {!!profile.businessProfile.serviceRadiusKm && <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 5 }}>Service radius: {profile.businessProfile.serviceRadiusKm} km</Text>}
+                  {!!profile.businessProfile.address && <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 5 }}>Address: {profile.businessProfile.address}</Text>}
+                  {!!profile.businessProfile.openingHours && <Text style={{ color: uiColors.muted, fontSize: 12 }}>Hours: {profile.businessProfile.openingHours}</Text>}
+                  {!!profile.businessProfile.phone && <Text style={{ color: uiColors.muted, fontSize: 12, marginTop: 6 }}>Phone: {profile.businessProfile.phone}</Text>}
+                  {!!profile.businessProfile.whatsapp && <Text style={{ color: uiColors.muted, fontSize: 12, marginTop: 3 }}>WhatsApp: {profile.businessProfile.whatsapp}</Text>}
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 9 }}>
                     {!!profile.businessProfile.phone && (
-                      <TouchableOpacity onPress={() => Linking.openURL("tel:" + profile.businessProfile.phone.replace(/[^0-9+]/g, ""))} style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
+                      <TouchableOpacity onPress={() => Linking.openURL("tel:" + profile.businessProfile.phone.replace(/[^0-9+]/g, ""))} style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: uiColors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
                         <Ionicons name="call" size={14} color="#0095F6" />
-                        <Text style={{ color: "#262626", fontSize: 11, marginLeft: 5 }}>Call</Text>
+                        <Text style={{ color: uiColors.text, fontSize: 11, marginLeft: 5 }}>Call</Text>
                       </TouchableOpacity>
                     )}
                     {!!profile.businessProfile.whatsapp && (
-                      <TouchableOpacity onPress={() => Linking.openURL("https://wa.me/" + profile.businessProfile.whatsapp.replace(/[^0-9]/g, ""))} style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
+                      <TouchableOpacity onPress={() => Linking.openURL("https://wa.me/" + profile.businessProfile.whatsapp.replace(/[^0-9]/g, ""))} style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: uiColors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
                         <Ionicons name="logo-whatsapp" size={14} color="#0095F6" />
-                        <Text style={{ color: "#262626", fontSize: 11, marginLeft: 5 }}>WhatsApp</Text>
+                        <Text style={{ color: uiColors.text, fontSize: 11, marginLeft: 5 }}>WhatsApp</Text>
                       </TouchableOpacity>
                     )}
                     {!!profile.businessProfile.email && (
-                      <TouchableOpacity onPress={() => Linking.openURL("mailto:" + profile.businessProfile.email)} style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
+                      <TouchableOpacity onPress={() => Linking.openURL("mailto:" + profile.businessProfile.email)} style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: uiColors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
                         <Ionicons name="mail" size={14} color="#0095F6" />
-                        <Text style={{ color: "#262626", fontSize: 11, marginLeft: 5 }}>Email</Text>
+                        <Text style={{ color: uiColors.text, fontSize: 11, marginLeft: 5 }}>Email</Text>
                       </TouchableOpacity>
                     )}
                     {!!profile.businessProfile.website && (
-                      <TouchableOpacity onPress={() => Linking.openURL(/^https?:\/\//i.test(profile.businessProfile.website) ? profile.businessProfile.website : "https://" + profile.businessProfile.website)} style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#DBDBDB", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
+                      <TouchableOpacity onPress={() => Linking.openURL(/^https?:\/\//i.test(profile.businessProfile.website) ? profile.businessProfile.website : "https://" + profile.businessProfile.website)} style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: uiColors.border, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, flexDirection: "row", alignItems: "center" }}>
                         <Ionicons name="globe-outline" size={14} color="#0095F6" />
-                        <Text style={{ color: "#262626", fontSize: 11, marginLeft: 5 }}>Website</Text>
+                        <Text style={{ color: uiColors.text, fontSize: 11, marginLeft: 5 }}>Website</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -8380,8 +8395,8 @@ export default function App() {
                       <Text style={{ color: "#8B5CF6", fontWeight: "900", marginBottom: 6 }}>Products & Services</Text>
                       {profile.businessCatalog.slice(0, 5).map((item) => (
                         <View key={item.id} style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: "#303030" }}>
-                          <Text style={{ color: "#262626", fontWeight: "700" }}>{item.title} {item.price ? "· " + item.price : ""}</Text>
-                          {!!item.description && <Text numberOfLines={2} style={{ color: "#737373", fontSize: 11, marginTop: 2 }}>{item.description}</Text>}
+                          <Text style={{ color: uiColors.text, fontWeight: "700" }}>{item.title} {item.price ? "· " + item.price : ""}</Text>
+                          {!!item.description && <Text numberOfLines={2} style={{ color: uiColors.muted, fontSize: 11, marginTop: 2 }}>{item.description}</Text>}
                         </View>
                       ))}
                     </View>
@@ -8391,7 +8406,7 @@ export default function App() {
 
               {profileEditing ? (
                 <View>
-                  <Text style={{ color: "#262626", marginBottom: 5 }}>
+                  <Text style={{ color: uiColors.text, marginBottom: 5 }}>
                     Display Name
                   </Text>
                   <TextInput
@@ -8403,20 +8418,20 @@ export default function App() {
                     placeholder="Display Name"
                     style={{
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       borderRadius: 12,
                       padding: 11,
-                      color: "#262626",
+                      color: uiColors.text,
                       marginBottom: 12,
                     }}
                   />
-                  <Text style={{ color: "#737373", marginBottom: 5 }}>
+                  <Text style={{ color: uiColors.muted, marginBottom: 5 }}>
                     Username (स्थायी)
                   </Text>
-                  <Text style={{ color: "#737373", paddingVertical: 10 }}>
+                  <Text style={{ color: uiColors.muted, paddingVertical: 10 }}>
                     @{profile.username || "you"}
                   </Text>
-                  <Text style={{ color: "#737373", marginBottom: 5 }}>Bio</Text>
+                  <Text style={{ color: uiColors.muted, marginBottom: 5 }}>Bio</Text>
                   <TextInput
                     value={profileDraft.bio}
                     onChangeText={(v) =>
@@ -8427,11 +8442,11 @@ export default function App() {
                     placeholder="Write about yourself"
                     style={{
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       borderRadius: 8,
                       padding: 11,
                       minHeight: 80,
-                      color: "#262626",
+                      color: uiColors.text,
                       marginBottom: 12,
                       textAlignVertical: "top",
                     }}
@@ -8464,7 +8479,7 @@ export default function App() {
                       }}
                       style={{ padding: 12 }}
                     >
-                      <Text style={{ color: "#737373" }}>Back</Text>
+                      <Text style={{ color: uiColors.muted }}>Back</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -8497,16 +8512,16 @@ export default function App() {
                     onPress={() => Share.share({ message: `Follow @${profile.username || authSession?.username || "me"} on Bhumi Social AI.` })}
                     style={{
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       borderRadius: 14,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                       paddingVertical: 13,
                       paddingHorizontal: 18,
                       marginRight: 8,
                       marginBottom: 8,
                     }}
                   >
-                    <Text style={{ color: "#262626", fontWeight: "800" }}>Share Profile</Text>
+                    <Text style={{ color: uiColors.text, fontWeight: "800" }}>Share Profile</Text>
                   </TouchableOpacity>
                   {!!profile.avatarUrl && (
                     <TouchableOpacity
@@ -8544,9 +8559,9 @@ export default function App() {
                   marginBottom: 16,
                   padding: 15,
                   borderWidth: 1,
-                  borderColor: "#DBDBDB",
+                  borderColor: uiColors.border,
                   borderRadius: 17,
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: uiColors.background,
                 }}
               >
                 <View
@@ -8559,7 +8574,7 @@ export default function App() {
                 >
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontWeight: "800",
                       fontSize: 17,
                     }}
@@ -8570,13 +8585,13 @@ export default function App() {
                     onPress={refreshFollowRequests}
                     disabled={followRequestsBusy}
                   >
-                    <Text style={{ color: "#262626", fontWeight: "700" }}>
+                    <Text style={{ color: uiColors.text, fontWeight: "700" }}>
                       {followRequestsBusy ? "" : "Refresh"}
                     </Text>
                   </TouchableOpacity>
                 </View>
                 {followRequests.length === 0 ? (
-                  <Text style={{ color: "#737373", paddingVertical: 8 }}>
+                  <Text style={{ color: uiColors.muted, paddingVertical: 8 }}>
                     अभी कोई pending follow request नहीं है।
                   </Text>
                 ) : (
@@ -8592,10 +8607,10 @@ export default function App() {
                       }}
                     >
                       <View style={{ flex: 1 }}>
-                        <Text style={{ color: "#262626", fontWeight: "800" }}>
+                        <Text style={{ color: uiColors.text, fontWeight: "800" }}>
                           {request.displayName || request.username}
                         </Text>
-                        <Text style={{ color: "#737373", fontSize: 12 }}>
+                        <Text style={{ color: uiColors.muted, fontSize: 12 }}>
                           @{request.username}
                         </Text>
                       </View>
@@ -8622,13 +8637,13 @@ export default function App() {
                           resolveFollowRequest(request.id, "reject")
                         }
                         style={{
-                          backgroundColor: "#F5F5F5",
+                          backgroundColor: uiColors.surface,
                           paddingHorizontal: 13,
                           paddingVertical: 9,
                           borderRadius: 10,
                         }}
                       >
-                        <Text style={{ color: "#262626", fontWeight: "700" }}>
+                        <Text style={{ color: uiColors.text, fontWeight: "700" }}>
                           Reject
                         </Text>
                       </TouchableOpacity>
@@ -8647,7 +8662,7 @@ export default function App() {
                 }}
               >
                 <Text
-                  style={{ color: "#262626", fontWeight: "800", fontSize: 19 }}
+                  style={{ color: uiColors.text, fontWeight: "800", fontSize: 19 }}
                 >
                   Profile Settings
                 </Text>
@@ -8659,16 +8674,16 @@ export default function App() {
                     width: 42,
                     height: 42,
                     borderRadius: 13,
-                    backgroundColor: "#F5F5F5",
+                    backgroundColor: uiColors.surface,
                     borderWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: uiColors.border,
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 23,
                       fontWeight: "800",
                     }}
@@ -8680,12 +8695,12 @@ export default function App() {
               {privacySettings.accountType === "business" && (
               <TouchableOpacity
                 onPress={() => { setBusinessDirectoryResults([]); setBusinessDirectoryOpen(true); }}
-                style={{ marginBottom: 13, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: "#DBDBDB", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center" }}
+                style={{ marginBottom: 13, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: uiColors.border, backgroundColor: uiColors.background, flexDirection: "row", alignItems: "center" }}
               >
                 <Ionicons name="storefront" size={23} color="#0095F6" />
                 <View style={{ marginLeft: 11, flex: 1 }}>
-                  <Text style={{ color: "#262626", fontWeight: "800" }}>Area-wise Business Directory</Text>
-                  <Text style={{ color: "#737373", fontSize: 11, marginTop: 3 }}>Discover local brands, shops and services</Text>
+                  <Text style={{ color: uiColors.text, fontWeight: "800" }}>Area-wise Business Directory</Text>
+                  <Text style={{ color: uiColors.muted, fontSize: 11, marginTop: 3 }}>Discover local brands, shops and services</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color="#0095F6" />
               </TouchableOpacity>
@@ -8694,12 +8709,12 @@ export default function App() {
                 <View
                   style={{
                     borderWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: uiColors.border,
                     borderRadius: 16,
                     paddingHorizontal: 15,
                     paddingVertical: 15,
                     marginBottom: 12,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: uiColors.background,
                   }}
                 >
                   <View
@@ -8712,7 +8727,7 @@ export default function App() {
                     <View style={{ flex: 1, paddingRight: 12 }}>
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontWeight: "700",
                           fontSize: 15,
                         }}
@@ -8720,7 +8735,7 @@ export default function App() {
                         Notifications
                       </Text>
                       <Text
-                        style={{ color: "#737373", fontSize: 12, marginTop: 4 }}
+                        style={{ color: uiColors.muted, fontSize: 12, marginTop: 4 }}
                       >
                         {notificationsEnabled
                           ? "Preference enabled"
@@ -8741,20 +8756,20 @@ export default function App() {
                   disabled={notificationsBusy}
                   style={{
                     borderWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: uiColors.border,
                     borderRadius: 14,
                     padding: 14,
                     marginBottom: 11,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: uiColors.background,
                   }}
                 >
-                  <Text style={{ color: "#262626", fontWeight: "700" }}>
+                  <Text style={{ color: uiColors.text, fontWeight: "700" }}>
                     {notificationDetailsOpen
                       ? "Hide notification options"
                       : "Manage notification options"}
                   </Text>
                   <Text
-                    style={{ color: "#737373", fontSize: 12, marginTop: 4 }}
+                    style={{ color: uiColors.muted, fontSize: 12, marginTop: 4 }}
                   >
                     Likes, comments, follows, messages and system alerts
                   </Text>
@@ -8763,11 +8778,11 @@ export default function App() {
                   <View
                     style={{
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       borderRadius: 14,
                       padding: 14,
                       marginBottom: 12,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: uiColors.background,
                     }}
                   >
                     {[
@@ -8786,7 +8801,7 @@ export default function App() {
                           paddingVertical: 8,
                         }}
                       >
-                        <Text style={{ color: "#262626", fontWeight: "600" }}>
+                        <Text style={{ color: uiColors.text, fontWeight: "600" }}>
                           {item.label}
                         </Text>
                         <Switch
@@ -8833,16 +8848,16 @@ export default function App() {
                       paddingVertical: 15,
                       paddingHorizontal: 15,
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       borderRadius: 15,
                       marginBottom: 10,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: uiColors.background,
                       elevation: 1,
                     }}
                   >
                     <Text
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontWeight: "700",
                         fontSize: 15,
                       }}
@@ -8850,7 +8865,7 @@ export default function App() {
                       {item.title}
                     </Text>
                     <Text
-                      style={{ color: "#737373", fontSize: 11, marginTop: 4 }}
+                      style={{ color: uiColors.muted, fontSize: 11, marginTop: 4 }}
                     >
                       {item.subtitle}
                     </Text>
@@ -8867,9 +8882,9 @@ export default function App() {
                   paddingHorizontal: 15,
                   paddingVertical: 14,
                   borderRadius: 14,
-                  backgroundColor: "#F5F5F5",
+                  backgroundColor: uiColors.surface,
                   borderWidth: 1,
-                  borderColor: "#DBDBDB",
+                  borderColor: uiColors.border,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -8886,7 +8901,7 @@ export default function App() {
                   <View>
                     <Text
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontWeight: "800",
                         fontSize: 15,
                       }}
@@ -8894,7 +8909,7 @@ export default function App() {
                       Saved
                     </Text>
                     <Text
-                      style={{ color: "#737373", fontSize: 11, marginTop: 2 }}
+                      style={{ color: uiColors.muted, fontSize: 11, marginTop: 2 }}
                     >
                       Your saved posts and reels
                     </Text>
@@ -8912,7 +8927,7 @@ export default function App() {
                 }}
               >
                 <Text
-                  style={{ color: "#262626", fontSize: 19, fontWeight: "800" }}
+                  style={{ color: uiColors.text, fontSize: 19, fontWeight: "800" }}
                 >
                   Your Posts
                 </Text>
@@ -8946,13 +8961,13 @@ export default function App() {
                         style={{
                           width: "32.5%",
                           aspectRatio: 1,
-                          backgroundColor: "#F5F5F5",
+                          backgroundColor: uiColors.surface,
                           borderRadius: 11,
                           overflow: "hidden",
                           alignItems: "center",
                           justifyContent: "center",
                           borderWidth: 1,
-                          borderColor: "#DBDBDB",
+                          borderColor: uiColors.border,
                         }}
                       >
                         {media.uri &&
@@ -9044,10 +9059,10 @@ export default function App() {
                     alignItems: "center",
                     paddingVertical: 28,
                     paddingHorizontal: 18,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: uiColors.background,
                     borderRadius: 16,
                     borderWidth: 1,
-                    borderColor: "#DBDBDB",
+                    borderColor: uiColors.border,
                   }}
                 >
                   <View
@@ -9055,7 +9070,7 @@ export default function App() {
                       width: 58,
                       height: 58,
                       borderRadius: 20,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                       alignItems: "center",
                       justifyContent: "center",
                       marginBottom: 12,
@@ -9065,7 +9080,7 @@ export default function App() {
                   </View>
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 16,
                       fontWeight: "800",
                       marginBottom: 6,
@@ -9075,7 +9090,7 @@ export default function App() {
                   </Text>
                   <Text
                     style={{
-                      color: "#737373",
+                      color: uiColors.muted,
                       fontSize: 12,
                       textAlign: "center",
                       lineHeight: 18,
@@ -9113,7 +9128,7 @@ export default function App() {
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >
-          <Text style={{ color: "#737373" }}>{activeTab}</Text>
+          <Text style={{ color: uiColors.muted }}>{activeTab}</Text>
         </View>
       )}
 
@@ -9486,7 +9501,7 @@ export default function App() {
                             width: "100%",
                             alignItems: "center",
                             justifyContent: "center",
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: uiColors.background,
                           }}
                         >
                           <Text style={{ fontSize: 64 }}>
@@ -9528,7 +9543,7 @@ export default function App() {
                   width: "100%",
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: uiColors.background,
                 }}
               >
                 <Text style={{ fontSize: 64 }}>
@@ -9543,7 +9558,7 @@ export default function App() {
               marginHorizontal: 16,
               marginTop: 8,
               padding: 16,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: uiColors.background,
               borderRadius: 18,
               borderWidth: 1,
               borderColor: "#262626",
@@ -9560,7 +9575,7 @@ export default function App() {
             )}
             <Text
               style={{
-                color: "#737373",
+                color: uiColors.muted,
                 fontSize: 11,
                 fontWeight: "700",
                 marginTop: 12,
@@ -9624,13 +9639,13 @@ export default function App() {
             >
               Blocked Accounts
             </Text>
-            <Text style={{ color: "#737373", fontSize: 13, marginBottom: 16 }}>
+            <Text style={{ color: uiColors.muted, fontSize: 13, marginBottom: 16 }}>
               Accounts you have blocked cannot follow or contact you.
             </Text>
             {blockedAccountsLoading ? (
               <Text
                 style={{
-                  color: "#737373",
+                  color: uiColors.muted,
                   textAlign: "center",
                   paddingVertical: 28,
                 }}
@@ -9640,7 +9655,7 @@ export default function App() {
             ) : blockedAccounts.length === 0 ? (
               <Text
                 style={{
-                  color: "#737373",
+                  color: uiColors.muted,
                   textAlign: "center",
                   paddingVertical: 28,
                 }}
@@ -9683,7 +9698,7 @@ export default function App() {
                           height: 42,
                           borderRadius: 21,
                           marginRight: 11,
-                          backgroundColor: "#F5F5F5",
+                          backgroundColor: uiColors.surface,
                           alignItems: "center",
                           justifyContent: "center",
                         }}
@@ -9706,7 +9721,7 @@ export default function App() {
                         {item.displayName || item.username}
                       </Text>
                       <Text
-                        style={{ color: "#737373", fontSize: 12, marginTop: 2 }}
+                        style={{ color: uiColors.muted, fontSize: 12, marginTop: 2 }}
                       >
                         @{item.username}
                       </Text>
@@ -9788,13 +9803,13 @@ export default function App() {
             >
               Restricted Accounts
             </Text>
-            <Text style={{ color: "#737373", fontSize: 13, marginBottom: 16 }}>
+            <Text style={{ color: uiColors.muted, fontSize: 13, marginBottom: 16 }}>
               Manage people whose interactions with you are limited.
             </Text>
             {restrictedAccountsLoading ? (
               <Text
                 style={{
-                  color: "#737373",
+                  color: uiColors.muted,
                   textAlign: "center",
                   paddingVertical: 28,
                 }}
@@ -9804,7 +9819,7 @@ export default function App() {
             ) : restrictedAccounts.length === 0 ? (
               <Text
                 style={{
-                  color: "#737373",
+                  color: uiColors.muted,
                   textAlign: "center",
                   paddingVertical: 28,
                 }}
@@ -9847,7 +9862,7 @@ export default function App() {
                           height: 42,
                           borderRadius: 21,
                           marginRight: 11,
-                          backgroundColor: "#F5F5F5",
+                          backgroundColor: uiColors.surface,
                           alignItems: "center",
                           justifyContent: "center",
                         }}
@@ -9870,7 +9885,7 @@ export default function App() {
                         {item.displayName || item.username}
                       </Text>
                       <Text
-                        style={{ color: "#737373", fontSize: 12, marginTop: 2 }}
+                        style={{ color: uiColors.muted, fontSize: 12, marginTop: 2 }}
                       >
                         @{item.username}
                       </Text>
@@ -9954,7 +9969,7 @@ export default function App() {
             >
               Privacy Settings
             </Text>
-            <Text style={{ color: "#737373", fontSize: 12, marginBottom: 12 }}>
+            <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 12 }}>
               Choose how people can view and interact with your account.
             </Text>
             <TouchableOpacity onPress={openSnapPrivacySettings} disabled={snapPrivacyBusy} style={{ flexDirection: "row", alignItems: "center", padding: 14, marginBottom: 14, borderRadius: 14, backgroundColor: "rgba(181,139,255,0.13)", borderWidth: 1, borderColor: "#7657A5" }}>
@@ -9988,7 +10003,7 @@ export default function App() {
               >
                 <View style={{ flex: 1, paddingRight: 12 }}>
                   <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.title}</Text>
-                  <Text style={{ color: "#737373", fontSize: 11, marginTop: 4 }}>{item.subtitle}</Text>
+                  <Text style={{ color: uiColors.muted, fontSize: 11, marginTop: 4 }}>{item.subtitle}</Text>
                 </View>
                 <Ionicons name={item.active ? "checkmark-circle" : "ellipse-outline"} size={23} color={item.active ? "#0095F6" : "#8C7C9E"} />
               </TouchableOpacity>
@@ -10021,7 +10036,7 @@ export default function App() {
                     {item.title}
                   </Text>
                   <Text
-                    style={{ color: "#737373", fontSize: 12, marginTop: 3 }}
+                    style={{ color: uiColors.muted, fontSize: 12, marginTop: 3 }}
                   >
                     {item.subtitle}
                   </Text>
@@ -10050,7 +10065,7 @@ export default function App() {
                 disabled={privacyBusy}
                 style={{ padding: 12, marginRight: 8 }}
               >
-                <Text style={{ color: "#737373" }}>Cancel</Text>
+                <Text style={{ color: uiColors.muted }}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={persistPrivacySettings}
@@ -10147,9 +10162,9 @@ export default function App() {
                   ["Likes", businessInsights.likes],
                   ["Comments", businessInsights.comments],
                 ].map(([label, value]) => (
-                  <View key={label} style={{ minWidth: "47%", flexGrow: 1, padding: 11, borderRadius: 12, backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#262626" }}>
+                  <View key={label} style={{ minWidth: "47%", flexGrow: 1, padding: 11, borderRadius: 12, backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#262626" }}>
                     <Text style={{ color: "#8B5CF6", fontSize: 18, fontWeight: "900" }}>{value}</Text>
-                    <Text style={{ color: "#737373", fontSize: 11 }}>{label}</Text>
+                    <Text style={{ color: uiColors.muted, fontSize: 11 }}>{label}</Text>
                   </View>
                 ))}
               </View>
@@ -10179,7 +10194,7 @@ export default function App() {
                     placeholderTextColor="#8E8E93"
                     multiline={key === "description" || key === "address" || key === "serviceAreas"}
                     keyboardType={key === "phone" || key === "whatsapp" || key === "pincode" || key === "serviceRadiusKm" ? "phone-pad" : "default"}
-                    style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 12, backgroundColor: "#FFFFFF", paddingHorizontal: 12, paddingVertical: 11, minHeight: key === "description" || key === "serviceAreas" ? 76 : 44, textAlignVertical: "top" }}
+                    style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 12, backgroundColor: uiColors.background, paddingHorizontal: 12, paddingVertical: 11, minHeight: key === "description" || key === "serviceAreas" ? 76 : 44, textAlignVertical: "top" }}
                   />
                 </View>
               ))}
@@ -10200,8 +10215,8 @@ export default function App() {
                   ["description", "Description", "Details, benefits and availability"],
                 ].map(([key, label, placeholder]) => (
                   <View key={key} style={{ marginBottom: 7 }}>
-                    <Text style={{ color: "#737373", fontSize: 11, marginBottom: 3 }}>{label}</Text>
-                    <TextInput value={catalogDraft[key]} onChangeText={(value) => setCatalogDraft((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" multiline={key === "description"} style={{ color: "#FFFFFF", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: key === "description" ? 60 : 40 }} />
+                    <Text style={{ color: uiColors.muted, fontSize: 11, marginBottom: 3 }}>{label}</Text>
+                    <TextInput value={catalogDraft[key]} onChangeText={(value) => setCatalogDraft((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" multiline={key === "description"} style={{ color: "#FFFFFF", backgroundColor: uiColors.background, borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: key === "description" ? 60 : 40 }} />
                   </View>
                 ))}
                 <TouchableOpacity onPress={addBusinessCatalogItem} style={{ backgroundColor: "#8B5CF6", borderRadius: 10, padding: 11, alignItems: "center" }}>
@@ -10211,7 +10226,7 @@ export default function App() {
                   <View key={item.id} style={{ flexDirection: "row", alignItems: "center", padding: 10, borderBottomWidth: 1, borderBottomColor: "#262626" }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.title}</Text>
-                      <Text style={{ color: "#737373", fontSize: 11 }}>{item.item_type} · {item.price || "Price on request"}</Text>
+                      <Text style={{ color: uiColors.muted, fontSize: 11 }}>{item.item_type} · {item.price || "Price on request"}</Text>
                     </View>
                     <TouchableOpacity onPress={() => removeBusinessCatalogItem(item.id)}><Ionicons name="trash-outline" size={18} color="#0095F6" /></TouchableOpacity>
                   </View>
@@ -10219,28 +10234,28 @@ export default function App() {
               </View>
               <View style={{ borderTopWidth: 1, borderTopColor: "#262626", paddingTop: 15, marginBottom: 15 }}>
                 <Text style={{ color: "#8B5CF6", fontSize: 16, fontWeight: "900", marginBottom: 8 }}>Customer Quick Replies</Text>
-                <TextInput value={quickReplyDraft.shortcut} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, shortcut: value }))} placeholder="Shortcut e.g. welcome" placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, marginBottom: 7 }} />
-                <TextInput value={quickReplyDraft.message} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, message: value }))} placeholder="Saved reply message..." placeholderTextColor="#8E8E93" multiline style={{ color: "#FFFFFF", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: 62, marginBottom: 7 }} />
-                <TouchableOpacity onPress={addBusinessQuickReply} style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#363636", borderRadius: 10, padding: 11, alignItems: "center" }}>
+                <TextInput value={quickReplyDraft.shortcut} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, shortcut: value }))} placeholder="Shortcut e.g. welcome" placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: uiColors.background, borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, marginBottom: 7 }} />
+                <TextInput value={quickReplyDraft.message} onChangeText={(value) => setQuickReplyDraft((old) => ({ ...old, message: value }))} placeholder="Saved reply message..." placeholderTextColor="#8E8E93" multiline style={{ color: "#FFFFFF", backgroundColor: uiColors.background, borderWidth: 1, borderColor: "#262626", borderRadius: 10, padding: 10, minHeight: 62, marginBottom: 7 }} />
+                <TouchableOpacity onPress={addBusinessQuickReply} style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#363636", borderRadius: 10, padding: 11, alignItems: "center" }}>
                   <Text style={{ color: "#8B5CF6", fontWeight: "900" }}>Save Quick Reply</Text>
                 </TouchableOpacity>
                 {businessQuickReplies.map((reply) => (
                   <View key={reply.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: "#262626" }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: "#8B5CF6", fontWeight: "800" }}>/{reply.shortcut}</Text>
-                      <Text numberOfLines={2} style={{ color: "#737373", fontSize: 11 }}>{reply.message}</Text>
+                      <Text numberOfLines={2} style={{ color: uiColors.muted, fontSize: 11 }}>{reply.message}</Text>
                     </View>
                     <TouchableOpacity onPress={() => removeBusinessQuickReply(reply.id)}><Ionicons name="trash-outline" size={18} color="#0095F6" /></TouchableOpacity>
                   </View>
                 ))}
               </View>
-              <View style={{ backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#363636", borderRadius: 14, padding: 12, marginTop: 2, marginBottom: 14 }}>
+              <View style={{ backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#363636", borderRadius: 14, padding: 12, marginTop: 2, marginBottom: 14 }}>
                 <Text style={{ color: "#8B5CF6", fontWeight: "800" }}>Area-wise Business Discovery</Text>
-                <Text style={{ color: "#737373", fontSize: 12, marginTop: 4 }}>Customers can discover your business by city, locality, category and service areas.</Text>
+                <Text style={{ color: uiColors.muted, fontSize: 12, marginTop: 4 }}>Customers can discover your business by city, locality, category and service areas.</Text>
               </View>
               <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingBottom: 20 }}>
                 <TouchableOpacity onPress={() => setBusinessProfileOpen(false)} disabled={businessProfileBusy} style={{ padding: 13, marginRight: 8 }}>
-                  <Text style={{ color: "#737373", fontWeight: "700" }}>Close</Text>
+                  <Text style={{ color: uiColors.muted, fontWeight: "700" }}>Close</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={persistBusinessProfile} disabled={businessProfileBusy} style={{ backgroundColor: "#8B5CF6", borderRadius: 12, paddingHorizontal: 18, paddingVertical: 13 }}>
                   <Text style={{ color: "#121212", fontWeight: "900" }}>{businessProfileBusy ? "Saving..." : "Save Business Profile"}</Text>
@@ -10257,7 +10272,7 @@ export default function App() {
           <View style={{ maxHeight: "90%", backgroundColor: "#000000", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: "#363636", padding: 17 }}>
             <ScrollView keyboardShouldPersistTaps="handled">
               <Text style={{ color: "#8B5CF6", fontSize: 20, fontWeight: "900", marginBottom: 5 }}>Local Business Directory</Text>
-              <Text style={{ color: "#737373", fontSize: 12, marginBottom: 13 }}>Search by city, area or business category</Text>
+              <Text style={{ color: uiColors.muted, fontSize: 12, marginBottom: 13 }}>Search by city, area or business category</Text>
               {[
                 ["city", "City", "e.g. Ahmedabad"],
                 ["area", "Area / Locality", "e.g. Navrangpura"],
@@ -10266,17 +10281,17 @@ export default function App() {
               ].map(([key, label, placeholder]) => (
                 <View key={key} style={{ marginBottom: 9 }}>
                   <Text style={{ color: "#D1D1D1", fontSize: 12, marginBottom: 4 }}>{label}</Text>
-                  <TextInput value={businessDirectoryFilters[key]} onChangeText={(value) => setBusinessDirectoryFilters((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#262626", borderRadius: 11, padding: 11 }} />
+                  <TextInput value={businessDirectoryFilters[key]} onChangeText={(value) => setBusinessDirectoryFilters((old) => ({ ...old, [key]: value }))} placeholder={placeholder} placeholderTextColor="#8E8E93" style={{ color: "#FFFFFF", backgroundColor: uiColors.background, borderWidth: 1, borderColor: "#262626", borderRadius: 11, padding: 11 }} />
                 </View>
               ))}
               <TouchableOpacity onPress={searchBusinessDirectory} disabled={businessDirectoryBusy} style={{ backgroundColor: "#8B5CF6", padding: 13, borderRadius: 12, alignItems: "center", marginVertical: 8 }}>
                 <Text style={{ color: "#121212", fontWeight: "900" }}>{businessDirectoryBusy ? "Searching..." : "Find Local Businesses"}</Text>
               </TouchableOpacity>
               {businessDirectoryResults.map((item) => (
-                <TouchableOpacity key={item.username} onPress={() => { setBusinessDirectoryOpen(false); openUserProfile(item.username); }} style={{ padding: 13, borderRadius: 13, borderWidth: 1, borderColor: "#262626", marginBottom: 8, backgroundColor: "#FFFFFF" }}>
+                <TouchableOpacity key={item.username} onPress={() => { setBusinessDirectoryOpen(false); openUserProfile(item.username); }} style={{ padding: 13, borderRadius: 13, borderWidth: 1, borderColor: "#262626", marginBottom: 8, backgroundColor: uiColors.background }}>
                   <Text style={{ color: "#FFFFFF", fontWeight: "800" }}>{item.businessName || item.username}</Text>
                   <Text style={{ color: "#8B5CF6", fontSize: 11, marginTop: 3 }}>{[item.category, item.area, item.city, item.state].filter(Boolean).join(" · ")}</Text>
-                  {!!item.description && <Text numberOfLines={2} style={{ color: "#737373", fontSize: 12, marginTop: 5 }}>{item.description}</Text>}
+                  {!!item.description && <Text numberOfLines={2} style={{ color: uiColors.muted, fontSize: 12, marginTop: 5 }}>{item.description}</Text>}
                 </TouchableOpacity>
               ))}
               {!businessDirectoryBusy && businessDirectoryResults.length === 0 && <Text style={{ color: "#8F819E", fontSize: 12, textAlign: "center", paddingVertical: 12 }}>Enter a city, area or category to discover businesses.</Text>}
@@ -10326,7 +10341,7 @@ export default function App() {
             <Text
               style={{
                 fontSize: 15,
-                color: "#737373",
+                color: uiColors.muted,
                 textAlign: "center",
                 lineHeight: 22,
                 marginBottom: 22,
@@ -10363,7 +10378,7 @@ export default function App() {
                 })
               }
               style={{
-                backgroundColor: "#F5F5F5",
+                backgroundColor: uiColors.surface,
                 paddingVertical: 13,
                 paddingHorizontal: 24,
                 borderRadius: 12,
@@ -10388,7 +10403,7 @@ export default function App() {
                 }}
               >
                 <Text
-                  style={{ color: "#737373", fontWeight: "600", fontSize: 15 }}
+                  style={{ color: uiColors.muted, fontWeight: "600", fontSize: 15 }}
                 >
                   Later
                 </Text>
@@ -10408,23 +10423,23 @@ export default function App() {
         <View style={{ flex: 1, backgroundColor: "rgba(5, 2, 12, 0.82)", justifyContent: "flex-end", paddingBottom: Platform.OS === "android" ? 38 : 0 }}>
           <View style={{ backgroundColor: "#000000", borderTopLeftRadius: 26, borderTopRightRadius: 26, borderWidth: 1, borderColor: "#262626", paddingHorizontal: 22, paddingTop: 26, paddingBottom: 30 }}>
             <View style={{ alignItems: "center", marginBottom: 20 }}>
-              <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center", marginBottom: 13 }}>
+              <View style={{ width: 62, height: 62, borderRadius: 20, backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center", marginBottom: 13 }}>
                 <Ionicons name="information-circle-outline" size={34} color="#0095F6" />
               </View>
               <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}>Bhumi Social AI</Text>
-              <Text style={{ color: "#737373", fontSize: 13, marginTop: 6 }}>Version {appConfig.expo?.version || "1.0.0"}</Text>
+              <Text style={{ color: uiColors.muted, fontSize: 13, marginTop: 6 }}>Version {appConfig.expo?.version || "1.0.0"}</Text>
             </View>
             <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/api/app-version"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#8B5CF6", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
               <Text style={{ color: "#121212", fontSize: 15, fontWeight: "800" }}>Check Updates</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/download"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
+            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Linking.openURL("https://bhumi-social-app-1.onrender.com/download"); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center", marginBottom: 11 }}>
               <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>Download App</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Share.share({ message: "Download Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download" }); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center" }}>
+            <TouchableOpacity onPress={() => { setAboutAppOpen(false); Share.share({ message: "Download Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download" }); }} style={{ minHeight: 50, borderRadius: 15, backgroundColor: uiColors.surface, borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center" }}>
               <Text style={{ color: "#8B5CF6", fontSize: 15, fontWeight: "700" }}>Share App</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setAboutAppOpen(false)} style={{ alignItems: "center", justifyContent: "center", paddingVertical: 16, marginTop: 5 }}>
-              <Text style={{ color: "#737373", fontSize: 14, fontWeight: "700" }}>Close</Text>
+              <Text style={{ color: uiColors.muted, fontSize: 14, fontWeight: "700" }}>Close</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -10468,7 +10483,7 @@ export default function App() {
               >
                 Account Settings
               </Text>
-              <Text style={{ color: "#737373", marginBottom: 18 }}>
+              <Text style={{ color: uiColors.muted, marginBottom: 18 }}>
                 Email and mobile number are optional.
               </Text>
               <Text
@@ -10524,7 +10539,7 @@ export default function App() {
                   onPress={() => setAccountSettingsOpen(false)}
                   style={{ padding: 13, marginRight: 8 }}
                 >
-                  <Text style={{ color: "#737373", fontWeight: "700" }}>
+                  <Text style={{ color: uiColors.muted, fontWeight: "700" }}>
                     Cancel
                   </Text>
                 </TouchableOpacity>
@@ -10689,7 +10704,7 @@ export default function App() {
                   disabled={passwordBusy}
                   style={{ padding: 12, marginRight: 8 }}
                 >
-                  <Text style={{ color: "#737373" }}>Cancel</Text>
+                  <Text style={{ color: uiColors.muted }}>Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={async () => {
@@ -10783,7 +10798,7 @@ export default function App() {
           keyboardVerticalOffset={0}
           style={{ flex: 1 }}
         >
-          <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF", paddingBottom: Platform.OS === "android" ? 6 : 0 }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: uiColors.background, paddingBottom: Platform.OS === "android" ? 6 : 0 }}>
             <View
               style={{
                 flexDirection: "row",
@@ -10791,7 +10806,7 @@ export default function App() {
                 paddingHorizontal: 16,
                 paddingTop: 16,
                 paddingBottom: 10,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: uiColors.background,
                 minHeight: 58,
               }}
             >
@@ -10828,7 +10843,7 @@ export default function App() {
                       width: 43,
                       height: 43,
                       borderRadius: 22,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                       alignItems: "center",
                       justifyContent: "center",
                       overflow: "hidden",
@@ -10860,7 +10875,7 @@ export default function App() {
                     ) : (
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontSize: 17,
                           fontWeight: "800",
                         }}
@@ -10875,7 +10890,7 @@ export default function App() {
                       style={{
                         fontSize: 17,
                         fontWeight: "800",
-                        color: "#262626",
+                        color: uiColors.text,
                       }}
                     >
                       {chatPreferences.name || messageConversations.find(
@@ -10927,7 +10942,7 @@ export default function App() {
                     <Text
                       numberOfLines={1}
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontSize: 23,
                         fontWeight: "900",
                         letterSpacing: -0.7,
@@ -10979,7 +10994,7 @@ export default function App() {
 
             {!selectedChatUser ? (
               <View
-                style={{ flex: 1, backgroundColor: "#FFFFFF", paddingTop: 8 }}
+                style={{ flex: 1, backgroundColor: uiColors.background, paddingTop: 8 }}
               >
                 {chatError ? (
                   <Text
@@ -11001,7 +11016,7 @@ export default function App() {
                     marginBottom: 8,
                     height: 44,
                     borderRadius: 24,
-                    backgroundColor: "#F5F5F5",
+                    backgroundColor: uiColors.surface,
                   }}
                 >
                   <Ionicons name="search" size={23} color="#262626" />
@@ -11015,7 +11030,7 @@ export default function App() {
                     style={{
                       flex: 1,
                       paddingHorizontal: 13,
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 16,
                     }}
                   />
@@ -11067,7 +11082,7 @@ export default function App() {
                         width: 68,
                         height: 68,
                         borderRadius: 34,
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: uiColors.background,
                         borderWidth: 2,
                         borderColor: ownNote ? "#0095F6" : "#DBDBDB",
                         alignItems: "center",
@@ -11098,9 +11113,9 @@ export default function App() {
                             paddingHorizontal: 7,
                             paddingVertical: 5,
                             borderRadius: 12,
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: uiColors.background,
                             borderWidth: 1,
-                            borderColor: "#DBDBDB",
+                            borderColor: uiColors.border,
                             alignItems: "center",
                             justifyContent: "center",
                             zIndex: 2,
@@ -11109,7 +11124,7 @@ export default function App() {
                           <Text
                             numberOfLines={2}
                             style={{
-                              color: "#262626",
+                              color: uiColors.text,
                               fontSize: 9,
                               textAlign: "center",
                             }}
@@ -11130,7 +11145,7 @@ export default function App() {
                           alignItems: "center",
                           justifyContent: "center",
                           borderWidth: 2,
-                          borderColor: "#DBDBDB",
+                          borderColor: uiColors.border,
                         }}
                       >
                         <Ionicons name="add" size={17} color="#262626" />
@@ -11138,7 +11153,7 @@ export default function App() {
                     </View>
                     <Text
                       numberOfLines={1}
-                      style={{ color: "#262626", fontSize: 12, marginTop: 7 }}
+                      style={{ color: uiColors.text, fontSize: 12, marginTop: 7 }}
                     >
                       Your note
                     </Text>
@@ -11154,7 +11169,7 @@ export default function App() {
                           width: 68,
                           height: 68,
                           borderRadius: 34,
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: uiColors.background,
                           borderWidth: 2,
                           borderColor: "#3797F0",
                           alignItems: "center",
@@ -11174,7 +11189,7 @@ export default function App() {
                         ) : (
                           <Text
                             style={{
-                              color: "#262626",
+                              color: uiColors.text,
                               fontSize: 25,
                               fontWeight: "800",
                             }}
@@ -11194,9 +11209,9 @@ export default function App() {
                             paddingHorizontal: 7,
                             paddingVertical: 5,
                             borderRadius: 12,
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: uiColors.background,
                             borderWidth: 1,
-                            borderColor: "#DBDBDB",
+                            borderColor: uiColors.border,
                             alignItems: "center",
                             justifyContent: "center",
                             zIndex: 2,
@@ -11205,7 +11220,7 @@ export default function App() {
                           <Text
                             numberOfLines={2}
                             style={{
-                              color: "#262626",
+                              color: uiColors.text,
                               fontSize: 9,
                               textAlign: "center",
                             }}
@@ -11216,7 +11231,7 @@ export default function App() {
                       </View>
                       <Text
                         numberOfLines={1}
-                        style={{ color: "#262626", fontSize: 12, marginTop: 7 }}
+                        style={{ color: uiColors.text, fontSize: 12, marginTop: 7 }}
                       >
                         {note.displayName || note.username}
                       </Text>
@@ -11272,12 +11287,12 @@ export default function App() {
                       marginBottom: 12,
                       padding: 16,
                       borderRadius: 16,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: uiColors.background,
                     }}
                   >
                     <Text
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontSize: 14,
                         fontWeight: "800",
                         marginBottom: 10,
@@ -11289,7 +11304,7 @@ export default function App() {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: uiColors.surface,
                         borderRadius: 22,
                         paddingHorizontal: 13,
                       }}
@@ -11311,7 +11326,7 @@ export default function App() {
                           flex: 1,
                           paddingHorizontal: 10,
                           paddingVertical: 12,
-                          color: "#262626",
+                          color: uiColors.text,
                         }}
                       />
                       {newChatUsername ? (
@@ -11327,7 +11342,7 @@ export default function App() {
                       ) : null}
                     </View>
                     {chatPeopleBusy ? (
-                      <Text style={{ color: "#737373", padding: 10 }}>
+                      <Text style={{ color: uiColors.muted, padding: 10 }}>
                         Searching people...
                       </Text>
                     ) : null}
@@ -11357,7 +11372,7 @@ export default function App() {
                             width: 42,
                             height: 42,
                             borderRadius: 22,
-                            backgroundColor: "#F5F5F5",
+                            backgroundColor: uiColors.surface,
                             alignItems: "center",
                             justifyContent: "center",
                             overflow: "hidden",
@@ -11378,7 +11393,7 @@ export default function App() {
                             />
                           ) : (
                             <Text
-                              style={{ color: "#262626", fontWeight: "800" }}
+                              style={{ color: uiColors.text, fontWeight: "800" }}
                             >
                               {String(person.username || "?")
                                 .slice(0, 1)
@@ -11387,10 +11402,10 @@ export default function App() {
                           )}
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={{ color: "#262626", fontWeight: "800" }}>
+                          <Text style={{ color: uiColors.text, fontWeight: "800" }}>
                             {person.displayName || person.username}
                           </Text>
-                          <Text style={{ color: "#737373", fontSize: 13 }}>
+                          <Text style={{ color: uiColors.muted, fontSize: 13 }}>
                             @{person.username}
                           </Text>
                         </View>
@@ -11402,7 +11417,7 @@ export default function App() {
                     chatPeopleResults.length === 0 ? (
                       <Text
                         style={{
-                          color: "#737373",
+                          color: uiColors.muted,
                           textAlign: "center",
                           padding: 12,
                         }}
@@ -11416,7 +11431,7 @@ export default function App() {
                 {chatBusy ? (
                   <Text
                     style={{
-                      color: "#737373",
+                      color: uiColors.muted,
                       paddingHorizontal: 20,
                       paddingVertical: 8,
                     }}
@@ -11485,7 +11500,7 @@ export default function App() {
                               width: 56,
                               height: 56,
                               borderRadius: 28,
-                              backgroundColor: "#F5F5F5",
+                              backgroundColor: uiColors.surface,
                               alignItems: "center",
                               justifyContent: "center",
                               overflow: "hidden",
@@ -11512,7 +11527,7 @@ export default function App() {
                             ) : (
                               <Text
                                 style={{
-                                  color: "#262626",
+                                  color: uiColors.text,
                                   fontSize: 22,
                                   fontWeight: "800",
                                 }}
@@ -11525,7 +11540,7 @@ export default function App() {
                             <Text
                               numberOfLines={1}
                               style={{
-                                color: "#262626",
+                                color: uiColors.text,
                                 fontSize: 15,
                                 fontWeight: "700",
                               }}
@@ -11537,7 +11552,7 @@ export default function App() {
                             <Text
                               numberOfLines={1}
                               style={{
-                                color: "#737373",
+                                color: uiColors.muted,
                                 marginTop: 3,
                                 fontSize: 12,
                               }}
@@ -11559,7 +11574,7 @@ export default function App() {
                           <View
                             style={{ alignItems: "flex-end", minWidth: 35 }}
                           >
-                            <Text style={{ color: "#737373", fontSize: 13 }}>
+                            <Text style={{ color: uiColors.muted, fontSize: 13 }}>
                               {conversation.lastMessageAt
                                 ? (() => {
                                     const date = new Date(
@@ -11597,7 +11612,7 @@ export default function App() {
                               >
                                 <Text
                                   style={{
-                                    color: "#262626",
+                                    color: uiColors.text,
                                     fontSize: 10,
                                     fontWeight: "800",
                                   }}
@@ -11615,7 +11630,7 @@ export default function App() {
                   messageConversations.length === 0 ? (
                     <Text
                       style={{
-                        color: "#737373",
+                        color: uiColors.muted,
                         textAlign: "center",
                         padding: 28,
                       }}
@@ -11647,7 +11662,7 @@ export default function App() {
                   {chatBusy && directMessages.length === 0 ? (
                     <Text
                       style={{
-                        color: "#737373",
+                        color: uiColors.muted,
                         textAlign: "center",
                         padding: 24,
                       }}
@@ -11675,7 +11690,7 @@ export default function App() {
                           <View style={{ width: 27, height: 27, borderRadius: 14, marginRight: 7, marginBottom: 2, backgroundColor: "transparent", borderWidth: 1, borderColor: chatThemeColors.accent, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                             {messageConversations.find((item) => String(item.username || "").toLowerCase() === selectedChatUser.toLowerCase())?.avatarUrl ? (
                               <Image source={{ uri: String(messageConversations.find((item) => String(item.username || "").toLowerCase() === selectedChatUser.toLowerCase()).avatarUrl).startsWith("http") ? messageConversations.find((item) => String(item.username || "").toLowerCase() === selectedChatUser.toLowerCase()).avatarUrl : "https://bhumi-social-app-1.onrender.com" + messageConversations.find((item) => String(item.username || "").toLowerCase() === selectedChatUser.toLowerCase()).avatarUrl }} style={{ width: 27, height: 27, borderRadius: 14 }} />
-                            ) : <Text style={{ color: "#262626", fontSize: 11, fontWeight: "800" }}>{String(selectedChatUser || "?").slice(0,1).toUpperCase()}</Text>}
+                            ) : <Text style={{ color: uiColors.text, fontSize: 11, fontWeight: "800" }}>{String(selectedChatUser || "?").slice(0,1).toUpperCase()}</Text>}
                           </View>
                         ) : null}
                         <TouchableOpacity
@@ -11709,7 +11724,7 @@ export default function App() {
                               <Text
                                 numberOfLines={1}
                                 style={{
-                                  color: "#262626",
+                                  color: uiColors.text,
                                   fontSize: 11,
                                   fontWeight: "800",
                                 }}
@@ -11719,7 +11734,7 @@ export default function App() {
                               <Text
                                 numberOfLines={2}
                                 style={{
-                                  color: "#737373",
+                                  color: uiColors.muted,
                                   fontSize: 12,
                                 }}
                               >
@@ -11839,7 +11854,7 @@ export default function App() {
           padding: 14,
           borderRadius: 14,
           marginBottom: message.text ? 8 : 0,
-          backgroundColor: "#F5F5F5",
+          backgroundColor: uiColors.surface,
           flexDirection: "row",
           alignItems: "center",
           gap: 10,
@@ -11852,14 +11867,14 @@ export default function App() {
         />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={2} style={{
-            color: "#262626",
+            color: uiColors.text,
             fontSize: 13,
             fontWeight: "700",
           }}>
             {message.attachmentName || "Document"}
           </Text>
           <Text style={{
-            color: "#737373",
+            color: uiColors.muted,
             fontSize: 11,
             marginTop: 3,
           }}>
@@ -11908,7 +11923,7 @@ export default function App() {
                             {mine ? (
                               <Text
                                 style={{
-                                  color: "#262626",
+                                  color: uiColors.text,
                                   fontSize: 9,
                                   fontWeight: "700",
                                 }}
@@ -11930,7 +11945,7 @@ export default function App() {
                               borderRadius: 15,
                               marginLeft: 7,
                               marginBottom: 2,
-                              backgroundColor: "#F5F5F5",
+                              backgroundColor: uiColors.surface,
                               borderWidth: 0,
                               borderColor: "transparent",
                               alignItems: "center",
@@ -11950,7 +11965,7 @@ export default function App() {
                             ) : (
                               <Text
                                 style={{
-                                  color: "#262626",
+                                  color: uiColors.text,
                                   fontSize: 12,
                                   fontWeight: "800",
                                 }}
@@ -11968,7 +11983,7 @@ export default function App() {
                   {!chatBusy && directMessages.length === 0 && !chatError ? (
                     <Text
                       style={{
-                        color: "#737373",
+                        color: uiColors.muted,
                         textAlign: "center",
                         paddingHorizontal: 24,
                         paddingVertical: 44,
@@ -11983,7 +11998,7 @@ export default function App() {
                 {chatPeerTyping ? (
                   <Text
                     style={{
-                      color: "#262626",
+                      color: uiColors.text,
                       fontSize: 12,
                       fontWeight: "700",
                       paddingHorizontal: 18,
@@ -12001,15 +12016,15 @@ export default function App() {
                       marginBottom: 3,
                       padding: 15,
                       borderRadius: 18,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       elevation: 2,
                     }}
                   >
                     <Text
                       style={{
-                        color: "#262626",
+                        color: uiColors.text,
                         fontSize: 12,
                         fontWeight: "700",
                         marginBottom: 9,
@@ -12042,7 +12057,7 @@ export default function App() {
                       >
                         <Text
                           style={{
-                            color: "#262626",
+                            color: uiColors.text,
                             fontWeight: "700",
                             fontSize: 12,
                           }}
@@ -12062,7 +12077,7 @@ export default function App() {
                             paddingHorizontal: 16,
                             paddingVertical: 10,
                             borderRadius: 20,
-                            backgroundColor: "#F5F5F5",
+                            backgroundColor: uiColors.surface,
                           }}
                         >
                           <Text
@@ -12082,7 +12097,7 @@ export default function App() {
                       >
                         <Text
                           style={{
-                            color: "#737373",
+                            color: uiColors.muted,
                             fontWeight: "700",
                             fontSize: 12,
                           }}
@@ -12102,9 +12117,9 @@ export default function App() {
                       paddingHorizontal: 14,
                       paddingVertical: 12,
                       borderRadius: 16,
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                       borderWidth: 1,
-                      borderColor: "#DBDBDB",
+                      borderColor: uiColors.border,
                       flexDirection: "row",
                       alignItems: "center",
                       gap: 12,
@@ -12113,7 +12128,7 @@ export default function App() {
                     <View style={{ flex: 1 }}>
                       <Text
                         style={{
-                          color: "#262626",
+                          color: uiColors.text,
                           fontSize: 11,
                           fontWeight: "800",
                         }}
@@ -12122,7 +12137,7 @@ export default function App() {
                       </Text>
                       <Text
                         numberOfLines={1}
-                        style={{ color: "#737373", fontSize: 12, marginTop: 4 }}
+                        style={{ color: uiColors.muted, fontSize: 12, marginTop: 4 }}
                       >
                         {chatReplyTo.text ||
                           (chatReplyTo.imageUrl ? "Photo" : "Message")}
@@ -12160,12 +12175,12 @@ export default function App() {
                       <View style={{
                         marginHorizontal: 14, marginTop: 10, marginBottom: 8, padding: 11,
                         flexDirection: "row", alignItems: "center", gap: 13,
-                        backgroundColor: "#FFFFFF", borderRadius: 18,
-                        borderWidth: 1, borderColor: "#DBDBDB", elevation: 2,
+                        backgroundColor: uiColors.background, borderRadius: 18,
+                        borderWidth: 1, borderColor: uiColors.border, elevation: 2,
                       }}>
                         <View style={{
                           width: 66, height: 66, borderRadius: 13, overflow: "hidden",
-                          backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center",
+                          backgroundColor: uiColors.surface, alignItems: "center", justifyContent: "center",
                         }}>
                           {isPhoto ? (
                             <Image source={{ uri: chatMediaDraft.uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
@@ -12174,15 +12189,15 @@ export default function App() {
                           )}
                         </View>
                         <View style={{ flex: 1, justifyContent: "center", gap: 5 }}>
-                          <Text style={{ color: "#262626", fontSize: 14, fontWeight: "800" }}>
+                          <Text style={{ color: uiColors.text, fontSize: 14, fontWeight: "800" }}>
                             {isPhoto ? "Photo attached" : isVideo ? "Video attached" : isAudio ? "Voice message attached" : "Document attached"}
                           </Text>
-                          <Text numberOfLines={2} style={{ color: "#737373", fontSize: 11, fontWeight: "500" }}>
+                          <Text numberOfLines={2} style={{ color: uiColors.muted, fontSize: 11, fontWeight: "500" }}>
                             {draftName} · Ready to share
                           </Text>
                         </View>
                         <TouchableOpacity onPress={() => setChatMediaDraft(null)} accessibilityLabel="Remove attachment"
-                          style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F5F5" }}>
+                          style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: uiColors.surface }}>
                           <Ionicons name="close" size={19} color="#B42318" />
                         </TouchableOpacity>
                       </View>
@@ -12196,7 +12211,7 @@ export default function App() {
                         paddingHorizontal: 16,
                         paddingVertical: 14,
                         gap: 14,
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: uiColors.surface,
                         borderTopWidth: 1,
                         borderTopColor: "#303030",
                       }}
@@ -12227,7 +12242,7 @@ export default function App() {
                             height: 36,
                             alignItems: "center",
                             justifyContent: "center",
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: uiColors.background,
                             borderRadius: 12,
                           }}
                         >
@@ -12245,7 +12260,7 @@ export default function App() {
                       marginBottom: Platform.OS === "android" ? 6 : 0,
                       borderTopWidth: StyleSheet.hairlineWidth,
                       borderTopColor: "#303030",
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: uiColors.background,
                       gap: 9,
                       elevation: 7,
                     }}
@@ -12301,13 +12316,13 @@ export default function App() {
                         flex: 1,
                         minHeight: 44,
                         maxHeight: 110,
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: uiColors.surface,
                         borderWidth: 1,
-                        borderColor: "#DBDBDB",
+                        borderColor: uiColors.border,
                         borderRadius: 24,
                         paddingHorizontal: 16,
                         paddingVertical: 10,
-                        color: "#262626",
+                        color: uiColors.text,
                         fontSize: 15,
                         textAlignVertical: "center",
                       }}
@@ -12426,7 +12441,7 @@ export default function App() {
                 }}
               />
               <Text
-                style={{ color: "#737373", textAlign: "right", marginTop: 6 }}
+                style={{ color: uiColors.muted, textAlign: "right", marginTop: 6 }}
               >
                 {noteDraft.length}/60
               </Text>
@@ -12466,7 +12481,7 @@ export default function App() {
                 onPress={() => setNoteComposerOpen(false)}
                 style={{ paddingVertical: 10, alignItems: "center" }}
               >
-                <Text style={{ color: "#737373", fontWeight: "600" }}>
+                <Text style={{ color: uiColors.muted, fontWeight: "600" }}>
                   Cancel
                 </Text>
               </TouchableOpacity>
@@ -12557,7 +12572,7 @@ export default function App() {
 
           {viewedProfileBusy && !viewedProfile ? (
             <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-              <Text style={{ color: "#737373" }}></Text>
+              <Text style={{ color: uiColors.muted }}></Text>
             </View>
           ) : viewedProfile ? (
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -12565,9 +12580,9 @@ export default function App() {
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   {viewedProfile.avatarUrl ? (
                     <Image source={{ uri: viewedProfile.avatarUrl }}
-                      style={{ width: 86, height: 86, borderRadius: 43, backgroundColor: "#F5F5F5" }} />
+                      style={{ width: 86, height: 86, borderRadius: 43, backgroundColor: uiColors.surface }} />
                   ) : (
-                    <View style={{ width: 86, height: 86, borderRadius: 43, backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center" }}>
+                    <View style={{ width: 86, height: 86, borderRadius: 43, backgroundColor: uiColors.surface, alignItems: "center", justifyContent: "center" }}>
                       <Text style={{ fontSize: 32, fontWeight: "800", color: "#FFFFFF" }}>
                         {String(viewedProfile.displayName || viewedProfile.username || "?").slice(0, 1).toUpperCase()}
                       </Text>
@@ -12587,7 +12602,7 @@ export default function App() {
                         style={{ alignItems: "center", paddingHorizontal: 3 }}
                       >
                         <Text style={{ fontSize: 18, fontWeight: "800", color: "#FFFFFF" }}>{viewedProfile[field] || 0}</Text>
-                        <Text style={{ color: "#737373", fontSize: 12 }}>{label}</Text>
+                        <Text style={{ color: uiColors.muted, fontSize: 12 }}>{label}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -12633,7 +12648,7 @@ export default function App() {
                         await openDirectChat(username);
                       }}
                       activeOpacity={0.8}
-                      style={{ flex: 1, height: 36, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: "#F5F5F5" }}>
+                      style={{ flex: 1, height: 36, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: uiColors.surface }}>
                       <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Message</Text>
                     </TouchableOpacity>
                   </View>
@@ -12655,7 +12670,7 @@ export default function App() {
                               onPress={() => openStoryGroup(stories)} />
                           ))}
                         </ScrollView>
-                      ) : <Text style={{ color: "#737373", fontSize: 13 }}>No status yet</Text>}
+                      ) : <Text style={{ color: uiColors.muted, fontSize: 13 }}>No status yet</Text>}
                     </View>
                   );
                 })()}
@@ -12675,16 +12690,16 @@ export default function App() {
 
               {viewedProfileTab === "posts" ? (
                 viewedProfilePostsBusy ? (
-                  <Text style={{ textAlign: "center", padding: 28, color: "#737373" }}></Text>
+                  <Text style={{ textAlign: "center", padding: 28, color: uiColors.muted }}></Text>
                 ) : viewedProfilePosts.length ? (
                   <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
                     {viewedProfilePosts.map((post, index) => (
                       <View key={String(post.id || post._id || index)} style={{ width: "33.3333%", aspectRatio: 1, padding: 1 }}>
                         {(post.uri || post.mediaUrl) ? (
                           <Image source={{ uri: post.uri || post.mediaUrl }}
-                            style={{ width: "100%", height: "100%", backgroundColor: "#F5F5F5" }} resizeMode="cover" />
+                            style={{ width: "100%", height: "100%", backgroundColor: uiColors.surface }} resizeMode="cover" />
                         ) : (
-                          <View style={{ flex: 1, backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center", padding: 5 }}>
+                          <View style={{ flex: 1, backgroundColor: uiColors.surface, alignItems: "center", justifyContent: "center", padding: 5 }}>
                             <Text numberOfLines={3} style={{ fontSize: 10, color: "#FFFFFF" }}>{post.caption || "Post"}</Text>
                           </View>
                         )}
@@ -12700,7 +12715,7 @@ export default function App() {
               ) : (
                 <View style={{ alignItems: "center", paddingVertical: 48 }}>
                   <Ionicons name="images-outline" size={38} color="#555555" />
-                  <Text style={{ color: "#737373", marginTop: 10 }}>No tagged photos yet</Text>
+                  <Text style={{ color: uiColors.muted, marginTop: 10 }}>No tagged photos yet</Text>
                 </View>
               )}
             </ScrollView>
@@ -12722,7 +12737,7 @@ export default function App() {
                   message: `View @${username}'s profile on Bhumi Social AI:\n${profileLink}\n\nGet Bhumi Social AI: https://bhumi-social-app-1.onrender.com/download`,
                 });
               }} style={{ paddingHorizontal: 16, paddingVertical: 13 }}>
-                <Text style={{ color: "#262626", fontSize: 14 }}>Share Profile</Text>
+                <Text style={{ color: uiColors.text, fontSize: 14 }}>Share Profile</Text>
               </TouchableOpacity>
               <View style={{ height: 0.5, backgroundColor: "#30253E" }} />
               <TouchableOpacity disabled={viewedProfileBlockBusy} onPress={handleBlockViewedProfile} style={{ paddingHorizontal: 16, paddingVertical: 13, opacity: viewedProfileBlockBusy ? 0.55 : 1 }}>
@@ -12735,7 +12750,7 @@ export default function App() {
                 setViewedProfileMenuOpen(false);
                 handleToggleViewedProfileRestriction();
               }} style={{ paddingHorizontal: 16, paddingVertical: 13 }}>
-                <Text style={{ color: "#262626", fontSize: 14 }}>
+                <Text style={{ color: uiColors.text, fontSize: 14 }}>
                   {viewedProfileRestricted ? "Unrestrict" : "Restrict"}
                 </Text>
               </TouchableOpacity>
@@ -12759,10 +12774,10 @@ export default function App() {
               <Ionicons name="arrow-back" size={24} color="#262626" />
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#262626", fontSize: 17, fontWeight: "800" }}>
+              <Text style={{ color: uiColors.text, fontSize: 17, fontWeight: "800" }}>
                 {profileConnectionsType === "followers" ? "Followers" : "Following"}
               </Text>
-              <Text style={{ color: "#737373", fontSize: 11 }}>@{profileConnectionsUsername}</Text>
+              <Text style={{ color: uiColors.muted, fontSize: 11 }}>@{profileConnectionsUsername}</Text>
             </View>
             <TouchableOpacity onPress={() => setProfileConnectionsOpen(false)} style={{ padding: 8 }}>
               <Ionicons name="close" size={24} color="#0095F6" />
@@ -12771,13 +12786,13 @@ export default function App() {
           {profileConnectionsBusy ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
               <ActivityIndicator size="large" color="#0095F6" />
-              <Text style={{ color: "#737373", marginTop: 12 }}></Text>
+              <Text style={{ color: uiColors.muted, marginTop: 12 }}></Text>
             </View>
           ) : profileConnectionsError ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-              <Text style={{ color: "#262626", textAlign: "center" }}>{profileConnectionsError}</Text>
+              <Text style={{ color: uiColors.text, textAlign: "center" }}>{profileConnectionsError}</Text>
               <TouchableOpacity onPress={() => openProfileConnections(profileConnectionsUsername, profileConnectionsType)} style={{ marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, backgroundColor: "#262626" }}>
-                <Text style={{ color: "#262626", fontWeight: "800" }}>Retry</Text>
+                <Text style={{ color: uiColors.text, fontWeight: "800" }}>Retry</Text>
               </TouchableOpacity>
             </View>
           ) : profileConnectionsItems.length ? (
@@ -12795,12 +12810,12 @@ export default function App() {
                     activeOpacity={0.75}
                     style={{ minHeight: 68, flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#303030", gap: 12 }}
                   >
-                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ color: "#262626", fontSize: 18, fontWeight: "800" }}>{username.slice(0, 1).toUpperCase()}</Text>
+                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: uiColors.surface, alignItems: "center", justifyContent: "center" }}>
+                      <Text style={{ color: uiColors.text, fontSize: 18, fontWeight: "800" }}>{username.slice(0, 1).toUpperCase()}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: "#262626", fontSize: 14, fontWeight: "800" }}>@{username}</Text>
-                      <Text style={{ color: "#737373", fontSize: 11 }}>View profile</Text>
+                      <Text style={{ color: uiColors.text, fontSize: 14, fontWeight: "800" }}>@{username}</Text>
+                      <Text style={{ color: uiColors.muted, fontSize: 11 }}>View profile</Text>
                     </View>
                     <Ionicons name="chevron-forward" size={18} color="#0095F6" />
                   </TouchableOpacity>
@@ -12810,7 +12825,7 @@ export default function App() {
           ) : (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
               <Ionicons name="people-outline" size={42} color="#A8A8A8" />
-              <Text style={{ color: "#262626", fontSize: 16, fontWeight: "800", marginTop: 12 }}>
+              <Text style={{ color: uiColors.text, fontSize: 16, fontWeight: "800", marginTop: 12 }}>
                 No {profileConnectionsType} yet
               </Text>
             </View>
@@ -12853,7 +12868,7 @@ export default function App() {
               }}
             >
               <Text
-                style={{ fontSize: 20, fontWeight: "800", color: "#262626" }}
+                style={{ fontSize: 20, fontWeight: "800", color: uiColors.text }}
               >
                 Notifications
               </Text>
@@ -12862,7 +12877,7 @@ export default function App() {
               >
                 {unreadNotificationCount > 0 ? (
                   <TouchableOpacity onPress={handleReadAllNotifications}>
-                    <Text style={{ color: "#262626", fontWeight: "700" }}>
+                    <Text style={{ color: uiColors.text, fontWeight: "700" }}>
                       Mark all read
                     </Text>
                   </TouchableOpacity>
@@ -12884,7 +12899,7 @@ export default function App() {
             </View>
             {notificationsLoading ? (
               <Text
-                style={{ textAlign: "center", color: "#737373", padding: 25 }}
+                style={{ textAlign: "center", color: uiColors.muted, padding: 25 }}
               >
                 
               </Text>
@@ -12951,7 +12966,7 @@ export default function App() {
                       <View style={{ flex: 1 }}>
                         <Text
                           style={{
-                            color: "#262626",
+                            color: uiColors.text,
                             fontSize: 14,
                             lineHeight: 20,
                           }}
@@ -12961,7 +12976,7 @@ export default function App() {
                         </Text>
                         <Text
                           style={{
-                            color: "#737373",
+                            color: uiColors.muted,
                             fontSize: 11,
                             marginTop: 5,
                           }}
@@ -12989,7 +13004,7 @@ export default function App() {
                   <Text
                     style={{
                       textAlign: "center",
-                      color: "#737373",
+                      color: uiColors.muted,
                       padding: 35,
                     }}
                   >
@@ -13048,7 +13063,7 @@ export default function App() {
             </View>
             {reelCommentsBusy && reelComments.length === 0 ? (
               <Text
-                style={{ color: "#737373", textAlign: "center", padding: 24 }}
+                style={{ color: uiColors.muted, textAlign: "center", padding: 24 }}
               >
                 
               </Text>
@@ -13080,7 +13095,7 @@ export default function App() {
                   </Text>
                   {!!item.createdAt ? (
                     <Text
-                      style={{ color: "#737373", fontSize: 10, marginTop: 4 }}
+                      style={{ color: uiColors.muted, fontSize: 10, marginTop: 4 }}
                     >
                       {new Date(item.createdAt).toLocaleString()}
                     </Text>
@@ -13102,7 +13117,7 @@ export default function App() {
                         paddingVertical: 5,
                         paddingHorizontal: 12,
                         borderRadius: 8,
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: uiColors.surface,
                       }}
                     >
                       <Text
@@ -13120,7 +13135,7 @@ export default function App() {
               ))}
               {!reelCommentsBusy && reelComments.length === 0 ? (
                 <Text
-                  style={{ color: "#737373", textAlign: "center", padding: 28 }}
+                  style={{ color: uiColors.muted, textAlign: "center", padding: 28 }}
                 >
                   No comments yet. Be the first to comment.
                 </Text>
@@ -13146,7 +13161,7 @@ export default function App() {
                 editable={!reelCommentsBusy}
                 style={{
                   flex: 1,
-                  backgroundColor: "#F5F5F5",
+                  backgroundColor: uiColors.surface,
                   borderRadius: 22,
                   paddingHorizontal: 15,
                   paddingVertical: 11,
@@ -13210,7 +13225,7 @@ export default function App() {
           </View>
           {savedContentBusy ? (
             <Text
-              style={{ color: "#737373", textAlign: "center", padding: 30 }}
+              style={{ color: uiColors.muted, textAlign: "center", padding: 30 }}
             >
               
             </Text>
@@ -13234,7 +13249,7 @@ export default function App() {
                       aspectRatio: 0.82,
                       borderRadius: 10,
                       overflow: "hidden",
-                      backgroundColor: "#F5F5F5",
+                      backgroundColor: uiColors.surface,
                     }}
                   >
                     <TouchableOpacity
@@ -13339,7 +13354,7 @@ export default function App() {
               {!savedContent.length ? (
                 <View style={{ alignItems: "center", padding: 45 }}>
                   <Ionicons name="bookmark-outline" size={42} color="#A0A8B4" />
-                  <Text style={{ color: "#737373", marginTop: 12 }}>
+                  <Text style={{ color: uiColors.muted, marginTop: 12 }}>
                     Nothing saved yet.
                   </Text>
                 </View>
@@ -13355,7 +13370,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FFFFFF" },
+  screen: { flex: 1, backgroundColor: uiColors.background },
   content: { flex: 1 },
   header: {
     height: 82,
@@ -13367,14 +13382,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "#DBDBDB",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: uiColors.background,
   },
   brand: {
     flex: 1,
     textAlign: "left",
     fontSize: 18,
     fontWeight: "800",
-    color: "#262626",
+    color: uiColors.text,
     letterSpacing: -0.4,
   },
   headerSideSpacer: { width: 116 },
@@ -13412,12 +13427,12 @@ const styles = StyleSheet.create({
   },
   plus: { fontSize: 30, color: "#FFFFFF" },
   avatarLetter: { fontSize: 22, fontWeight: "700", color: "#FFFFFF" },
-  storyName: { marginTop: 5, fontSize: 11, color: "#262626" },
-  feedDivider: { height: 1, backgroundColor: "#EFEFEF" },
+  storyName: { marginTop: 5, fontSize: 11, color: uiColors.text },
+  feedDivider: { height: 1, backgroundColor: uiColors.surface },
   post: {
     marginHorizontal: 0,
     marginBottom: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: uiColors.background,
     borderWidth: 0,
     borderColor: "#FFFFFF",
     borderRadius: 0,
@@ -13439,8 +13454,8 @@ const styles = StyleSheet.create({
   },
   smallAvatarText: { fontSize: 16, fontWeight: "700", color: "#FFFFFF" },
   postUserInfo: { flex: 1, marginLeft: 10 },
-  username: { fontSize: 14, fontWeight: "700", color: "#262626" },
-  location: { marginTop: 2, fontSize: 11, color: "#737373" },
+  username: { fontSize: 14, fontWeight: "700", color: uiColors.text },
+  location: { marginTop: 2, fontSize: 11, color: uiColors.muted },
   more: {
     fontSize: 19,
     fontWeight: "700",
@@ -13461,7 +13476,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     gap: 20,
   },
-  actionIcon: { fontSize: 28, color: "#262626" },
+  actionIcon: { fontSize: 28, color: uiColors.text },
   liked: { color: "#E1306C" },
   actionSpacer: { flex: 1 },
   likes: {
@@ -13469,26 +13484,26 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 13,
     fontWeight: "700",
-    color: "#262626",
+    color: uiColors.text,
   },
   caption: {
     marginHorizontal: 13,
     marginTop: 5,
     fontSize: 13,
-    color: "#262626",
+    color: uiColors.text,
     lineHeight: 19,
   },
   comments: {
     marginHorizontal: 13,
     marginTop: 5,
-    color: "#737373",
+    color: uiColors.muted,
     fontSize: 12,
   },
   time: {
     marginHorizontal: 13,
     marginTop: 6,
     fontSize: 9,
-    color: "#737373",
+    color: uiColors.muted,
     letterSpacing: 0.6,
   },
   bottomNav: {
@@ -13499,13 +13514,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: uiColors.background,
   },
   navItem: { flex: 1, alignItems: "center", justifyContent: "center" },
   navIcon: { fontSize: 24, color: "#8E8E93" },
   activeNavIcon: { color: "#8B5CF6", fontWeight: "800" },
-  navLabel: { fontSize: 9, color: "#737373", marginTop: 1 },
-  activeNavLabel: { color: "#262626", fontWeight: "800" },
+  navLabel: { fontSize: 9, color: uiColors.muted, marginTop: 1 },
+  activeNavLabel: { color: uiColors.text, fontWeight: "800" },
 });
 
 // Android APK rebuild trigger for the latest integrated master changes.
