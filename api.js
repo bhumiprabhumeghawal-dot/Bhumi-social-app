@@ -329,6 +329,22 @@ const CONTENT_MEMORY_CACHE = new Map();
 const CONTENT_CACHE_TTL_MS = 60 * 1000;
 const UPLOAD_REQUESTS_IN_FLIGHT = new Map();
 
+const CONTENT_CACHE_VERSIONS = new Map();
+
+function invalidateContentCache(type) {
+  const suffix = `:${type}`;
+  const keys = new Set([
+    ...Array.from(CONTENT_MEMORY_CACHE.keys()).filter((key) => key.endsWith(suffix)),
+    ...Array.from(CONTENT_REQUESTS_IN_FLIGHT.keys()).filter((key) => key.endsWith(suffix)),
+  ]);
+  for (const key of keys) {
+    CONTENT_CACHE_VERSIONS.set(key, (CONTENT_CACHE_VERSIONS.get(key) || 0) + 1);
+    CONTENT_MEMORY_CACHE.delete(key);
+    CONTENT_REQUESTS_IN_FLIGHT.delete(key);
+  }
+}
+
+
 async function loadContentOnce(type) {
   const response = await fetch(`${API_BASE_URL}/api/${type}`, { headers: await authHeaders() });
   if (!response.ok) {
@@ -398,8 +414,11 @@ export async function loadContent(type, options = {}) {
   }
   const pending = CONTENT_REQUESTS_IN_FLIGHT.get(cacheKey);
   if (pending) return pending;
+  const cacheVersion = CONTENT_CACHE_VERSIONS.get(cacheKey) || 0;
   const request = loadContentOnce(type).then((items) => {
-    CONTENT_MEMORY_CACHE.set(cacheKey, { items, savedAt: Date.now() });
+    if ((CONTENT_CACHE_VERSIONS.get(cacheKey) || 0) === cacheVersion) {
+      CONTENT_MEMORY_CACHE.set(cacheKey, { items, savedAt: Date.now() });
+    }
     return items;
   }).finally(() => {
     if (CONTENT_REQUESTS_IN_FLIGHT.get(cacheKey) === request) {
@@ -493,8 +512,7 @@ export async function deleteContent(type, contentId) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not delete the content.');
 
-  CONTENT_MEMORY_CACHE.delete(type);
-  CONTENT_REQUESTS_IN_FLIGHT.delete(type);
+  invalidateContentCache(type);
   try {
     const items = await getCachedContent(type);
     if (Array.isArray(items)) {
@@ -510,7 +528,20 @@ export function uploadContent(type, asset, caption = '', groupId = '') {
   const pending = UPLOAD_REQUESTS_IN_FLIGHT.get(key);
   if (pending) return pending;
 
-  const request = uploadContentOnce(type, asset, caption, groupId).finally(() => {
+  const request = uploadContentOnce(type, asset, caption, groupId).then(async (item) => {
+    invalidateContentCache(type);
+    try {
+      const cachedItems = await getCachedContent(type);
+      if (Array.isArray(cachedItems)) {
+        const nextItems = [
+          item,
+          ...cachedItems.filter((cachedItem) => String(cachedItem?.id) !== String(item?.id)),
+        ];
+        await saveCachedContent(type, nextItems);
+      }
+    } catch (_) {}
+    return item;
+  }).finally(() => {
     if (UPLOAD_REQUESTS_IN_FLIGHT.get(key) === request) {
       UPLOAD_REQUESTS_IN_FLIGHT.delete(key);
     }

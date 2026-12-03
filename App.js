@@ -2800,6 +2800,7 @@ export default function App() {
   };
 
   const [feedPosts, setFeedPosts] = React.useState([]);
+  const groupedFeedPosts = React.useMemo(() => groupPostItems(feedPosts), [feedPosts]);
   const [appSettingsPreferences, setAppSettingsPreferences] = React.useState({});
   React.useEffect(() => {
     let active = true;
@@ -9185,7 +9186,7 @@ export default function App() {
                   <View style={[styles.feedDivider, { backgroundColor: homeLightAppearance ? "#E5E5E5" : "#262626" }]} />
                 </View>
               }
-              data={groupPostItems(feedPosts)}
+              data={groupedFeedPosts}
               extraData={`${activeFeedIndex}:${activeTab}:${appSettingsPreferences["feed.autoPlay"] !== false}`}
               keyExtractor={(item, index) =>
                 String(item.groupId || item.id || `${item.user}-${index}`)
