@@ -1191,7 +1191,7 @@ function PostCard({
   const [mediaIndex, setMediaIndex] = React.useState(0);
   const [mediaAspectRatio, setMediaAspectRatio] = React.useState(null);
   React.useEffect(() => {
-    const media = post.mediaItems?.length > 1 ? post.mediaItems[mediaIndex] : post;
+    const media = post.mediaItems?.length > 0 ? post.mediaItems[mediaIndex] : post;
     const width = Number(media?.width || media?.videoWidth || media?.originalWidth);
     const height = Number(media?.height || media?.videoHeight || media?.originalHeight);
     if (width > 0 && height > 0) {
@@ -1210,7 +1210,7 @@ function PostCard({
   // standard full-screen social feed. The media itself scales to fill it.
   const displayMediaHeight = mediaHeight;
   const [postVideoMuted, setPostVideoMuted] = React.useState(false);
-  const currentPostMedia = post.mediaItems?.length > 1 ? post.mediaItems[mediaIndex] : post;
+  const currentPostMedia = post.mediaItems?.length > 0 ? post.mediaItems[mediaIndex] : post;
   const hasCurrentPostVideo = currentPostMedia?.mediaType === "video" && Boolean(currentPostMedia?.uri);
   const [reactionBurst, setReactionBurst] = React.useState(null);
   const showReactionBurst = (emoji = "❤️") => setReactionBurst({ id: Date.now() + Math.random(), emoji });
@@ -1463,7 +1463,7 @@ function PostCard({
           justifyContent: "center",
         }}
       >
-        {post.mediaItems?.length > 1 ? (
+        {post.mediaItems?.length > 0 ? (
           <ScrollView
             horizontal
             pagingEnabled
@@ -1605,7 +1605,7 @@ function PostCard({
           </TouchableOpacity>
         ) : null}
         <FloatingReactionBurst reaction={reactionBurst} />
-        {post.mediaItems?.length > 1 && (
+        {post.mediaItems?.length > 0 && (
           <Text
             style={{
               textAlign: "center",
@@ -9229,7 +9229,7 @@ export default function App() {
                   onNotInterested={(item) => setFeedPosts((items) => items.filter((entry) => String(entry.id) !== String(item.id)))}
                   pageHeight={feedViewportHeight}
                   active={activeTab === "Home" && index === activeFeedIndex}
-                  preload={activeTab === "Home" && Math.abs(index - activeFeedIndex) <= 1}
+                  preload={false}
                   autoPlay={appSettingsPreferences["feed.autoPlay"] !== false}
                   lightAppearance={homeLightAppearance}
                   onOpen={() => {
