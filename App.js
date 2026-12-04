@@ -1228,6 +1228,9 @@ function PostCard({
   const [mediaWidth, setMediaWidth] = React.useState(0);
   const [mediaIndex, setMediaIndex] = React.useState(0);
   const [mediaAspectRatio, setMediaAspectRatio] = React.useState(null);
+  const mediaRequestHeaders = authSession?.token
+    ? { Authorization: `Bearer ${authSession.token}` }
+    : undefined;
   React.useEffect(() => {
     const media = post.mediaItems?.length > 0 ? post.mediaItems[mediaIndex] : post;
     const width = Number(media?.width || media?.videoWidth || media?.originalWidth);
@@ -1541,7 +1544,7 @@ function PostCard({
                   />
                 ) : media.uri ? (
                   <Image
-                    source={{ uri: media.uri }}
+                    source={{ uri: media.uri, headers: mediaRequestHeaders }}
                     style={[
                       styles.postImage,
                       {
@@ -1593,7 +1596,7 @@ function PostCard({
               />
             ) : post.uri ? (
               <Image
-                source={{ uri: post.uri }}
+                source={{ uri: post.uri, headers: mediaRequestHeaders }}
                 style={[
                   styles.postImage,
                   { width: mediaWidth || "100%", height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
@@ -9678,7 +9681,7 @@ export default function App() {
                           const hasMultiple = (p.mediaItems?.length || 0) > 1;
                           return (
                             <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: "33.3333%", aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
-                              {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
+                              {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri, headers: mediaRequestHeaders }} style={{ width: "100%", height: "100%" }} resizeMode="cover" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
                               {isVideo ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="play" size={17} color="#FFFFFF" /></View> : null}
                               {hasMultiple ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="copy-outline" size={17} color="#FFFFFF" /></View> : null}
                             </TouchableOpacity>
