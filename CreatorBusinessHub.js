@@ -1,4 +1,5 @@
 import React from "react";
+import { getResponsiveLayout } from "./responsiveLayout";
 import {
   ActivityIndicator, Modal, ScrollView, Text, TextInput,
   TouchableOpacity, View, Linking, Share, useWindowDimensions
@@ -31,10 +32,11 @@ export default function CreatorBusinessHub({ visible, username, onClose, appLang
   const MUTED = lightAppearance ? "#737373" : "#A8A8A8";
   const hubInputStyle = { ...inputStyle, color: TEXT, backgroundColor: lightAppearance ? "#FFFFFF" : "#0A0A0A", borderColor: BORDER };
   const { width: hubWidth, height: hubHeight, fontScale: hubFontScale } = useWindowDimensions();
-  const compact = hubWidth < 360;
-  const short = hubHeight < 680;
-  const inset = hubWidth < 340 ? 12 : compact ? 14 : Math.min(20, hubWidth * 0.045);
-  const textScale = Math.max(0.9, Math.min(1.2, hubFontScale || 1));
+  const hubResponsive = getResponsiveLayout(hubWidth, hubHeight, hubFontScale, Platform.OS);
+  const compact = hubResponsive.compact;
+  const short = hubResponsive.short;
+  const inset = hubResponsive.sideInset;
+  const textScale = hubResponsive.textScale;
   const t = React.useCallback((key) => translateAppText(appLanguage, key), [appLanguage]);
   const [accountType, setAccountType] = React.useState("personal");
   const [tab, setTab] = React.useState("overview");
