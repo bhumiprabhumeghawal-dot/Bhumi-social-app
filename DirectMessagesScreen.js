@@ -86,8 +86,8 @@ function formatMessageAge(value) {
 }
 
 
-function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
-  const player = useAudioPlayer(uri);
+function VoiceMessageAttachment({ uri, token, name, color, mutedColor, onError }) {
+  const player = useAudioPlayer({ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined });
   const status = useAudioPlayerStatus(player);
   const playing = !!status?.playing;
   const currentTime = Math.max(0, Number(status?.currentTime) || 0);
@@ -131,11 +131,11 @@ function VoiceMessageAttachment({ uri, name, color, mutedColor, onError }) {
 }
 
 
-const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, onPreview, onLoadError }) {
+const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, token, onPreview, onLoadError }) {
   return (
     <TouchableOpacity activeOpacity={0.9} onPress={() => onPreview(uri)} style={{ marginBottom: 0 }}>
       <Image
-        source={{ uri }}
+        source={{ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined }}
         style={{ width: 176, maxWidth: "100%", height: 176, backgroundColor: "transparent" }}
         resizeMode="contain"
         fadeDuration={0}
@@ -143,10 +143,10 @@ const ChatImageAttachment = React.memo(function ChatImageAttachment({ uri, onPre
       />
     </TouchableOpacity>
   );
-}, (previous, next) => previous.uri === next.uri);
+}, (previous, next) => previous.uri === next.uri && previous.token === next.token);
 
-function ChatVideoAttachment({ uri, onError }) {
-  const player = useVideoPlayer(uri, (instance) => {
+function ChatVideoAttachment({ uri, token, onError }) {
+  const player = useVideoPlayer({ uri, headers: token ? { Authorization: `Bearer ${token}` } : undefined }, (instance) => {
     instance.loop = false;
   });
   return (
@@ -899,23 +899,6 @@ export default function DirectMessagesScreen({
                   ListEmptyComponent={<View style={{ flex: 1, padding: 34, alignItems: "center", justifyContent: "center" }}>{busy ? <ActivityIndicator color={C.blue} /> : <><Ionicons name={inboxTab === "Requests" ? "mail-open-outline" : "chatbubbles-outline"} size={42} color="#8E8E8E" /><Text style={{ color: C.muted, textAlign: "center", marginTop: 12 }}>{inboxTab === "Requests" ? "No message requests yet." : inboxTab === "Primary" ? "Abhi koi chat nahi hai. Search karke naya message shuru karein." : "Is tab mein abhi koi chat nahi hai."}</Text></>}</View>}
                 />
               )}
-              <View style={{ height: 64, paddingBottom: 4, borderTopWidth: 0.5, borderTopColor: C.line, flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: C.bg }}>
-                {[
-                  { tab: "Home", icon: "home-outline" },
-                  { tab: "Reels", icon: "play-circle-outline" },
-                  { tab: "Chat", icon: "paper-plane" },
-                  { tab: "Search", icon: "search-outline" },
-                  { tab: "Profile", icon: "person-circle-outline" },
-                ].map((item) => (
-                  <TouchableOpacity key={item.tab} onPress={() => onNavigateTab?.(item.tab)} accessibilityRole="button" accessibilityLabel={item.tab} style={{ width: 52, height: 48, alignItems: "center", justifyContent: "center", transform: [{ translateY: -30 }] }}>
-                    {item.tab === "Profile" && ownAvatarUrl ? (
-                      <Image source={{ uri: avatarUri(ownAvatarUrl) }} style={{ width: 27, height: 27, borderRadius: 14 }} />
-                    ) : (
-                      <Ionicons name={item.icon} size={27} color={C.text} />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
             </View>
           ) : (
             <View style={{ flex: 1, minHeight: 0 }}>
@@ -953,13 +936,14 @@ export default function DirectMessagesScreen({
                         String(attachmentType).toLowerCase() === "image" ? (
                           <ChatImageAttachment
                             uri={avatarUri(attachmentUrl)}
+                            token={authSession?.token}
                             onPreview={setPhotoPreviewUri}
                             onLoadError={() => setError("Photo load nahi hui. Internet connection check karein.")}
                           />
                         ) : String(attachmentType).toLowerCase() === "video" ? (
-                          <ChatVideoAttachment uri={avatarUri(attachmentUrl)} onError={(message) => setError(message)} />
+                          <ChatVideoAttachment uri={avatarUri(attachmentUrl)} token={authSession?.token} onError={(message) => setError(message)} />
                         ) : String(attachmentType).toLowerCase() === "audio" ? (
-                          <VoiceMessageAttachment uri={avatarUri(attachmentUrl)} name={attachmentName}
+                          <VoiceMessageAttachment uri={avatarUri(attachmentUrl)} token={authSession?.token} name={attachmentName}
                             color={C.text} mutedColor={C.muted} onError={(message) => setError(message)} />
                         ) : (
                           <TouchableOpacity onPress={() => Linking.openURL(avatarUri(attachmentUrl)).catch(() => setError("File open nahi hui."))}
@@ -1170,7 +1154,7 @@ export default function DirectMessagesScreen({
                   <Ionicons name="close" size={25} color="#FFFFFF" />
                 </TouchableOpacity>
               </View>
-              {photoPreviewUri ? <Image source={{ uri: photoPreviewUri }} style={{ flex: 1, width: "100%" }} resizeMode="contain" onError={() => { setPhotoPreviewUri(""); setError("Photo load nahi hui. Internet connection check karein."); }} /> : null}
+              {photoPreviewUri ? <Image source={{ uri: photoPreviewUri, headers: authSession?.token ? { Authorization: `Bearer ${authSession.token}` } : undefined }} style={{ flex: 1, width: "100%" }} resizeMode="contain" onError={() => { setPhotoPreviewUri(""); setError("Photo load nahi hui. Internet connection check karein."); }} /> : null}
             </View>
           </Modal>
           {!!error && (
