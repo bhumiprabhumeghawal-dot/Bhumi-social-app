@@ -291,6 +291,8 @@ export async function getCachedContent(type) {
     const path = await contentCachePath(type);
     const raw = await FileSystem.readAsStringAsync(path);
     const cached = JSON.parse(raw);
+    const savedAt = Number(cached.savedAt || 0);
+    if (savedAt && Date.now() - savedAt > 7 * 24 * 60 * 60 * 1000) return null;
     return Array.isArray(cached.items) ? cached.items : null;
   } catch (error) {
     return null;
@@ -411,7 +413,8 @@ async function loadContentOnce(type) {
           : undefined,
       };
     });
-  void saveCachedContent(type, normalizedItems);
+  // Do not replace a useful offline feed with an empty response from a waking or transient backend.
+  if (normalizedItems.length > 0) void saveCachedContent(type, normalizedItems);
   return normalizedItems;
 }
 export async function loadContent(type, options = {}) {
@@ -428,11 +431,16 @@ export async function loadContent(type, options = {}) {
   const pending = CONTENT_REQUESTS_IN_FLIGHT.get(cacheKey);
   if (pending) return pending;
   const cacheVersion = CONTENT_CACHE_VERSIONS.get(cacheKey) || 0;
-  const request = loadContentOnce(type).then((items) => {
-    if ((CONTENT_CACHE_VERSIONS.get(cacheKey) || 0) === cacheVersion) {
-      CONTENT_MEMORY_CACHE.set(cacheKey, { items, savedAt: Date.now() });
+  const request = loadContentOnce(type).then(async (items) => {
+    let resolvedItems = items;
+    if (Array.isArray(items) && items.length === 0) {
+      const previousItems = cached?.items?.length ? cached.items : await getCachedContent(type);
+      if (Array.isArray(previousItems) && previousItems.length > 0) resolvedItems = previousItems;
     }
-    return items;
+    if ((CONTENT_CACHE_VERSIONS.get(cacheKey) || 0) === cacheVersion) {
+      CONTENT_MEMORY_CACHE.set(cacheKey, { items: resolvedItems, savedAt: Date.now() });
+    }
+    return resolvedItems;
   }).finally(() => {
     if (CONTENT_REQUESTS_IN_FLIGHT.get(cacheKey) === request) {
       CONTENT_REQUESTS_IN_FLIGHT.delete(cacheKey);
