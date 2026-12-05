@@ -7,6 +7,7 @@ on:
     branches:
       - master
       - fix/feed-cache-and-render
+      - feature/universal-adaptive-ui-2026-12-05
     paths-ignore:
       - '.github/workflows/**'
 
@@ -97,6 +98,7 @@ jobs:
           retention-days: 7
 
       - name: Publish APK to GitHub Releases
+        if: github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: socialapp-latest
