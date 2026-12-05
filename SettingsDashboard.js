@@ -1,4 +1,5 @@
 import React from "react";
+import { getResponsiveLayout } from "./responsiveLayout";
 import {
   Modal, View, Text, TextInput, ScrollView, TouchableOpacity, Switch,
   ActivityIndicator, Linking, Platform, StyleSheet, Image, Share, useWindowDimensions
@@ -375,10 +376,11 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
   const TEXT = lightAppearance ? "#111111" : "#F5F5F5";
   const MUTED = lightAppearance ? "#737373" : "#A8A8A8";
   const { width: settingsWidth, height: settingsHeight, fontScale: settingsFontScale } = useWindowDimensions();
-  const settingsCompact = settingsWidth < 360;
-  const settingsShort = settingsHeight < 680;
-  const settingsInset = settingsWidth < 340 ? 12 : settingsCompact ? 14 : Math.min(20, settingsWidth * 0.045);
-  const settingsTextScale = Math.max(0.9, Math.min(1.22, settingsFontScale || 1));
+  const settingsResponsive = getResponsiveLayout(settingsWidth, settingsHeight, settingsFontScale, Platform.OS);
+  const settingsCompact = settingsResponsive.compact;
+  const settingsShort = settingsResponsive.short;
+  const settingsInset = settingsResponsive.sideInset;
+  const settingsTextScale = settingsResponsive.textScale;
   const profileQrSize = Math.max(140, Math.min(250, settingsWidth - 92, settingsHeight - 260));
   const t = React.useCallback((key) => translateAppText(appLanguage, key), [appLanguage]);
   const [active, setActive] = React.useState(null);

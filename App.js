@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { StatusBar } from "expo-status-bar";
 import appConfig from "./app.json";
+import { getResponsiveLayout } from "./responsiveLayout";
 import SettingsDashboard from "./SettingsDashboard";
 import { translateAppText, translateAppTextValue } from "./localization";
 import ChatPersonalization from "./ChatPersonalization";
@@ -225,7 +226,8 @@ function isVersionNewer(latest, current) {
 }
 
 function Story({ item, onPress, lightAppearance = false }) {
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight, fontScale: storyFontScale } = useWindowDimensions();
+  const storyResponsive = getResponsiveLayout(screenWidth, screenHeight, storyFontScale, Platform.OS);
   const [storyClock, setStoryClock] = React.useState(Date.now());
   React.useEffect(() => {
     const timer = setInterval(() => setStoryClock(Date.now()), 60000);
@@ -238,8 +240,7 @@ function Story({ item, onPress, lightAppearance = false }) {
     storyClock - storyCreatedAt >= 0 &&
     storyClock - storyCreatedAt < 24 * 60 * 60 * 1000
   );
-  const compact = screenWidth < 360;
-  const avatarSize = compact ? 68 : Math.min(84, Math.max(72, screenWidth * 0.205));
+  const avatarSize = storyResponsive.storyAvatarSize;
   const ringSize = avatarSize + 16;
   return (
     <TouchableOpacity
@@ -2612,17 +2613,18 @@ const VIDEO_FILTER_PREVIEW_STYLES = [
 
 export default function App() {
   const { width: appWindowWidth, height: appWindowHeight, fontScale: appFontScale } = useWindowDimensions();
-  // Shared responsive measurements for the main app shell. React Native reports
-  // logical dp values, so this adapts to phone size, rotation and split-screen.
-  const appCompact = appWindowWidth < 360;
-  const appNarrow = appWindowWidth < 340;
-  const appShort = appWindowHeight < 680;
-  const appScale = Math.max(0.88, Math.min(1.12, appWindowWidth / 390));
-  const appTextScale = Math.max(0.9, Math.min(1.25, appFontScale || 1));
-  const appSideInset = appNarrow ? 10 : appCompact ? 12 : Math.min(18, Math.max(14, appWindowWidth * 0.04));
-  const appHeaderHeight = appShort ? 52 : appCompact ? 54 : 58;
-  const appNavHeight = (Platform.OS === "android" ? 56 : 52) + (appShort ? 0 : 6);
-  const profileHighlightSize = Math.max(68, Math.min(96, appWindowWidth * 0.245));
+  // One shared responsive system handles compact phones, tablets, landscape,
+  // split-screen and user font scaling. No device-model-specific layouts.
+  const appResponsive = getResponsiveLayout(appWindowWidth, appWindowHeight, appFontScale, Platform.OS);
+  const appCompact = appResponsive.compact;
+  const appNarrow = appResponsive.narrow;
+  const appShort = appResponsive.short;
+  const appScale = appResponsive.scale;
+  const appTextScale = appResponsive.textScale;
+  const appSideInset = appResponsive.sideInset;
+  const appHeaderHeight = appResponsive.headerHeight;
+  const appNavHeight = appResponsive.navHeight;
+  const profileHighlightSize = appResponsive.profileHighlightSize;
   const profileHighlightItemWidth = profileHighlightSize + 34;
   const [activeTab, setActiveTab] = React.useState("Home");
   const tabSwipeDistance = React.useRef(0);
@@ -7239,7 +7241,7 @@ export default function App() {
   const homeLightAppearance = lightAppearance;
 
   return (
-    <SafeAreaView style={[styles.screen, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
+    <SafeAreaView style={[styles.screen, { width: "100%", maxWidth: appResponsive.contentMaxWidth, alignSelf: "center" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
       <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
@@ -9680,7 +9682,7 @@ export default function App() {
                           const isVideo = media.mediaType === "video";
                           const hasMultiple = (p.mediaItems?.length || 0) > 1;
                           return (
-                            <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: "33.3333%", aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
+                            <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: `${100 / appResponsive.gridColumns}%`, aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
                               {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri, headers: mediaRequestHeaders }} style={{ width: "100%", height: "100%" }} resizeMode="cover" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
                               {isVideo ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="play" size={17} color="#FFFFFF" /></View> : null}
                               {hasMultiple ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="copy-outline" size={17} color="#FFFFFF" /></View> : null}

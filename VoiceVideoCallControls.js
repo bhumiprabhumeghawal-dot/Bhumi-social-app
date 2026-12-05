@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { getResponsiveLayout } from "./responsiveLayout";
 import {
   ActivityIndicator,
   Modal,
@@ -78,7 +79,8 @@ if (!liveKitGlobalsRegistered) {
 
 function CallAvatarStage({ name, status, connected = false }) {
   const { width, height } = useWindowDimensions();
-  const compact = width < 360;
+  const stageResponsive = getResponsiveLayout(width, height, 1, Platform.OS);
+  const compact = stageResponsive.compact;
   const avatarSize = Math.max(104, Math.min(compact ? 126 : 154, Math.min(width * 0.42, height * 0.22)));
   const innerSize = avatarSize * 0.86;
   return (

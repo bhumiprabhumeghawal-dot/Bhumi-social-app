@@ -1,4 +1,5 @@
 import React from "react";
+import { getResponsiveLayout } from "./responsiveLayout";
 import {
   ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Modal, ScrollView,
   Platform, SafeAreaView, Text, TextInput, TouchableOpacity, View, Linking,
@@ -173,16 +174,16 @@ export default function DirectMessagesScreen({
     other: "#25202A", danger: "#FF6B6B",
   };
   const { width: windowWidth, height: windowHeight, fontScale } = useWindowDimensions();
-  // Logical dp dimensions adapt to rotation, split-screen and different phones.
-  const compactScreen = windowWidth < 360;
-  const shortScreen = windowHeight < 680;
-  const narrowScreen = windowWidth < 340;
-  const horizontalInset = narrowScreen ? 10 : compactScreen ? 12 : 16;
-  const rowAvatarSize = narrowScreen ? 46 : compactScreen ? 50 : 56;
-  const storyAvatarSize = narrowScreen ? 48 : compactScreen ? 50 : 54;
-  const storyRowGap = narrowScreen ? 9 : compactScreen ? 12 : 17;
+  const responsive = getResponsiveLayout(windowWidth, windowHeight, fontScale, Platform.OS);
+  const compactScreen = responsive.compact;
+  const shortScreen = responsive.short;
+  const narrowScreen = responsive.narrow;
+  const horizontalInset = responsive.sideInset;
+  const rowAvatarSize = narrowScreen ? 46 : compactScreen ? 50 : responsive.tablet ? 60 : 56;
+  const storyAvatarSize = narrowScreen ? 48 : compactScreen ? 50 : responsive.tablet ? 58 : 54;
+  const storyRowGap = narrowScreen ? 9 : compactScreen ? 12 : responsive.tablet ? 20 : 17;
   const composerIconSize = narrowScreen ? 20 : compactScreen ? 21 : 23;
-  const textScale = Math.min(Math.max(fontScale || 1, 0.9), 1.25);
+  const textScale = responsive.textScale;
   const [conversations, setConversations] = React.useState([]);
   const [presenceByUser, setPresenceByUser] = React.useState({});
   const [friendsNotes, setFriendsNotes] = React.useState([]);

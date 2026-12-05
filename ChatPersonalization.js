@@ -1,4 +1,5 @@
 import React from "react";
+import { getResponsiveLayout } from "./responsiveLayout";
 import {
   Modal, View, Text, TextInput, ScrollView, TouchableOpacity,
   Switch, ActivityIndicator, Platform, useWindowDimensions
@@ -71,10 +72,11 @@ const keyFor = (kind, username) => `messages.${kind}.${String(username || "").tr
 
 export default function ChatPersonalization({ visible, username, onClose, onSaved, appLanguage = "en" }) {
   const { width: chatStudioWidth, height: chatStudioHeight, fontScale: chatStudioFontScale } = useWindowDimensions();
-  const compact = chatStudioWidth < 360;
-  const short = chatStudioHeight < 680;
-  const inset = chatStudioWidth < 340 ? 12 : compact ? 14 : Math.min(20, chatStudioWidth * 0.045);
-  const textScale = Math.max(0.9, Math.min(1.2, chatStudioFontScale || 1));
+  const chatResponsive = getResponsiveLayout(chatStudioWidth, chatStudioHeight, chatStudioFontScale, Platform.OS);
+  const compact = chatResponsive.compact;
+  const short = chatResponsive.short;
+  const inset = chatResponsive.sideInset;
+  const textScale = chatResponsive.textScale;
   const t = React.useCallback((key) => translateAppText(appLanguage, key), [appLanguage]);
   const [name, setName] = React.useState("");
   const [theme, setTheme] = React.useState("royal");
