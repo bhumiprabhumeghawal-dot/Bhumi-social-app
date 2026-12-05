@@ -92,7 +92,7 @@ function CallAvatarStage({ name, status, connected = false }) {
       </View>
       <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: Math.min(29, width * 0.075), fontWeight: "700", marginTop: 12, letterSpacing: 0.2, textAlign: "center" }}>{name || "Bhumi Social"}</Text>
       <View style={{ marginTop: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 18, backgroundColor: "#171B22", borderWidth: 1, borderColor: "#303946", flexDirection: "row", alignItems: "center", gap: 8 }}>
-        {connected ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#45D483" }} /> : <ActivityIndicator color="#0095F6" size="small" />}
+        {connected ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#45D483" }} /> : <ActivityIndicator color="#8B5CF6" size="small" />}
         <Text style={{ color: "#D1D7E0", fontSize: 12, fontWeight: "600" }}>{status}</Text>
       </View>
     </View>
@@ -162,16 +162,16 @@ function CallVideoStage({ callType, remoteName, isConnected, callDuration, appLa
         ))
       ) : (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#121212" }}>
-          <View style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: "#262626", borderWidth: 1, borderColor: "#0095F6", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: "#262626", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="videocam" size={42} color="#FFFFFF" />
           </View>
-          <ActivityIndicator color="#0095F6" size="large" style={{ marginTop: 22 }} />
+          <ActivityIndicator color="#8B5CF6" size="large" style={{ marginTop: 22 }} />
           <Text style={{ color: "#FFFFFF", marginTop: 12, fontSize: 13 }}>{liveStatus}</Text>
         </View>
       )}
       <View pointerEvents="none" style={{ position: "absolute", top: 14, left: 14, right: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.55)", flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isConnected ? "#45D483" : "#0095F6" }} />
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: isConnected ? "#45D483" : "#8B5CF6" }} />
           <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>{liveStatus}</Text>
         </View>
         <View style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.55)" }}>
@@ -693,7 +693,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
 
       {call && callMinimized ? (
         <View {...callBubblePan.panHandlers} style={{ position: "absolute", right: 12, top: 116, zIndex: 9999, elevation: 30 }}>
-          <TouchableOpacity onPress={restoreCall} activeOpacity={0.88} style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#0095F6", borderWidth: 2, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 10 }}>
+          <TouchableOpacity onPress={restoreCall} activeOpacity={0.88} style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: "#8B5CF6", borderWidth: 2, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center", elevation: 10 }}>
             <Ionicons name={call.type === "video" ? "videocam" : "call"} size={25} color="#FFFFFF" />
             <View style={{ position: "absolute", right: -1, top: -1, width: 13, height: 13, borderRadius: 7, backgroundColor: "#22C55E", borderWidth: 2, borderColor: "#FFFFFF" }} />
           </TouchableOpacity>
@@ -705,7 +705,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
           <View pointerEvents="none" style={{ position: "absolute", bottom: 110, alignSelf: "center", width: Math.min(300, callWidth * 0.78), height: Math.min(300, callWidth * 0.78), borderRadius: Math.min(300, callWidth * 0.78) / 2, backgroundColor: "#17121F", opacity: 0.34 }} />
           <View {...callBubblePan.panHandlers} style={{ paddingHorizontal: callInset, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#0095F6" }} />
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#8B5CF6" }} />
               <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "700", letterSpacing: 0.2 }}>{call?.type === "video" ? label("video") : label("voice")}</Text>
             </View>
             <TouchableOpacity onPress={minimizeCall} accessibilityRole="button" accessibilityLabel="Minimize call" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: "#171B22", borderWidth: 1, borderColor: "#303946", alignItems: "center", justifyContent: "center" }}>
@@ -795,7 +795,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
                 status={roomConnected ? callDuration : (callMessage || (incoming ? label("incoming") : "Starting call…"))}
                 connected={roomConnected}
               />
-              {busy ? <ActivityIndicator color="#0095F6" size="small" style={{ marginTop: 22 }} /> : null}
+              {busy ? <ActivityIndicator color="#8B5CF6" size="small" style={{ marginTop: 22 }} /> : null}
               {incoming ? (
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: callCompact ? 8 : 18, marginTop: callShort ? 18 : 36, width: "100%" }}>
                   <TouchableOpacity onPress={declineCall} activeOpacity={0.85} style={{ width: 84, height: 104, alignItems: "center", justifyContent: "flex-start" }}>
@@ -818,7 +818,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
                       onPress={() => { tokenAttemptedRef.current = true; void connectCall(call); }}
                       disabled={busy}
                       activeOpacity={0.85}
-                      style={{ marginTop: 30, minWidth: 170, minHeight: 54, borderRadius: 18, backgroundColor: "#102A3C", borderWidth: 1, borderColor: "#0095F6", alignItems: "center", justifyContent: "center", paddingHorizontal: 18, opacity: busy ? 0.6 : 1 }}
+                      style={{ marginTop: 30, minWidth: 170, minHeight: 54, borderRadius: 18, backgroundColor: "#102A3C", borderWidth: 1, borderColor: "#8B5CF6", alignItems: "center", justifyContent: "center", paddingHorizontal: 18, opacity: busy ? 0.6 : 1 }}
                     >
                       <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "800" }}>{busy ? label("reconnecting") : label("reconnect")}</Text>
                     </TouchableOpacity>

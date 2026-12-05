@@ -8,9 +8,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { loadSettingsPreferences, saveSettingsPreferences } from "./api";
 import { translateAppText } from "./localization";
 
-const GOLD = "#0095F6";
+const GOLD = "#8B5CF6";
 const THEMES = [
-  { key: "royal", name: "Bhumi Blue", icon: "diamond", bg: "#000000", mine: "#3797F0", other: "#262626", accent: "#FFFFFF" },
+  { key: "royal", name: "Bhumi Violet", icon: "diamond", bg: "#090611", mine: "#6D42C4", other: "#21182F", accent: "#D8B86A" },
   { key: "midnight", name: "Midnight Black", icon: "moon", bg: "#080B12", mine: "#253044", other: "#151B27", accent: "#8FA8D8" },
   { key: "ocean", name: "Ocean Blue", icon: "water", bg: "#071521", mine: "#12415A", other: "#102A3A", accent: "#61C5E8" },
   { key: "rose", name: "Royal Rose", icon: "heart", bg: "#1B0B16", mine: "#63304A", other: "#321A29", accent: "#F0A0C0" },
@@ -188,14 +188,14 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
               <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "900" }}>{t("chatFavorite")}</Text>
               
             </View>
-            <Switch value={favorite} onValueChange={setFavorite} trackColor={{ false: "#555555", true: "#0095F6" }} thumbColor={favorite ? GOLD : "#FFFFFF"} />
+            <Switch value={favorite} onValueChange={setFavorite} trackColor={{ false: "#555555", true: "#8B5CF6" }} thumbColor={favorite ? GOLD : "#FFFFFF"} />
           </View>
           <View style={{ backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 15, padding: 14, marginBottom: 16, flexDirection: "row", alignItems: "center" }}>
             <View style={{ flex: 1, paddingRight: 10 }}>
               <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "900" }}>{t("chatCloseFriend")}</Text>
               <Text style={{ color: "#A8A8A8", fontSize: 11, marginTop: 4 }}></Text>
             </View>
-            <Switch value={closeFriend} onValueChange={setCloseFriend} trackColor={{ false: "#555555", true: "#0095F6" }} thumbColor={closeFriend ? GOLD : "#FFFFFF"} />
+            <Switch value={closeFriend} onValueChange={setCloseFriend} trackColor={{ false: "#555555", true: "#8B5CF6" }} thumbColor={closeFriend ? GOLD : "#FFFFFF"} />
           </View>
           {error ? <Text style={{ color: "#FF8585", fontSize: 12, marginBottom: 12 }}>{error}</Text> : null}
           <TouchableOpacity disabled={busy} onPress={save} style={{ backgroundColor: GOLD, borderRadius: 14, padding: 15, alignItems: "center", justifyContent: "center", opacity: busy ? 0.65 : 1 }}>
