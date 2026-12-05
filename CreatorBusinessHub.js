@@ -2,7 +2,7 @@ import React from "react";
 import { getResponsiveLayout } from "./responsiveLayout";
 import {
   ActivityIndicator, Modal, ScrollView, Text, TextInput,
-  TouchableOpacity, View, Linking, Share, useWindowDimensions
+  TouchableOpacity, View, Linking, Share, Platform, useWindowDimensions
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { translateAppText } from "./localization";
