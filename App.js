@@ -226,7 +226,8 @@ function isVersionNewer(latest, current) {
 }
 
 function Story({ item, onPress, lightAppearance = false }) {
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight, fontScale: storyFontScale } = useWindowDimensions();
+  const storyResponsive = getResponsiveLayout(screenWidth, screenHeight, storyFontScale, Platform.OS);
   const [storyClock, setStoryClock] = React.useState(Date.now());
   React.useEffect(() => {
     const timer = setInterval(() => setStoryClock(Date.now()), 60000);
@@ -239,8 +240,7 @@ function Story({ item, onPress, lightAppearance = false }) {
     storyClock - storyCreatedAt >= 0 &&
     storyClock - storyCreatedAt < 24 * 60 * 60 * 1000
   );
-  const compact = screenWidth < 360;
-  const avatarSize = compact ? 68 : Math.min(84, Math.max(72, screenWidth * 0.205));
+  const avatarSize = storyResponsive.storyAvatarSize;
   const ringSize = avatarSize + 16;
   return (
     <TouchableOpacity
@@ -9682,7 +9682,7 @@ export default function App() {
                           const isVideo = media.mediaType === "video";
                           const hasMultiple = (p.mediaItems?.length || 0) > 1;
                           return (
-                            <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: "33.3333%", aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
+                            <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: `${100 / appResponsive.gridColumns}%`, aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
                               {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri, headers: mediaRequestHeaders }} style={{ width: "100%", height: "100%" }} resizeMode="cover" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
                               {isVideo ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="play" size={17} color="#FFFFFF" /></View> : null}
                               {hasMultiple ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="copy-outline" size={17} color="#FFFFFF" /></View> : null}
