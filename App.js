@@ -652,6 +652,7 @@ function ReelVideo(props) {
 const ReelVideoPlain = React.memo(function ReelVideoPlain({
   uri,
   audioUrl,
+  authToken,
   height = 420,
   active = true,
   preload = false,
@@ -679,7 +680,7 @@ const ReelVideoPlain = React.memo(function ReelVideoPlain({
     };
   }, [active, audioUrl, muted, soundtrackPlayer]);
 
-  const player = useVideoPlayer({ uri, useCaching: true }, (p) => {
+  const player = useVideoPlayer({ uri, headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined, useCaching: true }, (p) => {
     p.loop = loop;
     p.muted = muted;
   });
@@ -1568,6 +1569,7 @@ function PostCard({
               >
                 {media.uri && media.mediaType === "video" ? (
                   <ReelVideo
+                    authToken={authSession?.token}
                     appLanguage={appLanguage}
                     lightAppearance={lightAppearance}
                     uri={media.uri}
@@ -1620,6 +1622,7 @@ function PostCard({
           >
             {post.uri && post.mediaType === "video" ? (
               <ReelVideo
+                    authToken={authSession?.token}
                     appLanguage={appLanguage}
                 lightAppearance={lightAppearance}
                 uri={post.uri}
