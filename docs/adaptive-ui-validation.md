@@ -28,3 +28,5 @@ The adaptive UI branch is built by Android CI for verification. Test-branch APKs
 ## Device verification still required
 
 A successful CI build verifies bundling and Android compilation, but final visual acceptance still requires installing the APK on physical small-screen, standard, large-screen and tablet devices, then checking portrait and landscape layouts.
+
+CI verification is enabled for the dedicated adaptive UI branch; its APK remains a build artifact until physical-device checks pass.
