@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { StatusBar } from "expo-status-bar";
 import appConfig from "./app.json";
+import { getResponsiveLayout } from "./responsiveLayout";
 import SettingsDashboard from "./SettingsDashboard";
 import { translateAppText, translateAppTextValue } from "./localization";
 import ChatPersonalization from "./ChatPersonalization";
@@ -2612,17 +2613,18 @@ const VIDEO_FILTER_PREVIEW_STYLES = [
 
 export default function App() {
   const { width: appWindowWidth, height: appWindowHeight, fontScale: appFontScale } = useWindowDimensions();
-  // Shared responsive measurements for the main app shell. React Native reports
-  // logical dp values, so this adapts to phone size, rotation and split-screen.
-  const appCompact = appWindowWidth < 360;
-  const appNarrow = appWindowWidth < 340;
-  const appShort = appWindowHeight < 680;
-  const appScale = Math.max(0.88, Math.min(1.12, appWindowWidth / 390));
-  const appTextScale = Math.max(0.9, Math.min(1.25, appFontScale || 1));
-  const appSideInset = appNarrow ? 10 : appCompact ? 12 : Math.min(18, Math.max(14, appWindowWidth * 0.04));
-  const appHeaderHeight = appShort ? 52 : appCompact ? 54 : 58;
-  const appNavHeight = (Platform.OS === "android" ? 56 : 52) + (appShort ? 0 : 6);
-  const profileHighlightSize = Math.max(68, Math.min(96, appWindowWidth * 0.245));
+  // One shared responsive system handles compact phones, tablets, landscape,
+  // split-screen and user font scaling. No device-model-specific layouts.
+  const appResponsive = getResponsiveLayout(appWindowWidth, appWindowHeight, appFontScale, Platform.OS);
+  const appCompact = appResponsive.compact;
+  const appNarrow = appResponsive.narrow;
+  const appShort = appResponsive.short;
+  const appScale = appResponsive.scale;
+  const appTextScale = appResponsive.textScale;
+  const appSideInset = appResponsive.sideInset;
+  const appHeaderHeight = appResponsive.headerHeight;
+  const appNavHeight = appResponsive.navHeight;
+  const profileHighlightSize = appResponsive.profileHighlightSize;
   const profileHighlightItemWidth = profileHighlightSize + 34;
   const [activeTab, setActiveTab] = React.useState("Home");
   const tabSwipeDistance = React.useRef(0);
@@ -7239,7 +7241,7 @@ export default function App() {
   const homeLightAppearance = lightAppearance;
 
   return (
-    <SafeAreaView style={[styles.screen, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
+    <SafeAreaView style={[styles.screen, { width: "100%", maxWidth: appResponsive.contentMaxWidth, alignSelf: "center" }, lightAppearance && { backgroundColor: "#F7F7F7" }]}>
       <StatusBar style={lightAppearance ? "dark" : "light"} hidden={false} translucent={false} />
       <VoiceVideoCallControls username={selectedChatUser} currentUsername={authSession?.username} enableOutgoing={false} showButtons={false} appLanguage={appLanguage} />
 
