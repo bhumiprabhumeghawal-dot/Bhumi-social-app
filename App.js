@@ -1206,6 +1206,43 @@ function FloatingReactionBurst({ reaction }) {
     </View>
   );
 }
+function PostSongPlayer({ uri, title, artist, lightAppearance = false }) {
+  const player = useAudioPlayer(uri ? { uri } : null);
+  const status = useAudioPlayerStatus(player);
+  if (!uri) return null;
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        try {
+          if (status.playing) player.pause();
+          else player.play();
+        } catch (error) {
+          console.log("POST_SONG_PLAY_ERROR:", error?.message);
+        }
+      }}
+      activeOpacity={0.82}
+      accessibilityRole="button"
+      accessibilityLabel={status.playing ? "Pause song preview" : "Play song preview"}
+      style={{
+        flexDirection: "row", alignItems: "center", gap: 10,
+        paddingHorizontal: 12, paddingVertical: 9, marginBottom: 7,
+        borderRadius: 12, backgroundColor: lightAppearance ? "#F3F4F8" : "#211A30",
+      }}
+    >
+      <Ionicons name={status.playing ? "pause-circle" : "play-circle"} size={30} color="#8B5CF6" />
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ color: lightAppearance ? "#171321" : "#FFFFFF", fontSize: 13, fontWeight: "700" }}>
+          {title || "Song preview"}
+        </Text>
+        <Text numberOfLines={1} style={{ color: lightAppearance ? "#66616F" : "#C5B9D8", fontSize: 11 }}>
+          {artist ? artist + " · " : ""}Song preview
+        </Text>
+      </View>
+      <Ionicons name="musical-notes" size={17} color="#8B5CF6" />
+    </TouchableOpacity>
+  );
+}
+
 function PostCard({
   post,
   authSession,
@@ -1646,6 +1683,7 @@ function PostCard({
             />
           </TouchableOpacity>
         ) : null}
+        {post.audioUrl && post.mediaType !== "video" ? <PostSongPlayer uri={post.audioUrl} title={post.audioTitle} artist={post.audioArtist} lightAppearance={lightAppearance} /> : null}
         <FloatingReactionBurst reaction={reactionBurst} />
         {post.mediaItems?.length > 0 && (
           <Text
@@ -3071,6 +3109,7 @@ export default function App() {
   const [zoomEffectLevel, setZoomEffectLevel] = React.useState(1.5);
   const [zoomEffectDuration, setZoomEffectDuration] = React.useState(3);
   const [musicAsset, setMusicAsset] = React.useState(null);
+  const [postSongUrl, setPostSongUrl] = React.useState("");
   const [musicSearchOpen, setMusicSearchOpen] = React.useState(false);
   const [musicSearchQuery, setMusicSearchQuery] = React.useState("");
   const [musicSearchLoading, setMusicSearchLoading] = React.useState(false);
@@ -5922,6 +5961,8 @@ export default function App() {
       if (noteComposerOpen) {
         setNoteSong({ url: track.previewUrl, title: track.title, artist: track.artist });
         setNoteDraft((current) => (current && !current.startsWith("🎵 ") ? current : `🎵 ${track.title}`).slice(0, 60));
+      } else {
+        setPostSongUrl(track.previewUrl);
       }
       setMusicSearchOpen(false);
     } catch (error) {
@@ -6157,6 +6198,7 @@ export default function App() {
             uploadAsset,
             mediaDraftCaption.trim(),
             groupId,
+            kind === "posts" ? postSongUrl : "",
           ),
         );
       }
@@ -6165,6 +6207,7 @@ export default function App() {
       musicPlayer.pause();
       setMediaDraftIndex(0);
       setMediaDraftCaption("");
+      setPostSongUrl("");
       setZoomEffectEnabled(false);
       setZoomEffectLevel(1.5);
       setZoomEffectDuration(3);
