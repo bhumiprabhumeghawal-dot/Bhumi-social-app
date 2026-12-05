@@ -759,7 +759,12 @@ export default function SettingsDashboard({ visible, username, onClose, onLogout
               duration_minutes: locationDurationRef.current,
             });
           } catch (error) {
-            setLocationStatus(error?.message || "The location could not be updated.");
+            const message = error?.message || "The location could not be updated.";
+            if (/not found|mutual followers|permission/i.test(message)) {
+              await stopLocationShare(active.shareId).catch(() => {});
+              await stopLocationWatcher();
+            }
+            setLocationStatus(message);
           }
         });
       }
