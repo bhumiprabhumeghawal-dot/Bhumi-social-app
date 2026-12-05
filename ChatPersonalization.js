@@ -70,7 +70,7 @@ const THEMES = [
 
 const keyFor = (kind, username) => `messages.${kind}.${String(username || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "")}`;
 
-export default function ChatPersonalization({ visible, username, onClose, onSaved, appLanguage = "en" }) {
+export default function ChatPersonalization({ visible, username, onClose, onSaved, appLanguage = "en", lightAppearance = false }) {
   const { width: chatStudioWidth, height: chatStudioHeight, fontScale: chatStudioFontScale } = useWindowDimensions();
   const chatResponsive = getResponsiveLayout(chatStudioWidth, chatStudioHeight, chatStudioFontScale, Platform.OS);
   const compact = chatResponsive.compact;
@@ -78,6 +78,10 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
   const inset = chatResponsive.sideInset;
   const textScale = chatResponsive.textScale;
   const t = React.useCallback((key) => translateAppText(appLanguage, key), [appLanguage]);
+  const studioBg = lightAppearance ? "#FFFFFF" : "#090611";
+  const studioPanel = lightAppearance ? "#F5F5F5" : "#130D1D";
+  const studioBorder = lightAppearance ? "#E5E5E5" : "#30253E";
+  const studioText = lightAppearance ? "#111111" : "#F5F5F5";
   const [name, setName] = React.useState("");
   const [theme, setTheme] = React.useState("royal");
   const [favorite, setFavorite] = React.useState(false);
@@ -138,11 +142,11 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
   const selected = THEMES.find((item) => item.key === theme) || THEMES[0];
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: "#000000", paddingTop: short ? 8 : 18, paddingBottom: Platform.OS === "android" ? (short ? 12 : 28) : 12 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: inset, paddingTop: 4, paddingBottom: short ? 9 : 15, borderBottomWidth: 1, borderBottomColor: "#262626", backgroundColor: "#000000" }}>
+      <View style={{ flex: 1, backgroundColor: studioBg, paddingTop: short ? 8 : 18, paddingBottom: Platform.OS === "android" ? (short ? 12 : 28) : 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: inset, paddingTop: 4, paddingBottom: short ? 9 : 15, borderBottomWidth: 1, borderBottomColor: studioBorder, backgroundColor: studioBg }}>
           <View style={{ flex: 1 }}>
             <Text style={{ color: GOLD, fontSize: 10, fontWeight: "900", letterSpacing: 2 }}>BHUMI CHAT STUDIO</Text>
-            <Text style={{ color: "#FFFFFF", fontSize: Math.round(21 * textScale), fontWeight: "900", letterSpacing: -0.4, marginTop: 4 }}>{t("chatPersonalization")}</Text>
+            <Text style={{ color: studioText, fontSize: Math.round(21 * textScale), fontWeight: "900", letterSpacing: -0.4, marginTop: 4 }}>{t("chatPersonalization")}</Text>
             <Text style={{ color: "#A8A8A8", fontSize: 12, marginTop: 3 }}>@{username}</Text>
           </View>
           <TouchableOpacity onPress={onClose} style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center" }}>
@@ -150,12 +154,12 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={{ padding: inset, paddingBottom: short ? 20 : 36 }} keyboardShouldPersistTaps="handled">
-          <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "800", marginBottom: 9 }}>{t("displayName")}</Text>
+          <Text style={{ color: studioText, fontSize: 14, fontWeight: "800", marginBottom: 9 }}>{t("displayName")}</Text>
           <TextInput value={name} onChangeText={setName} placeholder={username} placeholderTextColor="#8F829F" maxLength={40}
-            style={{ color: "#FFFFFF", backgroundColor: "#121212", borderWidth: 1, borderColor: "#262626", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13, fontSize: 15 }} />
+            style={{ color: studioText, backgroundColor: studioPanel, borderWidth: 1, borderColor: studioBorder, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13, fontSize: 15 }} />
           
 
-          <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "800", marginBottom: 10 }}>{t("appearance")}</Text>
+          <Text style={{ color: studioText, fontSize: 14, fontWeight: "800", marginBottom: 10 }}>{t("appearance")}</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
             {THEMES.map((item) => (
               <TouchableOpacity key={item.key} onPress={() => setTheme(item.key)} activeOpacity={0.85}
@@ -168,7 +172,7 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
                   <View style={{ height: 7, flex: 1, borderRadius: 5, backgroundColor: item.mine }} />
                   <View style={{ height: 7, flex: 1, borderRadius: 5, backgroundColor: item.other }} />
                 </View>
-                <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "800", marginTop: 7 }}>{item.name}</Text>
+                <Text style={{ color: studioText, fontSize: 12, fontWeight: "800", marginTop: 7 }}>{item.name}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -176,10 +180,10 @@ export default function ChatPersonalization({ visible, username, onClose, onSave
           <View style={{ backgroundColor: selected.bg, borderWidth: 1, borderColor: selected.accent, borderRadius: 15, padding: 14, marginBottom: 20 }}>
             <Text style={{ color: selected.accent, fontSize: 10, fontWeight: "900", marginBottom: 9 }}>{t("appearance").toUpperCase()}</Text>
             <View style={{ alignSelf: "flex-start", backgroundColor: selected.other, borderRadius: 13, padding: 10, marginBottom: 7 }}>
-              <Text style={{ color: "#FFFFFF", fontSize: 12 }}>{t("chatPreviewIncoming")}</Text>
+              <Text style={{ color: studioText, fontSize: 12 }}>{t("chatPreviewIncoming")}</Text>
             </View>
             <View style={{ alignSelf: "flex-end", backgroundColor: selected.mine, borderRadius: 13, padding: 10 }}>
-              <Text style={{ color: "#FFFFFF", fontSize: 12 }}>{t("chatPreviewReply")}</Text>
+              <Text style={{ color: studioText, fontSize: 12 }}>{t("chatPreviewReply")}</Text>
             </View>
           </View>
 
