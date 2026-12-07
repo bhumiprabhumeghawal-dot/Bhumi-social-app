@@ -18,7 +18,7 @@ export function getResponsiveLayout(width, height, fontScale = 1, platform = "an
   const sideInset = narrow ? 10 : compact ? 12 : tablet ? 22 : clamp(screenWidth * 0.04, 14, 18);
   const headerHeight = short ? 52 : compact ? 54 : 58;
   const navHeight = (platform === "android" ? 56 : 52) + (short ? 0 : 6);
-  const storyAvatarSize = clamp(screenWidth * (tablet ? 0.105 : 0.18), 62, 84);
+  const storyAvatarSize = clamp(screenWidth * (tablet ? 0.075 : 0.135), 48, 58);
   const contentMaxWidth = largeTablet ? 900 : tablet ? 760 : screenWidth;
 
   return {
