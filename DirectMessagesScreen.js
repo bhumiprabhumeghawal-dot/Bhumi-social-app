@@ -181,6 +181,7 @@ export default function DirectMessagesScreen({
   const narrowScreen = responsive.narrow;
   const horizontalInset = responsive.sideInset;
   const rowAvatarSize = narrowScreen ? 46 : compactScreen ? 50 : responsive.tablet ? 60 : 56;
+  const [avatarImageErrors, setAvatarImageErrors] = React.useState({});
   const storyAvatarSize = narrowScreen ? 48 : compactScreen ? 50 : responsive.tablet ? 58 : 54;
   const storyRowGap = narrowScreen ? 9 : compactScreen ? 12 : responsive.tablet ? 20 : 17;
   const composerIconSize = narrowScreen ? 20 : compactScreen ? 21 : 23;
@@ -653,10 +654,11 @@ export default function DirectMessagesScreen({
     const username = String(item?.username || item?.peerUsername || item?.otherUsername || "").toLowerCase();
     const letter = String(item?.displayName || item?.username || peer || "?").slice(0, 1).toUpperCase();
     const online = Boolean(presenceByUser[username]?.isOnline);
+    const avatarErrorKey = `${username}:${uri || "none"}`;
     return (
       <View style={{ width: size, height: size, position: "relative" }}>
-        {uri ? (
-          <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.field }} />
+        {uri && !avatarImageErrors[avatarErrorKey] ? (
+          <Image source={{ uri }} onError={() => setAvatarImageErrors((prev) => ({ ...prev, [avatarErrorKey]: true }))} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.field }} />
         ) : (
           <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: "#E5E5E5", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: C.text, fontWeight: "800", fontSize: size * 0.38 }}>{letter}</Text>
