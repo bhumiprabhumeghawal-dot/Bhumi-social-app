@@ -1749,7 +1749,11 @@ def upload_profile_avatar(username):
         if destination.stat().st_size == 0:
             destination.unlink(missing_ok=True)
             return jsonify({"error": "Empty image"}), 400
-        avatar_url = f"/uploads/profiles/{stored}"
+        # Profile photos must use the same persistent object storage as other media.
+        # Render instances have ephemeral local filesystems, so local-only avatar URLs
+        # disappear after restarts and are not shared between instances.
+        remote_avatar_url = upload_media_file(str(destination), "profiles", stored)
+        avatar_url = remote_avatar_url or f"/uploads/profiles/{stored}"
         with get_db() as db:
             profile_json(db, username)
             old = db.execute(
@@ -1757,8 +1761,14 @@ def upload_profile_avatar(username):
             ).fetchone()["avatar_url"]
             db.execute("UPDATE profiles SET avatar_url=? WHERE username=?",
                        (avatar_url, username))
+        if remote_avatar_url:
+            destination.unlink(missing_ok=True)
         if old and old.startswith("/uploads/profiles/"):
-            (folder / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
+            old_filename = old.rsplit("/", 1)[1]
+            if is_remote_media_filename(old_filename):
+                delete_remote_media("profiles", old_filename)
+            else:
+                (folder / old_filename).unlink(missing_ok=True)
         with get_db() as db:
             return jsonify({"ok": True, "profile": profile_json(db, username)}), 201
     except Exception:
@@ -1779,7 +1789,11 @@ def delete_profile_avatar(username):
         db.execute("UPDATE profiles SET avatar_url=NULL WHERE username=?", (username,))
         result = profile_json(db, username)
     if old and old.startswith("/uploads/profiles/"):
-        (UPLOAD_DIR / "profiles" / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
+        old_filename = old.rsplit("/", 1)[1]
+        if is_remote_media_filename(old_filename):
+            delete_remote_media("profiles", old_filename)
+        else:
+            (UPLOAD_DIR / "profiles" / old_filename).unlink(missing_ok=True)
     return jsonify({"ok": True, "profile": result})
 
 
