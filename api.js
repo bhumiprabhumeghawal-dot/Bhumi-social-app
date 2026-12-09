@@ -720,7 +720,9 @@ export async function uploadProfileAvatar(asset, username = 'you') {
   const ext = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
   const mime = {
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-    webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff',
+    webp: 'image/webp', gif: 'image/gif',
+    heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp',
+    tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff',
   }[ext] || 'image/jpeg';
 
   const authSession = await getAuthSession();
@@ -1435,10 +1437,11 @@ export async function uploadChatAttachment(asset) {
     'application/rtf': 'rtf', 'application/zip': 'zip', 'application/x-zip-compressed': 'zip', 'application/vnd.rar': 'rar', 'application/x-rar-compressed': 'rar', 'application/x-7z-compressed': '7z',
   };
   const suppliedMime = String(asset.mimeType || asset.mime || '').toLowerCase().split(';')[0].trim();
-  const assetKind = String(asset.type || '').toLowerCase();
-  // Image/video/audio pickers often return content:// URIs with no filename
-  // extension and omit mimeType. Infer a safe extension from the picker type.
-  const normalizedMime = suppliedMime.endsWith('/*') ? suppliedMime : suppliedMime;
+  const assetKind = String(asset.type || '').toLowerCase().trim();
+  // Some Android document providers expose the MIME type in type rather than
+  // mimeType; others return only a broad image/video/audio kind. Normalize
+  // both shapes before inferring an extension for content:// URIs.
+  const normalizedMime = suppliedMime || (assetKind.includes('/') ? assetKind : '');
   const inferredExtension = mimeToExtension[normalizedMime] ||
     (assetKind === 'image' || normalizedMime.startsWith('image/') ? 'jpg' :
       assetKind === 'video' || normalizedMime.startsWith('video/') ? 'mp4' :
