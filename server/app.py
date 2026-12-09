@@ -5042,10 +5042,7 @@ def get_message_conversations():
 
     with get_db() as db:
         now = datetime.now(timezone.utc).isoformat()
-        db.execute(
-            "DELETE FROM direct_messages WHERE expires_at IS NOT NULL AND expires_at <= ?",
-            (now,),
-        )
+        # Preserve DM history: never delete messages automatically on inbox reads.
         db.execute(
             """
             UPDATE direct_messages
@@ -5082,9 +5079,8 @@ def get_message_conversations():
               )
             WHERE (LOWER(dm.sender_username)=LOWER(?)
                OR LOWER(dm.recipient_username)=LOWER(?))
-              AND (dm.expires_at IS NULL OR dm.expires_at > ?)
             ORDER BY dm.created_at DESC, dm.id DESC
-        """, (current, current, current, current, current, now)).fetchall()
+        """, (current, current, current, current, current)).fetchall()
         connected_rows = db.execute("""
             SELECT CASE WHEN LOWER(follower)=LOWER(?) THEN following ELSE follower END AS peer
             FROM follows
@@ -5243,11 +5239,7 @@ def get_direct_messages(username):
 
         target = user["username"]
         now = datetime.now(timezone.utc).isoformat()
-        db.execute(
-            "DELETE FROM direct_messages WHERE expires_at IS NOT NULL AND expires_at <= ?",
-            (now,),
-        )
-
+        # Preserve DM history; expired-message cleanup is intentionally disabled.
         receipts_enabled = _chat_preference(db, current, "messages.readReceipts", True)
         if receipts_enabled:
             db.execute("""
@@ -5296,10 +5288,9 @@ def get_direct_messages(username):
             LEFT JOIN profiles recipient_profile ON LOWER(recipient_profile.username)=LOWER(dm.recipient_username)
             WHERE ((LOWER(dm.sender_username)=LOWER(?) AND LOWER(dm.recipient_username)=LOWER(?))
                OR (LOWER(dm.sender_username)=LOWER(?) AND LOWER(dm.recipient_username)=LOWER(?)))
-              AND (dm.expires_at IS NULL OR dm.expires_at > ?)
             ORDER BY dm.created_at ASC, dm.id ASC
             LIMIT 500
-        """, (current, target, target, current, current, now)).fetchall()
+        """, (current, target, target, current, current)).fetchall()
 
     return jsonify({
         "username": target,
@@ -5458,12 +5449,9 @@ def send_direct_message(username):
             if not parent:
                 return jsonify({"error": "Reply message not found in this chat."}), 404
 
-        disappearing = _chat_preferences(db, current).get("messages.disappearing", "off")
-        expiry_hours = {"24h": 24, "7d": 24 * 7, "24_hours": 24, "7_days": 24 * 7}.get(disappearing)
-        expires_at = (
-            (datetime.now(timezone.utc) + timedelta(hours=expiry_hours)).isoformat()
-            if expiry_hours else None
-        )
+        # Direct messages are retained until the sender explicitly unsends them.
+        # A stale disappearing-message preference must not silently erase chat history.
+        expires_at = None
         db.execute("""
             INSERT INTO direct_messages (
                 id, sender_username, recipient_username, body, image_url, created_at,
