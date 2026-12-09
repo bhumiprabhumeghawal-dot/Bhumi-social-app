@@ -243,6 +243,12 @@ function Story({ item, onPress, lightAppearance = false }) {
   const avatarSize = storyResponsive.storyAvatarSize;
   const ringSize = avatarSize + 16;
   const [avatarLoadFailed, setAvatarLoadFailed] = React.useState(false);
+  const storyAvatarSource = item?.avatarUrl || (item?.own ? item?.uri : null);
+  React.useEffect(() => {
+    // A newly uploaded/replaced photo must be tried again; do not keep the
+    // previous image's failed-load state for the new avatar URL.
+    setAvatarLoadFailed(false);
+  }, [storyAvatarSource]);
   return (
     <TouchableOpacity
       style={[styles.story, { width: ringSize + 4 }]}
@@ -265,9 +271,9 @@ function Story({ item, onPress, lightAppearance = false }) {
             { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, backgroundColor: item.color || "#DDE7F5" },
           ]}
         >
-          {(item.avatarUrl || (item.own ? item.uri : null)) && !avatarLoadFailed ? (
+          {storyAvatarSource && !avatarLoadFailed ? (
             <Image
-              source={{ uri: item.avatarUrl || item.uri }}
+              source={{ uri: storyAvatarSource }}
               style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }}
               resizeMode="cover"
               onError={() => setAvatarLoadFailed(true)}
@@ -9465,9 +9471,9 @@ export default function App() {
                     minWidth: 0,
                   }}
                 >
-                  {item.avatarUrl && !profileImageErrors["user-list:" + item.username] ? (
+                  {item.avatarUrl && !profileImageErrors["user-list:" + item.username + ":" + (item.avatarUrl || "")] ? (
                     <Image
-                      onError={() => setProfileImageErrors((prev) => ({ ...prev, ["user-list:" + item.username]: true }))}
+                      onError={() => setProfileImageErrors((prev) => ({ ...prev, ["user-list:" + item.username + ":" + (item.avatarUrl || "")]: true }))}
                       source={{
                         uri: item.avatarUrl.startsWith("http")
                           ? item.avatarUrl
@@ -10406,9 +10412,9 @@ export default function App() {
                       borderColor: "#262626",
                     }}
                   >
-                    {item.avatarUrl && !profileImageErrors["connection:" + item.username] ? (
+                    {item.avatarUrl && !profileImageErrors["connection:" + item.username + ":" + (item.avatarUrl || "")] ? (
                       <Image
-                        onError={() => setProfileImageErrors((prev) => ({ ...prev, ["connection:" + item.username]: true }))}
+                        onError={() => setProfileImageErrors((prev) => ({ ...prev, ["connection:" + item.username + ":" + (item.avatarUrl || "")]: true }))}
                         source={{ uri: item.avatarUrl }}
                         style={{
                           width: 42,
