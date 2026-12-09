@@ -5291,7 +5291,7 @@ def get_direct_messages(username):
                OR (LOWER(dm.sender_username)=LOWER(?) AND LOWER(dm.recipient_username)=LOWER(?)))
             ORDER BY dm.created_at ASC, dm.id ASC
             LIMIT 500
-        """, (current, target, target, current, current)).fetchall()
+        """, (current, current, target, target, current)).fetchall()
         try:
             account_rows = db.execute("""
                 SELECT COUNT(*) AS n FROM direct_messages
