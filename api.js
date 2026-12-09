@@ -1305,11 +1305,25 @@ export async function getChatPresence(username) {
 }
 
 export async function loadMessageConversations() {
-  return coalesceChatRead('conversations', async () => {
-    const response = await fetch(`${API_BASE_URL}/api/messages/conversations`, { headers: await authHeaders() });
+  const session = await getAuthSession();
+  const accountKey = String(session?.username || '').trim().toLowerCase();
+  return coalesceChatRead(`conversations:${accountKey}`, async () => {
+    const response = await fetch(`${API_BASE_URL}/api/messages/conversations?refresh=${Date.now()}`, {
+      headers: await authHeaders({
+        'Cache-Control': 'no-cache, no-store, max-age=0',
+        'Pragma': 'no-cache',
+      }),
+      cache: 'no-store',
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not load conversations.');
-    return (data.conversations || []).map(withAbsoluteAvatar);
+    const rows = Array.isArray(data)
+      ? data
+      : Array.isArray(data.conversations) ? data.conversations
+      : Array.isArray(data.items) ? data.items
+      : Array.isArray(data.data?.conversations) ? data.data.conversations
+      : [];
+    return rows.filter((item) => item && typeof item === 'object').map(withAbsoluteAvatar);
   });
 }
 
