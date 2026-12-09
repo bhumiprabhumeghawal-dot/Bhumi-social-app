@@ -9,14 +9,32 @@ const DEVICE_PLATFORM = String(Platform.OS || "unknown").replace(/[^A-Za-z0-9_-]
 const DEVICE_OS_VERSION = String(Platform.Version ?? "unknown").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 24) || "unknown";
 const DEVICE_NAME_HEADER = `${DEVICE_PLATFORM} device ${DEVICE_OS_VERSION}`;
 
+const AVATAR_URL_KEYS = [
+  "avatarUrl", "avatar_url", "senderAvatarUrl", "sender_avatar_url",
+  "recipientAvatarUrl", "recipient_avatar_url", "profilePicture",
+  "profile_picture", "avatar", "photoUrl", "photo_url",
+];
+
+const normalizeAvatarUrl = (value) => {
+  if (typeof value !== "string" || !value.trim()) return value ?? null;
+  const url = value.trim();
+  if (/^(https?:|data:|file:|content:)/i.test(url)) return url;
+  if (url.startsWith("//")) return `https:${url}`;
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+};
+
+// Normalize nested response shapes from profile, feed, search, inbox and DM APIs.
 const withAbsoluteAvatar = (item) => {
+  if (Array.isArray(item)) return item.map(withAbsoluteAvatar);
   if (!item || typeof item !== "object") return item;
   const next = { ...item };
-  for (const key of ["avatarUrl", "senderAvatarUrl", "recipientAvatarUrl", "profilePicture", "avatar"]) {
-    const value = next[key];
-    if (typeof value === "string" && value.trim() && !/^https?:\/\//i.test(value)) {
-      next[key] = `${API_BASE_URL}${value.startsWith("/") ? "" : "/"}${value}`;
+  for (const key of AVATAR_URL_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(next, key)) {
+      next[key] = normalizeAvatarUrl(next[key]);
     }
+  }
+  for (const [key, value] of Object.entries(next)) {
+    if (value && typeof value === "object") next[key] = withAbsoluteAvatar(value);
   }
   return next;
 };
@@ -609,11 +627,9 @@ export async function loadProfile(username = 'you', viewer = 'you') {
   );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not load the profile.');
-  if (data.profile?.avatarUrl && !data.profile.avatarUrl.startsWith('http')) {
-    data.profile.avatarUrl = `${API_BASE_URL}${data.profile.avatarUrl}`;
-  }
-  await saveCachedProfile(username, viewer, data);
-  return data;
+  const normalized = withAbsoluteAvatar(data);
+  await saveCachedProfile(username, viewer, normalized);
+  return normalized;
 }
 
 export async function recordContentView(kind, contentId) {
@@ -795,7 +811,7 @@ export async function loadProfileConnections(username, type = 'followers') {
   );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not load the list.');
-  return data;
+  return withAbsoluteAvatar(data);
 }
 
 
@@ -1199,7 +1215,7 @@ export async function loadFollowRequests() {
   const response = await fetch(`${API_BASE_URL}/api/follow-requests`, { headers: await authHeaders() });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not load follow requests.');
-  return data.requests || [];
+  return withAbsoluteAvatar(data.requests || []);
 }
 
 export async function acceptFollowRequest(requestId) {
@@ -1622,7 +1638,7 @@ export async function loadFeedUserLists() {
   const response = await fetch(`${API_BASE_URL}/api/feed/lists`, { headers: await authHeaders() });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Could not load Favorites and Muted accounts.");
-  return { favorites: data.favorites || [], muted: data.muted || [] };
+  return { favorites: withAbsoluteAvatar(data.favorites || []), muted: withAbsoluteAvatar(data.muted || []) };
 }
 
 export async function addFeedUserList(listType, username) {
