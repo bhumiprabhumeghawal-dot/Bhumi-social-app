@@ -5129,6 +5129,7 @@ def get_message_conversations():
             "unreadCount": int(row["unread_count"] or 0),
         })
 
+    app.logger.info("DM_INBOX_FETCH raw_rows=%s conversations=%s", len(rows), len(conversations))
     return jsonify({"conversations": conversations})
 
 
@@ -5291,6 +5292,7 @@ def get_direct_messages(username):
             ORDER BY dm.created_at ASC, dm.id ASC
             LIMIT 500
         """, (current, target, target, current, current)).fetchall()
+        app.logger.info("DM_HISTORY_FETCH rows=%s", len(rows))
 
     return jsonify({
         "username": target,
