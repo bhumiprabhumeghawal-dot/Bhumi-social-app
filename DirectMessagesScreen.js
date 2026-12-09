@@ -230,7 +230,11 @@ export default function DirectMessagesScreen({
         loadMessageConversations(),
         loadUserNotes().catch(() => ({ friendsNotes: [] })),
       ]);
-      setConversations(Array.isArray(rows) ? rows : []);
+      setConversations((previous) => {
+        const incoming = Array.isArray(rows) ? rows : [];
+        // A transient empty response must not blank an already hydrated inbox.
+        return incoming.length === 0 && previous.length > 0 ? previous : incoming;
+      });
       setFriendsNotes(Array.isArray(notes?.friendsNotes) ? notes.friendsNotes : []);
       setOwnNote(notes?.ownNote || null);
     } catch (e) {
