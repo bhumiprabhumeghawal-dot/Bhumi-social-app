@@ -12,7 +12,9 @@ const DEVICE_NAME_HEADER = `${DEVICE_PLATFORM} device ${DEVICE_OS_VERSION}`;
 const AVATAR_URL_KEYS = [
   "avatarUrl", "avatar_url", "senderAvatarUrl", "sender_avatar_url",
   "recipientAvatarUrl", "recipient_avatar_url", "profilePicture",
-  "profile_picture", "avatar", "photoUrl", "photo_url",
+  "profile_picture", "profilePhotoUrl", "profile_photo_url",
+  "profileImage", "profile_image", "imageUrl", "image_url",
+  "photoUrl", "photo_url", "avatar", "picture",
 ];
 
 const normalizeAvatarUrl = (value) => {
@@ -24,15 +26,22 @@ const normalizeAvatarUrl = (value) => {
 };
 
 // Normalize nested response shapes from profile, feed, search, inbox and DM APIs.
+// Several older endpoints use snake_case or legacy photo field names; the UI
+// consistently consumes avatarUrl, so expose one canonical field everywhere.
 const withAbsoluteAvatar = (item) => {
   if (Array.isArray(item)) return item.map(withAbsoluteAvatar);
   if (!item || typeof item !== "object") return item;
   const next = { ...item };
+  let canonicalAvatar = null;
   for (const key of AVATAR_URL_KEYS) {
     if (Object.prototype.hasOwnProperty.call(next, key)) {
       next[key] = normalizeAvatarUrl(next[key]);
+      if (!canonicalAvatar && typeof next[key] === "string" && next[key].trim()) {
+        canonicalAvatar = next[key];
+      }
     }
   }
+  if (canonicalAvatar && !next.avatarUrl) next.avatarUrl = canonicalAvatar;
   for (const [key, value] of Object.entries(next)) {
     if (value && typeof value === "object") next[key] = withAbsoluteAvatar(value);
   }
