@@ -776,14 +776,19 @@ def uploaded_file(kind, filename):
                 return jsonify({"error": "Media not found"}), 404
 
     elif kind == "profiles":
+        # Profile photos are public identity assets, even when an account's
+        # posts are private. Native image components request these URLs
+        # without the app's bearer token, so requiring can_view_content here
+        # makes every avatar appear broken to other users (and logged-out
+        # viewers). Keep the database ownership check, but do not apply
+        # post-visibility rules to the profile photo itself.
         media_url = f"/uploads/profiles/{filename}"
-        viewer = getattr(g, "auth_username", None)
         with get_db() as db:
             row = db.execute(
                 "SELECT username FROM profiles WHERE avatar_url=? LIMIT 1",
                 (media_url,),
             ).fetchone()
-            if row is None or not can_view_content(db, row["username"], viewer):
+            if row is None:
                 return jsonify({"error": "Media not found"}), 404
 
     elif kind == "chat":
