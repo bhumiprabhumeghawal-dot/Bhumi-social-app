@@ -242,6 +242,7 @@ function Story({ item, onPress, lightAppearance = false }) {
   );
   const avatarSize = storyResponsive.storyAvatarSize;
   const ringSize = avatarSize + 16;
+  const [avatarLoadFailed, setAvatarLoadFailed] = React.useState(false);
   return (
     <TouchableOpacity
       style={[styles.story, { width: ringSize + 4 }]}
@@ -264,11 +265,12 @@ function Story({ item, onPress, lightAppearance = false }) {
             { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, backgroundColor: item.color || "#DDE7F5" },
           ]}
         >
-          {(item.avatarUrl || (item.own ? item.uri : null)) ? (
+          {(item.avatarUrl || (item.own ? item.uri : null)) && !avatarLoadFailed ? (
             <Image
               source={{ uri: item.avatarUrl || item.uri }}
               style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }}
               resizeMode="cover"
+              onError={() => setAvatarLoadFailed(true)}
             />
           ) : item.own ? (
             <Text style={{ fontSize: avatarSize * 0.55 }}>😊</Text>
@@ -1263,6 +1265,7 @@ function PostCard({
   const commentsMaxHeight = Math.min(360, Math.max(180, postScreenHeight * 0.46));
   const uiTextColor = lightAppearance ? "#111111" : "#FFFFFF";
   const uiSurfaceColor = lightAppearance ? "#FFFFFF" : "#000000";
+  const [postAvatarFailed, setPostAvatarFailed] = React.useState(false);
   const postText = (key) => translateAppText(appLanguage, key);
   const [mediaWidth, setMediaWidth] = React.useState(0);
   const [mediaIndex, setMediaIndex] = React.useState(0);
@@ -1485,10 +1488,11 @@ function PostCard({
         ]}
       >
         <TouchableOpacity onPress={() => onOpenProfile(post.user)} activeOpacity={0.75} style={styles.smallAvatar}>
-          {post.avatarUrl ? (
+          {post.avatarUrl && !postAvatarFailed ? (
             <Image
               source={{ uri: post.avatarUrl }}
               style={{ width: 40, height: 40, borderRadius: 20 }}
+              onError={() => setPostAvatarFailed(true)}
             />
           ) : (
             <Text style={styles.smallAvatarText}>
@@ -9461,8 +9465,9 @@ export default function App() {
                     minWidth: 0,
                   }}
                 >
-                  {item.avatarUrl ? (
+                  {item.avatarUrl && !profileImageErrors["user-list:" + item.username] ? (
                     <Image
+                      onError={() => setProfileImageErrors((prev) => ({ ...prev, ["user-list:" + item.username]: true }))}
                       source={{
                         uri: item.avatarUrl.startsWith("http")
                           ? item.avatarUrl
@@ -9665,7 +9670,7 @@ export default function App() {
                         </Text>
                       </TouchableOpacity>
                       <View style={{ width: 78, height: 78, borderRadius: 39, padding: 2, borderWidth: 2, borderColor: "#34383E", alignItems: "center", justifyContent: "center" }}>
-                        {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D" }} /> : <View style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 28, fontWeight: "700" }}>{(profile.displayName || "Y").charAt(0).toUpperCase()}</Text></View>}
+                        {profile.avatarUrl && !profileImageErrors["own-profile-avatar:" + profile.avatarUrl] ? <Image source={{ uri: profile.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-profile-avatar:" + profile.avatarUrl]: true }))} style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D" }} /> : <View style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 28, fontWeight: "700" }}>{(profile.displayName || "Y").charAt(0).toUpperCase()}</Text></View>}
                       </View>
                       <View style={{ position: "absolute", right: 0, bottom: 0, width: 23, height: 23, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: lightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}><Ionicons name="add" size={15} color="#111111" /></View>
                     </TouchableOpacity>
@@ -9772,8 +9777,8 @@ export default function App() {
             onPress={() => handleTab(tab.name)}
             accessibilityLabel={appText("tab" + tab.name)}
           >
-            {tab.name === "Profile" && (profile?.avatarUrl || authSession?.avatarUrl) ? (
-              <Image source={{ uri: profile?.avatarUrl || authSession?.avatarUrl }} style={{ width: appCompact ? 24 : 27, height: appCompact ? 24 : 27, borderRadius: 14 }} resizeMode="cover" />
+            {tab.name === "Profile" && (profile?.avatarUrl || authSession?.avatarUrl) && !profileImageErrors["own-tab-avatar:" + (profile?.avatarUrl || authSession?.avatarUrl)] ? (
+              <Image source={{ uri: profile?.avatarUrl || authSession?.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-tab-avatar:" + (profile?.avatarUrl || authSession?.avatarUrl)]: true }))} style={{ width: appCompact ? 24 : 27, height: appCompact ? 24 : 27, borderRadius: 14 }} resizeMode="cover" />
             ) : (
               <Ionicons
                 name={(activeTab === tab.name || (tab.name === "Chat" && messagesOpen)) ? tab.activeIcon : tab.icon}
@@ -10401,8 +10406,9 @@ export default function App() {
                       borderColor: "#262626",
                     }}
                   >
-                    {item.avatarUrl ? (
+                    {item.avatarUrl && !profileImageErrors["connection:" + item.username] ? (
                       <Image
+                        onError={() => setProfileImageErrors((prev) => ({ ...prev, ["connection:" + item.username]: true }))}
                         source={{ uri: item.avatarUrl }}
                         style={{
                           width: 42,
@@ -10565,8 +10571,9 @@ export default function App() {
                       borderColor: "#262626",
                     }}
                   >
-                    {item.avatarUrl ? (
+                    {item.avatarUrl && !profileImageErrors["connection:" + item.username] ? (
                       <Image
+                        onError={() => setProfileImageErrors((prev) => ({ ...prev, ["connection:" + item.username]: true }))}
                         source={{ uri: item.avatarUrl }}
                         style={{
                           width: 42,
@@ -11577,8 +11584,9 @@ export default function App() {
                   gap: 12,
                 }}
               >
-                {profile?.avatarUrl ? (
+                {profile?.avatarUrl && !profileImageErrors["own-card-avatar:" + profile.avatarUrl] ? (
                   <Image
+                    onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-card-avatar:" + profile.avatarUrl]: true }))}
                     source={{ uri: profile.avatarUrl }}
                     style={{
                       width: 48,
@@ -11795,8 +11803,8 @@ export default function App() {
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={{ paddingHorizontal: 20, paddingTop: 18 }}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  {viewedProfile.avatarUrl ? (
-                    <Image source={{ uri: viewedProfile.avatarUrl }}
+                  {viewedProfile.avatarUrl && !profileImageErrors["viewed-avatar:" + viewedProfile.avatarUrl] ? (
+                    <Image source={{ uri: viewedProfile.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["viewed-avatar:" + viewedProfile.avatarUrl]: true }))}
                       style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: "#1C1C1E" }} />
                   ) : (
                     <View style={{ width: Math.min(112, Math.max(80, appWindowWidth * 0.29)), height: Math.min(112, Math.max(80, appWindowWidth * 0.29)), borderRadius: Math.min(112, Math.max(80, appWindowWidth * 0.29)) / 2, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center" }}>
