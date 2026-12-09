@@ -8,8 +8,6 @@ on:
       - master
       - fix/feed-cache-and-render
       - feature/universal-adaptive-ui-2026-12-05
-    paths-ignore:
-      - '.github/workflows/**'
 
 permissions:
   contents: write
@@ -110,7 +108,7 @@ jobs:
 
 
   publish-ota:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     name: Publish compatible production OTA
     runs-on: ubuntu-latest
     timeout-minutes: 20
