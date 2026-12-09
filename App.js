@@ -1288,7 +1288,6 @@ function PostCard({
   }, [post?.id, post?.uri, post?.mediaItems, mediaIndex]);
   // Home feed media fills the complete available post viewport, like a
   // standard full-screen social feed. The media itself scales to fill it.
-  const displayMediaHeight = mediaHeight;
   const [postVideoMuted, setPostVideoMuted] = React.useState(false);
   const currentPostMedia = post.mediaItems?.length > 0 ? post.mediaItems[mediaIndex] : post;
   const hasCurrentPostVideo = currentPostMedia?.mediaType === "video" && Boolean(currentPostMedia?.uri);
@@ -1324,6 +1323,7 @@ function PostCard({
   const [postFooterHeight, setPostFooterHeight] = React.useState(150);
   const mediaHeight =
     pageHeight > 0 ? Math.max(0, pageHeight - 58 - postFooterHeight) : 420;
+  const displayMediaHeight = mediaHeight;
 
   const sharePost = async () => {
     try {
