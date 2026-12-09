@@ -1,4 +1,5 @@
 name: Publish In-App OTA Update
+# Trigger production OTA for DM inbox refresh fix PR #60
 on:
   workflow_dispatch:
   push:
