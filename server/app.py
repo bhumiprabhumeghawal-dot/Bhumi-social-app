@@ -5292,7 +5292,25 @@ def get_direct_messages(username):
             ORDER BY dm.created_at ASC, dm.id ASC
             LIMIT 500
         """, (current, target, target, current, current)).fetchall()
-        app.logger.info("DM_HISTORY_FETCH rows=%s", len(rows))
+        try:
+            account_rows = db.execute("""
+                SELECT COUNT(*) AS n FROM direct_messages
+                WHERE LOWER(sender_username)=LOWER(?) OR LOWER(recipient_username)=LOWER(?)
+            """, (current, current)).fetchone()["n"]
+            pair_rows = db.execute("""
+                SELECT COUNT(*) AS n FROM direct_messages
+                WHERE (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
+                   OR (LOWER(sender_username)=LOWER(?) AND LOWER(recipient_username)=LOWER(?))
+            """, (current, target, target, current)).fetchone()["n"]
+            app.logger.warning(
+                "DM_HISTORY_DIAG auth_hash=%s peer_hash=%s account_rows=%s pair_rows=%s returned_rows=%s",
+                hashlib.sha256(str(current).casefold().encode("utf-8")).hexdigest()[:10],
+                hashlib.sha256(str(target).casefold().encode("utf-8")).hexdigest()[:10],
+                account_rows, pair_rows, len(rows),
+            )
+        except Exception:
+            app.logger.exception("DM_HISTORY_DIAG failed")
+        app.logger.warning("DM_HISTORY_FETCH rows=%s", len(rows))
 
     return jsonify({
         "username": target,
