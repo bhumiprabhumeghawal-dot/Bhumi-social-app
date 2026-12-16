@@ -731,7 +731,7 @@ export async function updateProfile(username = 'you', changes = {}) {
     `${API_BASE_URL}/api/profile/${encodeURIComponent(username)}`,
     {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(changes),
     }
   );
@@ -774,13 +774,13 @@ export async function uploadProfileAvatar(asset, username = 'you') {
   if (result.status < 200 || result.status >= 300) {
     throw new Error(data.error || `Photo upload failed (HTTP ${result.status})`);
   }
-  return data;
+  return withAbsoluteAvatar(data);
 }
 
 export async function deleteProfileAvatar(username = 'you') {
   const response = await fetch(
     `${API_BASE_URL}/api/profile/${encodeURIComponent(username)}/avatar`,
-    { method: 'DELETE' }
+    { method: 'DELETE', headers: await authHeaders() }
   );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not remove the profile photo.');
