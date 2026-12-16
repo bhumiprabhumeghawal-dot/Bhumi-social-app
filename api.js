@@ -612,7 +612,10 @@ export async function getCachedProfile(username = 'you', viewer = 'you') {
   try {
     const raw = await FileSystem.readAsStringAsync(profileCachePath(username, viewer));
     const cached = JSON.parse(raw);
-    return cached?.profile ? cached : null;
+    if (!cached?.profile) return null;
+    // Older app versions cached relative /uploads URLs. Normalize them before
+    // the profile screen renders so native Image never receives a relative URI.
+    return { ...cached, profile: withAbsoluteAvatar(cached.profile) };
   } catch (error) {
     return null;
   }
@@ -737,7 +740,12 @@ export async function updateProfile(username = 'you', changes = {}) {
   );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not save the profile.');
-  return data;
+  const normalized = withAbsoluteAvatar(data);
+  const profile = normalized.profile || normalized;
+  if (profile?.username) {
+    await saveCachedProfile(profile.username, profile.username, normalized);
+  }
+  return normalized;
 }
 
 export async function uploadProfileAvatar(asset, username = 'you') {
