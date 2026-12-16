@@ -649,13 +649,14 @@ export default function DirectMessagesScreen({
     onClose?.();
   };
 
-  const avatar = (item, size = 50) => {
+  const avatar = (item, size = 50, onPress = null) => {
     const uri = avatarUri(item?.avatarUrl || item?.profilePicture || item?.avatar);
-    const username = String(item?.username || item?.peerUsername || item?.otherUsername || "").toLowerCase();
+    const username = String(item?.username || item?.peerUsername || item?.otherUsername || "").trim();
+    const usernameKey = username.toLowerCase();
     const letter = String(item?.displayName || item?.username || peer || "?").slice(0, 1).toUpperCase();
-    const online = Boolean(presenceByUser[username]?.isOnline);
-    const avatarErrorKey = `${username}:${uri || "none"}`;
-    return (
+    const online = Boolean(presenceByUser[usernameKey]?.isOnline);
+    const avatarErrorKey = `${usernameKey}:${uri || "none"}`;
+    const content = (
       <View style={{ width: size, height: size, position: "relative" }}>
         {uri && !avatarImageErrors[avatarErrorKey] ? (
           <Image source={{ uri }} onError={() => setAvatarImageErrors((prev) => ({ ...prev, [avatarErrorKey]: true }))} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: C.field }} />
@@ -667,6 +668,11 @@ export default function DirectMessagesScreen({
         {online ? <View style={{ position: "absolute", right: 1, bottom: 1, width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E", borderWidth: 1.5, borderColor: C.bg }} /> : null}
       </View>
     );
+    return onPress && username ? (
+      <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open profile for ${username}`} activeOpacity={0.75}>
+        {content}
+      </TouchableOpacity>
+    ) : content;
   };
 
   const peerDetails = conversations.find((x) => getUsername(x).toLowerCase() === peer.toLowerCase());
@@ -696,7 +702,7 @@ export default function DirectMessagesScreen({
             </TouchableOpacity>
             {peer ? (
               <>
-                <TouchableOpacity onPress={() => setProfileInfoOpen(true)} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: compactScreen ? 7 : 10 }}>
+                <TouchableOpacity onPress={() => onOpenProfile?.(peer)} onLongPress={() => setProfileInfoOpen(true)} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: compactScreen ? 7 : 10 }}>
                   {avatar(peerDetails, 38)}
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: C.text, fontSize: 15, fontWeight: "800" }}>{peerDetails?.displayName || peer}</Text>
@@ -862,14 +868,16 @@ export default function DirectMessagesScreen({
                   keyboardShouldPersistTaps="handled"
                   contentContainerStyle={{ paddingBottom: 24 }}
                   renderItem={({ item }) => (
-                    <TouchableOpacity onPress={() => openChat(item.username)} style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 15, paddingVertical: 12, gap: 12 }}>
-                      {avatar(item)}
+                    <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 15, paddingVertical: 12, gap: 12 }}>
+                      {avatar(item, 50, () => onOpenProfile?.(item.username))}
+                      <TouchableOpacity onPress={() => openChat(item.username)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ color: C.text, fontWeight: "700" }}>{item.displayName || item.username}</Text>
                         <Text style={{ color: C.muted, marginTop: 3 }}>@{item.username}</Text>
                       </View>
                       <Ionicons name="chatbubble-outline" size={21} color={C.blue} />
-                    </TouchableOpacity>
+                      </TouchableOpacity>
+                    </View>
                   )}
                   ListEmptyComponent={<View style={{ padding: 30, alignItems: "center" }}>{busy ? <ActivityIndicator color={C.blue} /> : <Text style={{ color: C.muted }}>{conversations.some((item) => [getUsername(item), item.displayName, item.lastMessage, item.last_message].filter(Boolean).join(" ").toLowerCase().includes(query.trim().toLowerCase())) ? "Aur koi user nahi mila." : "Koi chat ya user nahi mila."}</Text>}</View>}
                 />
@@ -887,8 +895,8 @@ export default function DirectMessagesScreen({
                   contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
                   renderItem={({ item }) => (
                     <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: horizontalInset, paddingVertical: 8, gap: compactScreen ? 9 : 12, minHeight: compactScreen ? 66 : 72 }}>
+                      {avatar(item, rowAvatarSize, () => onOpenProfile?.(getUsername(item)))}
                       <TouchableOpacity onPress={() => openChat(getUsername(item))} activeOpacity={0.75} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: compactScreen ? 9 : 12 }}>
-                        {avatar(item, rowAvatarSize)}
                         <View style={{ flex: 1, minHeight: 56, justifyContent: "center", borderBottomWidth: 0.5, borderBottomColor: C.line }}>
                           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                             <Text numberOfLines={1} style={{ flex: 1, color: C.text, fontWeight: Number(item.unreadCount || item.unread_count) > 0 ? "800" : "600", fontSize: 14 }}>{item.displayName || getUsername(item)}</Text>
@@ -937,7 +945,7 @@ export default function DirectMessagesScreen({
                     : { username: item.sender || peer, avatarUrl: item.senderAvatarUrl || item.sender_avatar_url || peerDetails?.avatarUrl };
                   return (
                     <View style={{ width: "100%", flexDirection: mine ? "row-reverse" : "row", alignItems: "flex-end", justifyContent: mine ? "flex-start" : "flex-start", gap: 7, marginVertical: 3 }}>
-                      {avatar(messageAvatar, 27)}
+                      {avatar(messageAvatar, 27, () => onOpenProfile?.(messageAvatar.username))}
                       <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? bubbleColor : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9, borderWidth: body && !attachmentUrl ? 0.5 : 0, borderColor: body && !attachmentUrl && !mine ? (lightAppearance ? "#E5D7EB" : "#65445D") : "transparent" }}>
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
