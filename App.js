@@ -12257,7 +12257,7 @@ export default function App() {
                         }}
                       >
                         {item.actorAvatarUrl ? (
-                          <Image source={{ uri: String(item.actorAvatarUrl).startsWith("http") ? item.actorAvatarUrl : "https://bhumi-social-app-1.onrender.com" + String(item.actorAvatarUrl).replace(/^\\/?/, "/") }} style={{ width: 42, height: 42, borderRadius: 21 }} resizeMode="cover" />
+                          <Image source={{ uri: String(item.actorAvatarUrl).startsWith("http") ? item.actorAvatarUrl : "https://bhumi-social-app-1.onrender.com" + (String(item.actorAvatarUrl).startsWith("/") ? String(item.actorAvatarUrl) : "/" + String(item.actorAvatarUrl)) }} style={{ width: 42, height: 42, borderRadius: 21 }} resizeMode="cover" />
                         ) : (
                           <Ionicons
                             name={
