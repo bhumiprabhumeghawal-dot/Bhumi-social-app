@@ -2211,9 +2211,11 @@ def list_people_notifications():
     with get_db() as db:
         rows = db.execute("""
             SELECT n.id, n.actor, n.kind, n.reference_id, n.created_at, n.is_read,
+                   p.avatar_url AS actor_avatar_url,
                    c.username AS content_owner, c.media_url AS post_media_url,
                    c.media_type AS post_media_type
             FROM people_notifications n
+            LEFT JOIN profiles p ON LOWER(p.username)=LOWER(n.actor)
             LEFT JOIN content c
               ON CAST(c.id AS TEXT)=n.reference_id
              AND c.kind IN ('posts', 'reels')
@@ -2235,6 +2237,7 @@ def list_people_notifications():
         notification_items = [{
             "id": row["id"],
             "actor": row["actor"],
+            "actorAvatarUrl": row["actor_avatar_url"],
             "kind": row["kind"],
             "referenceId": row["reference_id"],
             "postMediaUrl": (
@@ -2294,8 +2297,15 @@ def list_followers(username):
             return jsonify({"error": "Profile not found"}), 404
 
         username = user["username"]
-        if not can_view_content(db, username, viewer):
-            return jsonify({"error": "Profile not found"}), 404
+        if viewer and viewer.casefold() != username.casefold():
+            blocked = db.execute("""
+                SELECT 1 FROM people_blocks
+                WHERE (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
+                   OR (LOWER(blocker)=LOWER(?) AND LOWER(blocked)=LOWER(?))
+                LIMIT 1
+            """, (username, viewer, viewer, username)).fetchone()
+            if blocked:
+                return jsonify({"error": "Profile not found"}), 404
 
         rows = db.execute("""
             SELECT f.follower AS username,
