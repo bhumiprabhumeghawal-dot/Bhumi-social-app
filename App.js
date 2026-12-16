@@ -12247,19 +12247,23 @@ export default function App() {
                           marginRight: 12,
                         }}
                       >
-                        <Ionicons
-                          name={
-                            item.kind === "like" || item.kind === "reel_like" || item.kind === "story_like"
-                              ? "heart"
-                              : item.kind === "comment" || item.kind === "reel_comment"
-                                ? "chatbubble"
-                                : item.kind === "message"
-                                  ? "paper-plane"
-                                  : "person"
-                          }
-                          size={21}
-                          color="#8B5CF6"
-                        />
+                        {item.actorAvatarUrl ? (
+                          <Image source={{ uri: String(item.actorAvatarUrl).startsWith("http") ? item.actorAvatarUrl : "https://bhumi-social-app-1.onrender.com" + String(item.actorAvatarUrl).replace(/^\\/?/, "/") }} style={{ width: 42, height: 42, borderRadius: 21 }} resizeMode="cover" />
+                        ) : (
+                          <Ionicons
+                            name={
+                              item.kind === "like" || item.kind === "reel_like" || item.kind === "story_like"
+                                ? "heart"
+                                : item.kind === "comment" || item.kind === "reel_comment"
+                                  ? "chatbubble"
+                                  : item.kind === "message"
+                                    ? "paper-plane"
+                                    : "person"
+                            }
+                            size={21}
+                            color="#8B5CF6"
+                          />
+                        )}
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text
