@@ -3,17 +3,13 @@ run-name: Bhumi Social AI Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
-      - fix/feed-cache-and-render
-      - feature/universal-adaptive-ui-2026-12-05
 
 permissions:
   contents: write
 
 jobs:
   build-android:
+    needs: publish-ota
     name: Build SocialApp APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
