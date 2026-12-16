@@ -1758,7 +1758,15 @@ def upload_profile_avatar(username):
         # Render instances have ephemeral local filesystems, so local-only avatar URLs
         # disappear after restarts and are not shared between instances.
         remote_avatar_url = upload_media_file(str(destination), "profiles", stored)
-        avatar_url = remote_avatar_url or f"/uploads/profiles/{stored}"
+        # Never save profile photos to Render's ephemeral local filesystem.
+        # A local fallback can appear to work briefly, then every user's avatar
+        # breaks after an instance restart or when another instance serves it.
+        if not remote_avatar_url:
+            destination.unlink(missing_ok=True)
+            return jsonify({
+                "error": "Persistent profile-photo storage is not configured. Please try again later."
+            }), 503
+        avatar_url = remote_avatar_url
         with get_db() as db:
             profile_json(db, username)
             old = db.execute(
