@@ -5496,7 +5496,16 @@ export default function App() {
       if (result.canceled || !result.assets?.length) return;
 
       setProfileBusy(true);
-      await uploadProfileAvatar(result.assets[0], authSession.username);
+      const uploaded = await uploadProfileAvatar(result.assets[0], authSession.username);
+      const uploadedProfile = uploaded?.profile || uploaded;
+      if (uploadedProfile?.avatarUrl) {
+        setProfile(uploadedProfile);
+        setProfileImageErrors((previous) => {
+          const next = { ...previous };
+          delete next["own-profile-avatar:" + uploadedProfile.avatarUrl];
+          return next;
+        });
+      }
       await refreshProfile();
       Alert.alert(appText("alertSuccess"), appText("alertSaved"));
     } catch (e) {
@@ -9673,7 +9682,7 @@ export default function App() {
                         </Text>
                       </TouchableOpacity>
                       <View style={{ width: 78, height: 78, borderRadius: 39, padding: 2, borderWidth: 2, borderColor: "#34383E", alignItems: "center", justifyContent: "center" }}>
-                        {profile.avatarUrl && !profileImageErrors["own-profile-avatar:" + profile.avatarUrl] ? <Image source={{ uri: profile.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-profile-avatar:" + profile.avatarUrl]: true }))} style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D" }} /> : <View style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 28, fontWeight: "700" }}>{(profile.displayName || "Y").charAt(0).toUpperCase()}</Text></View>}
+                        {profile.avatarUrl && !profileImageErrors["own-profile-avatar:" + profile.avatarUrl] ? <Image key={profile.avatarUrl} source={{ uri: profile.avatarUrl, cache: "reload" }} onLoad={() => setProfileImageErrors((prev) => { const next = { ...prev }; delete next["own-profile-avatar:" + profile.avatarUrl]; return next; })} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-profile-avatar:" + profile.avatarUrl]: true }))} style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D" }} /> : <View style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: "#26292D", alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#FFFFFF", fontSize: 28, fontWeight: "700" }}>{(profile.displayName || "Y").charAt(0).toUpperCase()}</Text></View>}
                       </View>
                       <View style={{ position: "absolute", right: 0, bottom: 0, width: 23, height: 23, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 3, borderColor: lightAppearance ? "#FFFFFF" : "#000000", alignItems: "center", justifyContent: "center" }}><Ionicons name="add" size={15} color="#111111" /></View>
                     </TouchableOpacity>
