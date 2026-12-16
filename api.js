@@ -816,7 +816,8 @@ export async function loadProfileConnections(username, type = 'followers') {
     throw new Error('Invalid profile list.');
   }
   const response = await fetch(
-    `${API_BASE_URL}/api/profile/${encodeURIComponent(username)}/${type}`
+    `${API_BASE_URL}/api/profile/${encodeURIComponent(username)}/${type}`,
+    { headers: await authHeaders() }
   );
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Could not load the list.');
