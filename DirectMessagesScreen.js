@@ -649,6 +649,14 @@ export default function DirectMessagesScreen({
     onClose?.();
   };
 
+  const openFullProfile = (username) => {
+    const target = String(username || "").trim().replace(/^@/, "");
+    if (!target) return;
+    Keyboard.dismiss();
+    onClose?.();
+    onOpenProfile?.(target);
+  };
+
   const avatar = (item, size = 50, onPress = null) => {
     const uri = avatarUri(item?.avatarUrl || item?.profilePicture || item?.avatar);
     const username = String(item?.username || item?.peerUsername || item?.otherUsername || "").trim();
@@ -702,7 +710,7 @@ export default function DirectMessagesScreen({
             </TouchableOpacity>
             {peer ? (
               <>
-                <TouchableOpacity onPress={() => onOpenProfile?.(peer)} onLongPress={() => setProfileInfoOpen(true)} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: compactScreen ? 7 : 10 }}>
+                <TouchableOpacity onPress={() => openFullProfile(peer)} onLongPress={() => setProfileInfoOpen(true)} style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: compactScreen ? 7 : 10 }}>
                   {avatar(peerDetails, 38)}
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={1} style={{ color: C.text, fontSize: 15, fontWeight: "800" }}>{peerDetails?.displayName || peer}</Text>
@@ -869,7 +877,7 @@ export default function DirectMessagesScreen({
                   contentContainerStyle={{ paddingBottom: 24 }}
                   renderItem={({ item }) => (
                     <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 15, paddingVertical: 12, gap: 12 }}>
-                      {avatar(item, 50, () => onOpenProfile?.(item.username))}
+                      {avatar(item, 50, () => openFullProfile(item.username))}
                       <TouchableOpacity onPress={() => openChat(item.username)} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}>
                       <View style={{ flex: 1 }}>
                         <Text style={{ color: C.text, fontWeight: "700" }}>{item.displayName || item.username}</Text>
@@ -895,7 +903,7 @@ export default function DirectMessagesScreen({
                   contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
                   renderItem={({ item }) => (
                     <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: horizontalInset, paddingVertical: 8, gap: compactScreen ? 9 : 12, minHeight: compactScreen ? 66 : 72 }}>
-                      {avatar(item, rowAvatarSize, () => onOpenProfile?.(getUsername(item)))}
+                      {avatar(item, rowAvatarSize, () => openFullProfile(getUsername(item)))}
                       <TouchableOpacity onPress={() => openChat(getUsername(item))} activeOpacity={0.75} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: compactScreen ? 9 : 12 }}>
                         <View style={{ flex: 1, minHeight: 56, justifyContent: "center", borderBottomWidth: 0.5, borderBottomColor: C.line }}>
                           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
@@ -945,7 +953,7 @@ export default function DirectMessagesScreen({
                     : { username: item.sender || peer, avatarUrl: item.senderAvatarUrl || item.sender_avatar_url || peerDetails?.avatarUrl };
                   return (
                     <View style={{ width: "100%", flexDirection: mine ? "row-reverse" : "row", alignItems: "flex-end", justifyContent: mine ? "flex-start" : "flex-start", gap: 7, marginVertical: 3 }}>
-                      {avatar(messageAvatar, 27, () => onOpenProfile?.(messageAvatar.username))}
+                      {avatar(messageAvatar, 27, () => openFullProfile(messageAvatar.username))}
                       <View style={{ maxWidth: "82%", minWidth: body || attachmentUrl ? 0 : 90, backgroundColor: body && !attachmentUrl ? bubbleColor : "transparent", borderTopLeftRadius: 19, borderTopRightRadius: 19, borderBottomLeftRadius: mine ? 19 : 5, borderBottomRightRadius: mine ? 5 : 19, paddingHorizontal: 14, paddingVertical: 9, borderWidth: body && !attachmentUrl ? 0.5 : 0, borderColor: body && !attachmentUrl && !mine ? (lightAppearance ? "#E5D7EB" : "#65445D") : "transparent" }}>
                       {attachmentUrl ? (
                         String(attachmentType).toLowerCase() === "image" ? (
