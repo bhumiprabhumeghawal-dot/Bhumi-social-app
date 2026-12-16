@@ -12101,8 +12101,12 @@ export default function App() {
                     activeOpacity={0.75}
                     style={{ minHeight: 68, flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#303030", gap: 12 }}
                   >
-                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ color: "#F5F5F5", fontSize: 18, fontWeight: "800" }}>{username.slice(0, 1).toUpperCase()}</Text>
+                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+                      {entry?.avatarUrl || entry?.profilePicture || entry?.avatar ? (
+                        <Image source={{ uri: String(entry.avatarUrl || entry.profilePicture || entry.avatar) }} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="cover" />
+                      ) : (
+                        <Text style={{ color: "#F5F5F5", fontSize: 18, fontWeight: "800" }}>{username.slice(0, 1).toUpperCase()}</Text>
+                      )}
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: "#F5F5F5", fontSize: 14, fontWeight: "800" }}>@{username}</Text>
