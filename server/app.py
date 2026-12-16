@@ -2235,9 +2235,6 @@ def list_people_notifications():
         notification_items = [{
             "id": row["id"],
             "actor": row["actor"],
-            "actorAvatarUrl": (lambda profile: profile["avatar_url"] if profile else None)(
-                db.execute("SELECT avatar_url FROM profiles WHERE LOWER(username)=LOWER(?) ORDER BY username LIMIT 1", (row["actor"],)).fetchone()
-            ),
             "kind": row["kind"],
             "referenceId": row["reference_id"],
             "postMediaUrl": (
@@ -2300,22 +2297,12 @@ def list_followers(username):
         if not can_view_content(db, username, viewer):
             return jsonify({"error": "Profile not found"}), 404
 
-        rows = db.execute("""
-            SELECT f.follower AS username,
-                   COALESCE(NULLIF(p.display_name, ''), f.follower) AS display_name,
-                   p.avatar_url AS avatar_url
-            FROM follows f
-            LEFT JOIN profiles p ON LOWER(p.username)=LOWER(f.follower)
-            WHERE LOWER(f.following)=LOWER(?)
-            ORDER BY f.created_at DESC
-        """, (username,)).fetchall()
+        rows = db.execute(
+            "SELECT follower FROM follows WHERE LOWER(following)=LOWER(?) ORDER BY created_at DESC",
+            (username,),
+        ).fetchall()
 
-    users = [{
-        "username": row["username"],
-        "displayName": row["display_name"],
-        "avatarUrl": row["avatar_url"],
-    } for row in rows]
-    return jsonify({"users": users, "items": users})
+    return jsonify({"users": [r["follower"] for r in rows]})
 @app.get("/api/profile/<username>/following")
 def list_following(username):
     username = username.strip().lstrip("@")
@@ -2333,22 +2320,12 @@ def list_following(username):
         if not can_view_content(db, username, viewer):
             return jsonify({"error": "Profile not found"}), 404
 
-        rows = db.execute("""
-            SELECT f.following AS username,
-                   COALESCE(NULLIF(p.display_name, ''), f.following) AS display_name,
-                   p.avatar_url AS avatar_url
-            FROM follows f
-            LEFT JOIN profiles p ON LOWER(p.username)=LOWER(f.following)
-            WHERE LOWER(f.follower)=LOWER(?)
-            ORDER BY f.created_at DESC
-        """, (username,)).fetchall()
+        rows = db.execute(
+            "SELECT following FROM follows WHERE LOWER(follower)=LOWER(?) ORDER BY created_at DESC",
+            (username,),
+        ).fetchall()
 
-    users = [{
-        "username": row["username"],
-        "displayName": row["display_name"],
-        "avatarUrl": row["avatar_url"],
-    } for row in rows]
-    return jsonify({"users": users, "items": users})
+    return jsonify({"users": [r["following"] for r in rows]})
 # SOCIALAPP_PRIVACY_SETTINGS_V2
 @app.get("/api/profile/<username>/settings")
 def get_user_settings(username):
