@@ -784,9 +784,14 @@ def uploaded_file(kind, filename):
         # post-visibility rules to the profile photo itself.
         media_url = f"/uploads/profiles/{filename}"
         with get_db() as db:
+            # Older profile records may store the same public avatar path with
+            # an absolute API origin (or a query string). Match the canonical
+            # path suffix as well as the exact relative URL so those avatars
+            # remain addressable by native Image components.
             row = db.execute(
-                "SELECT username FROM profiles WHERE avatar_url=? LIMIT 1",
-                (media_url,),
+                "SELECT username FROM profiles "
+                "WHERE avatar_url=? OR avatar_url LIKE ? LIMIT 1",
+                (media_url, f"%/uploads/profiles/{filename}%"),
             ).fetchone()
             if row is None:
                 return jsonify({"error": "Media not found"}), 404
