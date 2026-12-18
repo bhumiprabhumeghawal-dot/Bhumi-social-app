@@ -275,7 +275,7 @@ function Story({ item, onPress, lightAppearance = false }) {
             <Image
               source={{ uri: storyAvatarSource }}
               style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }}
-              resizeMode="cover"
+              resizeMode="contain"
               onError={() => setAvatarLoadFailed(true)}
             />
           ) : item.own ? (
@@ -1589,7 +1589,7 @@ function PostCard({
                     active={active && mediaIndex === index && autoPlay}
                     preload={preload && mediaIndex === index}
                     muted={postVideoMuted}
-                    contentFit="cover"
+                    contentFit="contain"
                     zoomEnabled={false}
                   />
                 ) : media.uri ? (
@@ -1605,7 +1605,7 @@ function PostCard({
                       },
                     ]}
                     resizeMethod="resize"
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View
@@ -1642,7 +1642,7 @@ function PostCard({
                 active={active}
                 preload={preload}
                 muted={postVideoMuted}
-                contentFit="cover"
+                contentFit="contain"
                 zoomEnabled={false}
               />
             ) : post.uri ? (
@@ -1653,7 +1653,7 @@ function PostCard({
                   { width: mediaWidth || "100%", height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
                 ]}
                 resizeMethod="resize"
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View
@@ -7712,7 +7712,7 @@ export default function App() {
                         <Image
                           source={{ uri: asset.uri }}
                           style={{ width: "100%", height: "100%" }}
-                          resizeMode="cover"
+                          resizeMode="contain"
                         />
                       )}
 
@@ -9435,7 +9435,7 @@ export default function App() {
                     <TouchableOpacity key={post.groupId || post.id || `explore-${index}`} activeOpacity={0.88}
                       onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(post); }}
                       style={{ width: "33%", aspectRatio: 1, marginBottom: 2, backgroundColor: "#121212", overflow: "hidden" }}>
-                      {uri ? <Image source={{ uri, headers: authSession?.token ? { Authorization: `Bearer ${authSession.token}` } : undefined }} style={{ width: "100%", height: "100%" }} resizeMode="cover" /> :
+                      {uri ? <Image source={{ uri, headers: authSession?.token ? { Authorization: `Bearer ${authSession.token}` } : undefined }} style={{ width: "100%", height: "100%" }} resizeMode="contain" /> :
                         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="image-outline" size={26} color="#8B5CF6" /></View>}
                     </TouchableOpacity>
                   );
@@ -9750,7 +9750,7 @@ export default function App() {
                           const hasMultiple = (p.mediaItems?.length || 0) > 1;
                           return (
                             <TouchableOpacity key={p.groupId || p.id || "profile-post-" + i} activeOpacity={0.9} onPress={() => { setSelectedPostMediaIndex(0); setSelectedPost(p); }} style={{ width: `${100 / appResponsive.gridColumns}%`, aspectRatio: 0.78, backgroundColor: "#17191C", overflow: "hidden", borderWidth: 0.5, borderColor: "#000000" }}>
-                              {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri, headers: mediaRequestHeaders }} style={{ width: "100%", height: "100%" }} resizeMode="cover" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
+                              {media.uri && !isVideo && !profileImageErrors[p.groupId || p.id || "profile-post-" + i] ? <Image source={{ uri: media.uri, headers: mediaRequestHeaders }} style={{ width: "100%", height: "100%" }} resizeMode="contain" onError={() => setProfileImageErrors((prev) => ({ ...prev, [p.groupId || p.id || "profile-post-" + i]: true }))} /> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: isVideo ? "#252A3B" : p.color || "#26292D" }}>{isVideo ? <Ionicons name="play" size={35} color="#FFFFFF" /> : <Text style={{ fontSize: 38 }}>{p.emoji || "🌿"}</Text>}</View>}
                               {isVideo ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="play" size={17} color="#FFFFFF" /></View> : null}
                               {hasMultiple ? <View style={{ position: "absolute", right: 7, top: 7 }}><Ionicons name="copy-outline" size={17} color="#FFFFFF" /></View> : null}
                             </TouchableOpacity>
@@ -9790,7 +9790,7 @@ export default function App() {
             accessibilityLabel={appText("tab" + tab.name)}
           >
             {tab.name === "Profile" && (profile?.avatarUrl || authSession?.avatarUrl) && !profileImageErrors["own-tab-avatar:" + (profile?.avatarUrl || authSession?.avatarUrl)] ? (
-              <Image source={{ uri: profile?.avatarUrl || authSession?.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-tab-avatar:" + (profile?.avatarUrl || authSession?.avatarUrl)]: true }))} style={{ width: appCompact ? 24 : 27, height: appCompact ? 24 : 27, borderRadius: 14 }} resizeMode="cover" />
+              <Image source={{ uri: profile?.avatarUrl || authSession?.avatarUrl }} onError={() => setProfileImageErrors((prev) => ({ ...prev, ["own-tab-avatar:" + (profile?.avatarUrl || authSession?.avatarUrl)]: true }))} style={{ width: appCompact ? 24 : 27, height: appCompact ? 24 : 27, borderRadius: 14 }} resizeMode="contain" />
             ) : (
               <Ionicons
                 name={(activeTab === tab.name || (tab.name === "Chat" && messagesOpen)) ? tab.activeIcon : tab.icon}
@@ -9939,7 +9939,7 @@ export default function App() {
                   <Image
                     source={{ uri: selectedStory.avatarUrl }}
                     style={{ width: 38, height: 38, borderRadius: 19 }}
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <Text
@@ -11997,7 +11997,7 @@ export default function App() {
                       <View key={String(post.id || post._id || index)} style={{ width: "33.3333%", aspectRatio: 0.78, padding: 1 }}>
                         {(post.uri || post.mediaUrl) ? (
                           <Image source={{ uri: post.uri || post.mediaUrl }}
-                            style={{ width: "100%", height: "100%", backgroundColor: "#1C1C1E" }} resizeMode="cover" />
+                            style={{ width: "100%", height: "100%", backgroundColor: "#1C1C1E" }} resizeMode="contain" />
                         ) : (
                           <View style={{ flex: 1, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center", padding: 5 }}>
                             <Text numberOfLines={3} style={{ fontSize: 10, color: "#FFFFFF" }}>{post.caption || "Post"}</Text>
@@ -12112,7 +12112,7 @@ export default function App() {
                   >
                     <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#1C1C1E", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                       {entry?.avatarUrl || entry?.profilePicture || entry?.avatar ? (
-                        <Image source={{ uri: String(entry.avatarUrl || entry.profilePicture || entry.avatar) }} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="cover" />
+                        <Image source={{ uri: String(entry.avatarUrl || entry.profilePicture || entry.avatar) }} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="contain" />
                       ) : (
                         <Text style={{ color: "#F5F5F5", fontSize: 18, fontWeight: "800" }}>{username.slice(0, 1).toUpperCase()}</Text>
                       )}
@@ -12257,7 +12257,7 @@ export default function App() {
                         }}
                       >
                         {item.actorAvatarUrl ? (
-                          <Image source={{ uri: String(item.actorAvatarUrl).startsWith("http") ? item.actorAvatarUrl : "https://bhumi-social-app-1.onrender.com" + (String(item.actorAvatarUrl).startsWith("/") ? String(item.actorAvatarUrl) : "/" + String(item.actorAvatarUrl)) }} style={{ width: 42, height: 42, borderRadius: 21 }} resizeMode="cover" />
+                          <Image source={{ uri: String(item.actorAvatarUrl).startsWith("http") ? item.actorAvatarUrl : "https://bhumi-social-app-1.onrender.com" + (String(item.actorAvatarUrl).startsWith("/") ? String(item.actorAvatarUrl) : "/" + String(item.actorAvatarUrl)) }} style={{ width: 42, height: 42, borderRadius: 21 }} resizeMode="contain" />
                         ) : (
                           <Ionicons
                             name={
@@ -12307,7 +12307,7 @@ export default function App() {
                             marginLeft: 10,
                             backgroundColor: "#242424",
                           }}
-                          resizeMode="cover"
+                          resizeMode="contain"
                         />
                       ) : null}
                       {!item.isRead ? (
@@ -12589,7 +12589,7 @@ export default function App() {
                         <Image
                           source={{ uri: item.uri }}
                           style={{ width: "100%", height: "100%" }}
-                          resizeMode="cover"
+                          resizeMode="contain"
                         />
                       ) : (
                         <View
