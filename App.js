@@ -1589,7 +1589,7 @@ function PostCard({
                     active={active && mediaIndex === index && autoPlay}
                     preload={preload && mediaIndex === index}
                     muted={postVideoMuted}
-                    contentFit="cover"
+                    contentFit="contain"
                     zoomEnabled={false}
                   />
                 ) : media.uri ? (
@@ -1605,7 +1605,7 @@ function PostCard({
                       },
                     ]}
                     resizeMethod="resize"
-                    resizeMode="cover"
+                    resizeMode="contain"
                   />
                 ) : (
                   <View
@@ -1642,7 +1642,7 @@ function PostCard({
                 active={active}
                 preload={preload}
                 muted={postVideoMuted}
-                contentFit="cover"
+                contentFit="contain"
                 zoomEnabled={false}
               />
             ) : post.uri ? (
@@ -1653,7 +1653,7 @@ function PostCard({
                   { width: mediaWidth || "100%", height: displayMediaHeight, aspectRatio: undefined, alignSelf: "center" },
                 ]}
                 resizeMethod="resize"
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View

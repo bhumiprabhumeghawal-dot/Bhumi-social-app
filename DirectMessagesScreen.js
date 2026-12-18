@@ -261,7 +261,7 @@ export default function DirectMessagesScreen({
     setError("");
     setBusy(true);
     try {
-      const rows = await loadDirectMessages(target);
+      const rows = await loadDirectMessages(target, { force: true });
       if (requestRef.current === requestId && peerRef.current.toLowerCase() === target.toLowerCase()) {
         setMessages((previous) => {
           const incoming = Array.isArray(rows) ? rows : [];

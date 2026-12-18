@@ -1372,13 +1372,13 @@ export async function updateMessageConversationFolder(username, folder) {
   return data;
 }
 
-export async function loadDirectMessages(username) {
+export async function loadDirectMessages(username, options = {}) {
   const target = String(username || '').trim().replace(/^@/, '');
   if (!target) return [];
   const session = await getAuthSession();
   const accountKey = String(session?.username || '').trim().toLowerCase();
   const peerKey = target.toLowerCase();
-  return coalesceChatRead(`messages:${accountKey}:${peerKey}`, async () => {
+  const request = async () => {
     const response = await fetch(
       `${API_BASE_URL}/api/messages/${encodeURIComponent(target)}?refresh=${Date.now()}`,
       {
@@ -1410,7 +1410,10 @@ export async function loadDirectMessages(username) {
         attachmentType: message.attachmentType ?? message.attachment_type,
         imageUrl: message.imageUrl ?? message.image_url,
       }));
-  });
+  };
+  // Opening a conversation must fetch current server history even if a polling
+  // request for the same peer is still in flight; polling can remain coalesced.
+  return options?.force === true ? request() : coalesceChatRead(`messages:${accountKey}:${peerKey}`, request);
 }
 
 export async function unsendDirectMessage(username, messageId) {
