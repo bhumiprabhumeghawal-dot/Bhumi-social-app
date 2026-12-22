@@ -4462,21 +4462,9 @@ def update_presence_heartbeat():
         return jsonify({"error": "Please log in first."}), 401
     now = datetime.now(timezone.utc).isoformat()
     with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS user_presence (
-                username TEXT PRIMARY KEY,
-                last_seen_at TEXT NOT NULL
-            )
-        """)
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS user_presence_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL,
-                event TEXT NOT NULL,
-                changed_at TEXT NOT NULL
-            )
-        """)
-        db.execute("CREATE INDEX IF NOT EXISTS idx_presence_history_user_time ON user_presence_history(LOWER(username), changed_at DESC)")
+        # Presence tables and indexes are created once during init_chat_tables().
+        # Running DDL on every heartbeat caused PostgreSQL relation-lock deadlocks
+        # under concurrent requests (observed in Render production logs).
         existing = db.execute(
             "SELECT username, last_seen_at FROM user_presence WHERE LOWER(username)=LOWER(?)",
             (username,),
