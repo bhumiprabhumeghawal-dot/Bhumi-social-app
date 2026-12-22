@@ -5221,14 +5221,6 @@ def toggle_direct_message_like(username, message_id):
         return jsonify({"error": "Please log in to like messages."}), 401
     target = username.strip().lstrip("@")
     with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS direct_message_likes (
-                message_id TEXT NOT NULL,
-                username TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                PRIMARY KEY (message_id, username)
-            )
-        """)
         message = db.execute("""
             SELECT id, sender_username, recipient_username
             FROM direct_messages
@@ -5272,14 +5264,6 @@ def get_direct_messages(username):
         return jsonify({"error": "Choose a valid username."}), 400
 
     with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS direct_message_likes (
-                message_id TEXT NOT NULL,
-                username TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                PRIMARY KEY (message_id, username)
-            )
-        """)
         user = db.execute(
             "SELECT username FROM users WHERE username=? COLLATE NOCASE",
             (target,),
