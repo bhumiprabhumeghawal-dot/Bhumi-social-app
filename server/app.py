@@ -1741,6 +1741,23 @@ def update_profile(username):
 @app.post("/api/profile/<username>/avatar")
 def upload_profile_avatar(username):
     username = username.strip().lstrip("@")
+    actor = getattr(g, "auth_username", None)
+    if not actor:
+        return jsonify({"error": "Please log in first."}), 401
+
+    # A signed-in user may only change their own profile photo. The route
+    # parameter is user-controlled, so never trust it as the account owner.
+    with get_db() as db:
+        owner = db.execute(
+            "SELECT username FROM users WHERE LOWER(username)=LOWER(?)",
+            (username,),
+        ).fetchone()
+    if owner is None:
+        return jsonify({"error": "User not found."}), 404
+    if str(owner["username"]).casefold() != str(actor).casefold():
+        return jsonify({"error": "You can only change your own profile photo."}), 403
+    username = owner["username"]
+
     media = request.files.get("file")
     if media is None or not media.filename:
         return jsonify({"error": "Profile photo file is required"}), 400
