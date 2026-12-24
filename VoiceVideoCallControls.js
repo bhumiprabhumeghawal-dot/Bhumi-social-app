@@ -131,6 +131,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
   const [busy, setBusy] = useState(false);
   const [connectionFailed, setConnectionFailed] = useState(false);
   const [roomConnected, setRoomConnected] = useState(false);
+  const [callDurationSeconds, setCallDurationSeconds] = useState(0);
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
@@ -144,6 +145,20 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
   useEffect(() => {
     callRef.current = call;
   }, [call]);
+
+  // Start the in-call clock only after LiveKit confirms the room connection.
+  // Reset it when the room disconnects or the call is cleared.
+  useEffect(() => {
+    if (!roomConnected) {
+      setCallDurationSeconds(0);
+      return undefined;
+    }
+    const startedAt = Date.now();
+    const interval = setInterval(() => {
+      setCallDurationSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [roomConnected]);
 
   useEffect(() => {
     connectionRef.current = connection;
@@ -412,6 +427,7 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: "#0095F6" }} />
               <Text style={{ color: "#0095F6", fontSize: 10, fontWeight: "800", letterSpacing: 1.4 }}>BHUMI SOCIAL • CALL</Text>
+              {roomConnected ? <Text accessibilityLabel="Call duration" style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700", marginLeft: 8, fontVariant: ["tabular-nums"] }}>{`${Math.floor(callDurationSeconds / 60).toString().padStart(2, "0")}:${(callDurationSeconds % 60).toString().padStart(2, "0")}`}</Text> : null}
             </View>
             <TouchableOpacity onPress={endCall} accessibilityLabel="Close call" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: "#262626", borderWidth: 1, borderColor: "#363636", alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="chevron-down" size={22} color="#FFFFFF" />
