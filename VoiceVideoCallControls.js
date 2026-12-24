@@ -140,6 +140,8 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
   const connectionRef = useRef(null);
   const audioSessionActiveRef = useRef(false);
   const disconnectHandlingRef = useRef(false);
+  const reconnectAttemptRef = useRef(0);
+  const reconnectTimerRef = useRef(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -181,6 +183,11 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
     connectionRef.current = null;
     tokenAttemptedRef.current = false;
     disconnectHandlingRef.current = false;
+    reconnectAttemptRef.current = 0;
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     setMicEnabled(true);
     setCameraEnabled(true);
     if (audioSessionActiveRef.current) {
@@ -476,15 +483,30 @@ export default function VoiceVideoCallControls({ username, currentUsername = use
                 try {
                   const latest = await getVoiceVideoCallStatus(activeCall.id);
                   if (
-                    mountedRef.current &&
-                    disconnectHandlingRef.current &&
-                    callRef.current?.id === activeCall.id &&
-                    latest &&
-                    ["ended", "rejected", "missed"].includes(latest.status)
-                  ) {
+                    !mountedRef.current ||
+                    callRef.current?.id !== activeCall.id
+                  ) return;
+                  if (latest && ["ended", "rejected", "missed"].includes(latest.status)) {
                     resetCall();
+                    return;
                   }
-                } catch (_) {}
+                  // Recover from transient network loss with a fresh short-lived token.
+                  // Limit retries to avoid an endless reconnect loop on a dead network.
+                  if (reconnectAttemptRef.current < 3 && !reconnectTimerRef.current) {
+                    const attempt = reconnectAttemptRef.current + 1;
+                    reconnectAttemptRef.current = attempt;
+                    const delayMs = Math.min(1000 * (2 ** (attempt - 1)), 4000);
+                    setCallMessage(`नेटवर्क वापस आने पर फिर से जुड़ रहे हैं… (${attempt}/3)`);
+                    reconnectTimerRef.current = setTimeout(() => {
+                      reconnectTimerRef.current = null;
+                      if (mountedRef.current && callRef.current?.id === activeCall.id) {
+                        void connectCall(activeCall);
+                      }
+                    }, delayMs);
+                  }
+                } catch (_) {
+                  // Keep the manual reconnect action available when status cannot be fetched.
+                }
               }}
               options={{
                 adaptiveStream: true,
