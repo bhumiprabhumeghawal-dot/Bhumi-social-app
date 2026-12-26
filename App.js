@@ -4371,7 +4371,10 @@ export default function App() {
       if (result.canceled || !result.assets?.length) return;
 
       setProfileBusy(true);
-      await uploadProfileAvatar(result.assets[0], authSession.username);
+      const uploaded = await uploadProfileAvatar(result.assets[0], authSession.username);
+      if (uploaded?.profile) {
+        setProfile(uploaded.profile);
+      }
       await refreshProfile();
       Alert.alert("सफल", "प्रोफ़ाइल फ़ोटो अपडेट हो गई।");
     } catch (e) {
