@@ -6416,8 +6416,7 @@ export default function App() {
   const submitAuth = async () => {
     if (authBusy) return;
     const username = authUsername.trim();
-    const fullName = authFullName.trim();
-    const email = authEmail.trim().toLowerCase();
+
     if (authMode !== "register" && !username) {
       Alert.alert("यूज़रनेम आवश्यक है", "लॉगिन करने के लिए अपना यूज़रनेम लिखें।");
       return;
@@ -6427,10 +6426,6 @@ export default function App() {
       return;
     }
     if (authMode === "register") {
-      if (!fullName) {
-        Alert.alert("पूरा नाम आवश्यक है", "खाता बनाने के लिए अपना पूरा नाम भरें।");
-        return;
-      }
       if (!username) {
         Alert.alert("यूज़रनेम आवश्यक है", "खाता बनाने के लिए यूज़रनेम भरें।");
         return;
@@ -6439,24 +6434,6 @@ export default function App() {
         Alert.alert(
           "Invalid username",
           "Use 3 to 50 letters, numbers, dots, or underscores.",
-        );
-        return;
-      }
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        Alert.alert(
-          "Invalid email",
-          "Enter a valid email address or leave it blank.",
-        );
-        return;
-      }
-      const phoneDigits = authPhoneNumber.replace(/\D/g, "");
-      if (
-        authPhoneNumber.trim() &&
-        (phoneDigits.length < 10 || phoneDigits.length > 15)
-      ) {
-        Alert.alert(
-          "Invalid mobile number",
-          "Enter a valid mobile number or leave it blank.",
         );
         return;
       }
@@ -6472,9 +6449,6 @@ export default function App() {
           ? await registerAccount(
               username,
               authPassword,
-              authPhoneNumber,
-              email,
-              fullName,
             )
           : await loginAccount(username, authPassword);
       if (authMode === "register" && authAccountType !== "personal") {
@@ -7043,36 +7017,8 @@ export default function App() {
           {authMode === "register" ? (
             <>
               <Text style={{ color: "#A8A8A8", fontSize: 13, lineHeight: 19, marginBottom: 16 }}>
-                1. अपना नाम लिखें  2. पासवर्ड बनाएँ  3. खाता तैयार!
+                अपना यूज़रनेम और पासवर्ड चुनें — खाता तुरंत तैयार!
               </Text>
-              <Text
-                style={{ color: "#FFFFFF", fontWeight: "600", marginBottom: 6 }}
-              >
-                {appText("signupFullName")}
-              </Text>
-              <TextInput
-                value={authFullName}
-                onChangeText={(value) => {
-                  setAuthFullName(value);
-                  if (authUsernameAutoRef.current) {
-                    const clean = String(value || "").toLowerCase().normalize("NFKD")
-                      .replace(/[^a-z0-9]+/g, "").slice(0, 30);
-                    setAuthUsername((clean.length >= 3 ? clean : "bhumi") + authUsernameSuffixRef.current);
-                  }
-                }}
-                placeholder={appText("fullNamePlaceholder")}
-                autoCapitalize="words"
-                editable={!authBusy}
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#262626",
-                  borderRadius: 10,
-                  backgroundColor: "#121212",
-                  padding: 13,
-                  marginBottom: 12,
-                  color: "#FFFFFF",
-                }}
-              />
               <Text
                 style={{ color: "#FFFFFF", fontWeight: "600", marginBottom: 6 }}
               >
@@ -7102,50 +7048,8 @@ export default function App() {
                 }}
               />
               <Text style={{ color: "#A8A8A8", fontSize: 11, lineHeight: 16, marginBottom: 12 }}>
-                आपका यूज़रनेम अपने-आप बना है। लॉगिन के लिए इसे याद रखें।
+                लॉगिन के लिए अपना यूज़रनेम याद रखें।
               </Text>
-              <TouchableOpacity onPress={() => setShowAdvancedSignup((value) => !value)} style={{ paddingVertical: 8, marginBottom: 6 }}>
-                <Text style={{ color: "#8B5CF6", fontSize: 12, fontWeight: "700" }}>
-                  {showAdvancedSignup ? "अतिरिक्त विकल्प छिपाएँ" : "ईमेल, फ़ोन या खाता प्रकार जोड़ें (वैकल्पिक)"}
-                </Text>
-              </TouchableOpacity>
-              {showAdvancedSignup ? (
-                <View style={{ marginBottom: 12 }}>
-                  <Text style={{ color: "#FFFFFF", fontWeight: "600", marginBottom: 6 }}>ईमेल (वैकल्पिक)</Text>
-                  <TextInput
-                    value={authEmail}
-                    onChangeText={setAuthEmail}
-                    placeholder="name@example.com"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    editable={!authBusy}
-                    style={{ borderWidth: 1, borderColor: "#363636", borderRadius: 10, backgroundColor: "#121212", padding: 13, marginBottom: 10, color: "#FFFFFF" }}
-                  />
-                  <Text style={{ color: "#FFFFFF", fontWeight: "600", marginBottom: 6 }}>फ़ोन नंबर (वैकल्पिक)</Text>
-                  <TextInput
-                    value={authPhoneNumber}
-                    onChangeText={setAuthPhoneNumber}
-                    placeholder="फ़ोन नंबर (ज़रूरी नहीं)"
-                    keyboardType="phone-pad"
-                    editable={!authBusy}
-                    style={{ borderWidth: 1, borderColor: "#363636", borderRadius: 10, backgroundColor: "#121212", padding: 13, marginBottom: 12, color: "#FFFFFF" }}
-                  />
-                  <Text style={{ color: "#A8A8A8", fontSize: 11, lineHeight: 16, marginBottom: 8 }}>फ़ोन नंबर देना ज़रूरी नहीं है। यूज़रनेम में अंक भी इस्तेमाल कर सकते हैं।</Text>
-                  <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
-                  {[
-                    { key: "personal", title: "Personal", icon: "person-outline" },
-                    { key: "creator", title: "Creator", icon: "videocam-outline" },
-                    { key: "business", title: "Business", icon: "briefcase-outline" },
-                  ].map((item) => (
-                    <TouchableOpacity key={item.key} onPress={() => setAuthAccountType(item.key)} style={{ flex: 1, minHeight: 54, borderRadius: 10, borderWidth: 1, borderColor: authAccountType === item.key ? "#8B5CF6" : "#363636", alignItems: "center", justifyContent: "center", backgroundColor: authAccountType === item.key ? "#102A3A" : "#121212" }}>
-                      <Ionicons name={item.icon} size={18} color={authAccountType === item.key ? "#8B5CF6" : "#A8A8A8"} />
-                      <Text style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "700", marginTop: 3 }}>{item.title}</Text>
-                    </TouchableOpacity>
-                  ))}
-                  </View>
-                </View>
-              ) : null}
             </>
           ) : (
             <>
