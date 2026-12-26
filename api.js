@@ -789,7 +789,12 @@ export async function uploadProfileAvatar(asset, username = 'you') {
   if (result.status < 200 || result.status >= 300) {
     throw new Error(data.error || `Photo upload failed (HTTP ${result.status})`);
   }
-  return withAbsoluteAvatar(data);
+  const normalized = withAbsoluteAvatar(data);
+  const savedProfile = normalized?.profile || normalized;
+  if (!savedProfile?.avatarUrl || typeof savedProfile.avatarUrl !== 'string') {
+    throw new Error('Photo uploaded, but the server did not confirm the saved profile photo. Please refresh and try again.');
+  }
+  return normalized;
 }
 
 export async function deleteProfileAvatar(username = 'you') {
