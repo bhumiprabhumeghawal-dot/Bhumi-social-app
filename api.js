@@ -571,6 +571,19 @@ export async function uploadProfileAvatar(asset, username = 'you') {
   if (result.status < 200 || result.status >= 300) {
     throw new Error(data.error || `फ़ोटो अपलोड नहीं हुई (HTTP ${result.status})`);
   }
+
+  // Normalize and cache the profile returned by the upload endpoint immediately.
+  // This keeps the new avatar visible even if the follow-up profile refresh is offline.
+  if (data.profile && typeof data.profile === 'object') {
+    const avatarUrl = data.profile.avatarUrl || null;
+    data.profile = {
+      ...data.profile,
+      avatarUrl: avatarUrl
+        ? (avatarUrl.startsWith('http') ? avatarUrl : `${API_BASE_URL}${avatarUrl}`)
+        : null,
+    };
+    await saveCachedProfile(username, username, data);
+  }
   return data;
 }
 
