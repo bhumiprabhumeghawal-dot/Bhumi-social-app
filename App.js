@@ -2894,6 +2894,15 @@ export default function App() {
   };
 
   const [feedPosts, setFeedPosts] = React.useState([]);
+  const [ownProfilePosts, setOwnProfilePosts] = React.useState([]);
+  React.useEffect(() => {
+    let active = true;
+    if (activeTab !== "Profile" || !authSession?.username) return () => { active = false; };
+    loadProfilePosts(authSession.username, authSession.username)
+      .then((items) => { if (active) setOwnProfilePosts(Array.isArray(items) ? items : []); })
+      .catch((error) => console.warn("Own profile posts load failed:", error?.message || error));
+    return () => { active = false; };
+  }, [activeTab, authSession?.username, authSession?.token]);
   const groupedFeedPosts = React.useMemo(() => groupPostItems(feedPosts.map(normalizeFeedPostMedia)), [feedPosts]);
   const [appSettingsPreferences, setAppSettingsPreferences] = React.useState({});
   React.useEffect(() => {
@@ -9653,7 +9662,7 @@ export default function App() {
 
                   {(() => {
                     const ownUsername = String(authSession?.username || "you").replace(/^@/, "").trim().toLowerCase();
-                    const ownPosts = groupPostItems(feedPosts.filter((p) => String(p.user || p.username || "you").replace(/^@/, "").trim().toLowerCase() === ownUsername || String(p.user || p.username || "").trim().toLowerCase() === "you"));
+                    const ownPosts = groupPostItems(ownProfilePosts.length ? ownProfilePosts : feedPosts.filter((p) => String(p.user || p.username || "you").replace(/^@/, "").trim().toLowerCase() === ownUsername || String(p.user || p.username || "").trim().toLowerCase() === "you"));
                     const visiblePosts = profileGridTab === "reels" ? ownPosts.filter((p) => (p.mediaItems?.[0] || p).mediaType === "video") : profileGridTab === "reposts" ? ownPosts.filter((p) => p.isRepost || p.isReposted || p.reposted) : profileGridTab === "tagged" ? [] : ownPosts;
                     return visiblePosts.length ? (
                       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start" }}>
