@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import * as FileSystem from 'expo-file-system/legacy';
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as SecureStore from 'expo-secure-store';
 const API_BASE_URL = 'https://bhumi-social-app-1.onrender.com';
 
@@ -747,14 +748,22 @@ export async function updateProfile(username = 'you', changes = {}) {
 }
 
 export async function uploadProfileAvatar(asset, username = 'you') {
-  const extension = (asset.fileName || asset.uri || '').split('.').pop().split('?')[0].toLowerCase();
-  const ext = /^[a-z0-9]+$/.test(extension) ? extension : 'jpg';
-  const mime = {
-    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-    webp: 'image/webp', gif: 'image/gif',
-    heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp',
-    tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff',
-  }[ext] || 'image/jpeg';
+  if (!asset?.uri) throw new Error('Profile photo file was not selected.');
+
+  // Convert gallery formats (including HEIC/HEIF) into a server-supported JPEG
+  // before multipart upload. This keeps Android/iOS image formats consistent.
+  let uploadUri = asset.uri;
+  try {
+    const converted = await ImageManipulator.manipulateAsync(
+      asset.uri,
+      [{ resize: { width: 1600 } }],
+      { compress: 0.88, format: ImageManipulator.SaveFormat.JPEG }
+    );
+    if (converted?.uri) uploadUri = converted.uri;
+  } catch (conversionError) {
+    // Fall back to the original URI only when conversion itself is unavailable;
+    // the server will return a clear upload error rather than silently losing it.
+  }
 
   const authSession = await getAuthSession();
   if (!authSession?.token) {
@@ -763,13 +772,13 @@ export async function uploadProfileAvatar(asset, username = 'you') {
 
   const result = await FileSystem.uploadAsync(
     `${API_BASE_URL}/api/profile/${encodeURIComponent(username)}/avatar`,
-    asset.uri,
+    uploadUri,
     {
       httpMethod: 'POST',
       headers: { Authorization: `Bearer ${authSession.token}` },
       uploadType: FileSystem.FileSystemUploadType.MULTIPART,
       fieldName: 'file',
-      mimeType: mime,
+      mimeType: 'image/jpeg',
     }
   );
 
