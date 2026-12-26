@@ -3409,15 +3409,15 @@ def auth_register():
         return jsonify({"error": "Password must be between 4 and 24 characters."}), 400
 
     username = str(data.get("username", "")).strip().lstrip("@")
-    full_name = str(data.get("full_name", "")).strip()
+    full_name = str(data.get("full_name", "")).strip() or username
 
     if not (3 <= len(username) <= 50) or any(
         not (ch.isascii() and (ch.isalnum() or ch in "_."))
         for ch in username
     ):
         return jsonify({"error": "Username must be 3 to 50 letters, numbers, dots, or underscores."}), 400
-    if not full_name or len(full_name) > 60:
-        return jsonify({"error": "Full name is required and must be at most 60 characters."}), 400
+    if len(full_name) > 60:
+        return jsonify({"error": "Full name must be at most 60 characters."}), 400
 
     now = datetime.now(timezone.utc)
     token = secrets.token_urlsafe(32)
