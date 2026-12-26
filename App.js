@@ -6418,13 +6418,21 @@ export default function App() {
     const username = authUsername.trim();
     const fullName = authFullName.trim();
     const email = authEmail.trim().toLowerCase();
-    if ((!username && authMode !== "register") || !authPassword) {
-      Alert.alert("जानकारी भरें", "कृपया अपना यूज़रनेम और पासवर्ड लिखें।");
+    if (authMode !== "register" && !username) {
+      Alert.alert("यूज़रनेम आवश्यक है", "लॉगिन करने के लिए अपना यूज़रनेम लिखें।");
+      return;
+    }
+    if (!authPassword) {
+      Alert.alert("पासवर्ड आवश्यक है", "कृपया अपना पासवर्ड लिखें।");
       return;
     }
     if (authMode === "register") {
       if (!fullName) {
-        Alert.alert(appText("alertDetailsRequired"), appText("alertDetailsRequired"));
+        Alert.alert("पूरा नाम आवश्यक है", "खाता बनाने के लिए अपना पूरा नाम भरें।");
+        return;
+      }
+      if (!username) {
+        Alert.alert("यूज़रनेम आवश्यक है", "खाता बनाने के लिए यूज़रनेम भरें।");
         return;
       }
       if (!/^[a-zA-Z0-9_.]{3,50}$/.test(username)) {
