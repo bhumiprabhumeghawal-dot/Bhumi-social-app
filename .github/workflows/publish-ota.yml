@@ -3,6 +3,9 @@ run-name: Publish Bhumi Social AI OTA
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - master
 
 permissions:
   contents: read
