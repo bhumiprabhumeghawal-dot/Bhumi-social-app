@@ -161,5 +161,27 @@ class AuthLocationSecurityApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
 
+    def test_avatar_update_requires_authenticated_owner(self):
+        unauthenticated = self.client.post("/api/profile/alice/avatar")
+        self.assertEqual(unauthenticated.status_code, 401)
+
+        token = self._auth("alice")
+        headers = {"Authorization": "Bearer " + token}
+        other_account = self.client.post(
+            "/api/profile/bob/avatar",
+            headers=headers,
+        )
+        self.assertEqual(other_account.status_code, 403)
+        self.assertIn("own profile photo", other_account.get_json()["error"])
+
+        own_account = self.client.post(
+            "/api/profile/alice/avatar",
+            headers=headers,
+        )
+        # Ownership check passes; absent multipart data is rejected next.
+        self.assertEqual(own_account.status_code, 400)
+        self.assertEqual(own_account.get_json()["error"], "Profile photo file is required")
+
+
 if __name__ == "__main__":
     unittest.main()
