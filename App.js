@@ -6416,8 +6416,7 @@ export default function App() {
   const submitAuth = async () => {
     if (authBusy) return;
     const username = authUsername.trim();
-    const fullName = username;
-    const email = "";
+
     if (authMode !== "register" && !username) {
       Alert.alert("यूज़रनेम आवश्यक है", "लॉगिन करने के लिए अपना यूज़रनेम लिखें।");
       return;
