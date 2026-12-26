@@ -172,7 +172,7 @@ class AuthLocationSecurityApiTests(unittest.TestCase):
             headers=headers,
         )
         self.assertEqual(other_account.status_code, 403)
-        self.assertIn("own profile photo", other_account.get_json()["error"])
+        self.assertIn("another account", other_account.get_json()["error"])
 
         own_account = self.client.post(
             "/api/profile/alice/avatar",
