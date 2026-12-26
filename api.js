@@ -121,16 +121,14 @@ async function authHeaders(extra = {}) {
 }
 
 
-export async function registerAccount(username, password, phoneNumber, email, fullName) {
+export async function registerAccount(username, password) {
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Device-Name': DEVICE_NAME_HEADER },
     body: JSON.stringify({
       username: username.trim(),
-      full_name: fullName.trim(),
-      email: email.trim().toLowerCase(),
+      full_name: username.trim(),
       password,
-      phone_number: phoneNumber.trim(),
     }),
   });
   const data = await response.json();
