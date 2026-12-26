@@ -1774,11 +1774,20 @@ def upload_profile_avatar(username):
         avatar_url = remote_avatar_url
         with get_db() as db:
             profile_json(db, username)
-            old = db.execute(
-                "SELECT avatar_url FROM profiles WHERE username=?", (username,)
-            ).fetchone()["avatar_url"]
-            db.execute("UPDATE profiles SET avatar_url=? WHERE username=?",
-                       (avatar_url, username))
+            profile_row = db.execute(
+                "SELECT username, avatar_url FROM profiles WHERE LOWER(username)=LOWER(?) ORDER BY username LIMIT 1",
+                (username,),
+            ).fetchone()
+            if profile_row is None:
+                raise ValueError("Profile not found after initialization")
+            canonical_username = profile_row["username"]
+            old = profile_row["avatar_url"]
+            # Usernames are case-insensitive throughout profile lookup. Update by
+            # canonical DB username so mixed-case requests cannot silently miss.
+            db.execute(
+                "UPDATE profiles SET avatar_url=? WHERE LOWER(username)=LOWER(?)",
+                (avatar_url, canonical_username),
+            )
         if remote_avatar_url:
             destination.unlink(missing_ok=True)
         if old and old.startswith("/uploads/profiles/"):
