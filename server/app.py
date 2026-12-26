@@ -1702,9 +1702,12 @@ def get_profile_posts(username):
 @app.patch("/api/profile/<username>")
 def update_profile(username):
     username = username.strip().lstrip("@")
+    actor = getattr(g, "auth_username", None)
+    if not actor:
+        return jsonify({"error": "Please log in first."}), 401
+    if actor.casefold() != username.casefold():
+        return jsonify({"error": "You can only edit your own profile."}), 403
     data = request.get_json(silent=True) or {}
-    # This basic API uses the supplied username as identity. Add authenticated
-    # sessions before exposing it to untrusted users.
     display_name = str(data.get("displayName", "")).strip()
     bio = str(data.get("bio", "")).strip()
     if len(display_name) > 60 or len(bio) > 300:
@@ -1741,6 +1744,11 @@ def update_profile(username):
 @app.post("/api/profile/<username>/avatar")
 def upload_profile_avatar(username):
     username = username.strip().lstrip("@")
+    actor = getattr(g, "auth_username", None)
+    if not actor:
+        return jsonify({"error": "Please log in first."}), 401
+    if actor.casefold() != username.casefold():
+        return jsonify({"error": "You can only change your own profile photo."}), 403
     media = request.files.get("file")
     if media is None or not media.filename:
         return jsonify({"error": "Profile photo file is required"}), 400
@@ -1807,6 +1815,11 @@ def upload_profile_avatar(username):
 @app.delete("/api/profile/<username>/avatar")
 def delete_profile_avatar(username):
     username = username.strip().lstrip("@")
+    actor = getattr(g, "auth_username", None)
+    if not actor:
+        return jsonify({"error": "Please log in first."}), 401
+    if actor.casefold() != username.casefold():
+        return jsonify({"error": "You can only remove your own profile photo."}), 403
     with get_db() as db:
         profile_json(db, username)
         row = db.execute(

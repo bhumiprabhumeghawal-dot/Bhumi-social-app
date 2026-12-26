@@ -5509,7 +5509,7 @@ export default function App() {
       await refreshProfile();
       Alert.alert(appText("alertSuccess"), appText("alertSaved"));
     } catch (e) {
-      Alert.alert(appText("alertSaveFailed"), appText("alertCheckConnection"));
+      Alert.alert(appText("alertSaveFailed"), e?.message || appText("alertCheckConnection"));
     } finally {
       setProfileBusy(false);
     }
@@ -9652,7 +9652,8 @@ export default function App() {
                   </View>
 
                   {(() => {
-                    const ownPosts = groupPostItems(feedPosts.filter((p) => (p.user || "you") === "you"));
+                    const ownUsername = String(authSession?.username || "you").replace(/^@/, "").trim().toLowerCase();
+                    const ownPosts = groupPostItems(feedPosts.filter((p) => String(p.user || p.username || "you").replace(/^@/, "").trim().toLowerCase() === ownUsername || String(p.user || p.username || "").trim().toLowerCase() === "you"));
                     const visiblePosts = profileGridTab === "reels" ? ownPosts.filter((p) => (p.mediaItems?.[0] || p).mediaType === "video") : profileGridTab === "reposts" ? ownPosts.filter((p) => p.isRepost || p.isReposted || p.reposted) : profileGridTab === "tagged" ? [] : ownPosts;
                     return visiblePosts.length ? (
                       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start" }}>
