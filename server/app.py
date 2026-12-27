@@ -1527,25 +1527,46 @@ def upload_profile_avatar(username):
     folder.mkdir(parents=True, exist_ok=True)
     stored = f"{uuid.uuid4().hex}.{ext}"
     destination = folder / stored
+    remote_filename = None
     try:
         media.save(destination)
         if destination.stat().st_size == 0:
             destination.unlink(missing_ok=True)
             return jsonify({"error": "Empty image"}), 400
-        avatar_url = f"/uploads/profiles/{stored}"
+
+        # Use the same persistent S3-compatible storage path as feed media.
+        # Render's local filesystem is ephemeral across restarts/redeploys.
+        remote_avatar_url = upload_media_file(str(destination), "profiles", stored)
+        avatar_url = remote_avatar_url or f"/uploads/profiles/{stored}"
+        if remote_avatar_url:
+            remote_filename = remote_avatar_url.rsplit("/", 1)[-1]
+            destination.unlink(missing_ok=True)
+
         with get_db() as db:
             profile_json(db, username)
             old = db.execute(
                 "SELECT avatar_url FROM profiles WHERE username=?", (username,)
             ).fetchone()["avatar_url"]
-            db.execute("UPDATE profiles SET avatar_url=? WHERE username=?",
-                       (avatar_url, username))
+            db.execute(
+                "UPDATE profiles SET avatar_url=? WHERE username=?",
+                (avatar_url, username),
+            )
+            result = profile_json(db, username)
+
         if old and old.startswith("/uploads/profiles/"):
-            (folder / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
-        with get_db() as db:
-            return jsonify({"ok": True, "profile": profile_json(db, username)}), 201
+            old_filename = old.rsplit("/", 1)[1]
+            if is_remote_media_filename(old_filename):
+                delete_remote_media("profiles", old_filename)
+            else:
+                (folder / old_filename).unlink(missing_ok=True)
+        return jsonify({"ok": True, "profile": result}), 201
     except Exception:
         destination.unlink(missing_ok=True)
+        if remote_filename:
+            try:
+                delete_remote_media("profiles", remote_filename)
+            except Exception:
+                app.logger.exception("Profile avatar remote cleanup failed")
         app.logger.exception("Profile photo upload failed")
         return jsonify({"error": "Could not save profile photo"}), 500
 
@@ -1562,7 +1583,14 @@ def delete_profile_avatar(username):
         db.execute("UPDATE profiles SET avatar_url=NULL WHERE username=?", (username,))
         result = profile_json(db, username)
     if old and old.startswith("/uploads/profiles/"):
-        (UPLOAD_DIR / "profiles" / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
+        old_filename = old.rsplit("/", 1)[1]
+        if is_remote_media_filename(old_filename):
+            try:
+                delete_remote_media("profiles", old_filename)
+            except Exception:
+                app.logger.exception("Profile avatar remote delete failed")
+        else:
+            (UPLOAD_DIR / "profiles" / old_filename).unlink(missing_ok=True)
     return jsonify({"ok": True, "profile": result})
 
 
